@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyria 4 (Flow Music) A/B Waveform Studio Player — Ego Youth (4:08)</title>
+  <style>
+    :root {
+      --bg: #0a0b10;
+      --panel: #13151f;
+      --panel-2: #1a1d2b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #172038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .badge {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.amber {
+      background: rgba(251, 191, 36, 0.14); color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    h1 { font-size: clamp(20px, 3.2vw, 28px); font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 640px) { .ab-grid { grid-template-columns: 1fr; } }
+    .ab-btn {
+      display: flex; gap: 12px; align-items: center; text-align: left;
+      background: var(--panel-2); border: 2px solid var(--border);
+      border-radius: 14px; padding: 12px; color: var(--text);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .ab-btn:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
+    .ab-btn.active-a { border-color: var(--cyan); background: rgba(56, 189, 248, 0.1); }
+    .ab-btn.active-b { border-color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+    .ab-btn img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .ab-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+    .tag-a { color: var(--cyan); }
+    .tag-b { color: var(--amber); }
+    .ab-title { font-size: 15px; font-weight: 700; margin: 2px 0; }
+    .ab-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .viz-box {
+      position: relative;
+      background: #090a0f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 14px 10px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .edit-zone-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; gap: 6px;
+    }
+    .zone-pill {
+      color: #111; background: var(--amber); font-weight: 800;
+      padding: 2px 8px; border-radius: 6px; font-size: 11px;
+    }
+    canvas { width: 100%; height: 110px; display: block; border-radius: 8px; }
+
+    .seek-wrap { margin-bottom: 14px; }
+    input[type="range"] {
+      width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px;
+    }
+    .time-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 4px;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .play-btn {
+      background: var(--text); color: #090a0f; border: none;
+      font-weight: 800; font-size: 15px; padding: 10px 22px;
+      border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .play-btn:hover { opacity: 0.92; }
+    .jump-hot {
+      background: rgba(251, 191, 36, 0.16); color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-weight: 700; font-size: 13px; padding: 9px 14px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .jump-hot:hover { background: rgba(251, 191, 36, 0.26); }
+
+    .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sections { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sec-chip {
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sec-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+    .sec-chip.hot { border-color: rgba(251, 191, 36, 0.5); color: var(--amber); }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+    .lyrics-box {
+      max-height: 320px; overflow-y: auto; font-size: 13px;
+      background: #0c0e15; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; white-space: pre-line; color: #d1d5db;
+    }
+    .note-list { font-size: 13px; color: #d1d5db; display: grid; gap: 10px; }
+    .note-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px;
+    }
+    .note-item strong { color: var(--emerald); display: block; margin-bottom: 3px; }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 20px; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge">Google DeepMind Lyria 4 (48kHz Stereo)</span>
+      <span class="badge amber">Flow Music Editor [BETA] 実機生成音源</span>
+    </div>
+    <h1>Ego Youth — Lyria 4 マルチターン＆波形区間編集 A/B 比較プレイヤー</h1>
+    <p class="sub">
+      初回プロンプト「女性ボーカル・Future Bass・ii-V-I 進行・ブラスパート」から生成された 4:08 フル尺楽曲を、①チャット指示で英語＆サブベース増強（Take A）→ ②波形上の <code>0:49–0:59</code> を範囲指定して「コーラスをもっと分厚くして」と再合成（Take B）した実機音源です。再生中に A/B を切り替えると<strong>同じ秒数のままシームレスに聴き比べ</strong>できます。
+    </p>
+
+    <div class="card">
+      <div class="ab-grid">
+        <button id="btnA" class="ab-btn active-a" type="button" onclick="switchTrack('A')">
+          <img src="./cover_a.jpg" alt="Take A Cover" />
+          <div>
+            <div class="ab-tag tag-a">● TAKE A — Turn 2 Chat Remix</div>
+            <div class="ab-title">英語歌詞・テンポUP・サブベース増強</div>
+            <div class="ab-desc">キラキラした ii–V–I シンセイントロ＋重低音サブベース＋2:21 ボーカルチョップ Drop</div>
+          </div>
+        </button>
+        <button id="btnB" class="ab-btn" type="button" onclick="switchTrack('B')">
+          <img src="./cover_b.jpg" alt="Take B Cover" />
+          <div>
+            <div class="ab-tag tag-b">● TAKE B — Turn 3 Waveform Section Edit</div>
+            <div class="ab-title">区間 0:49–0:59「コーラスをもっと分厚くして」</div>
+            <div class="ab-desc">イントロからブラス全開＋サビ前のコーラス厚み増強＋3:56 ジャズエレピ ii–V–I 着地</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="viz-box">
+        <div class="edit-zone-banner">
+          <span id="nowPlayingLabel">現在選択中: <strong>TAKE A（英語歌詞＆サブベース増強版）</strong></span>
+          <span class="zone-pill">波形コメント指定区間 ① 0:49 – 0:59</span>
+        </div>
+        <canvas id="analyserCanvas" width="880" height="110"></canvas>
+      </div>
+
+      <div class="seek-wrap">
+        <input id="seekBar" type="range" min="0" max="248.6" step="0.1" value="0" />
+        <div class="time-row">
+          <span id="curTime">0:00</span>
+          <span id="sectionIndicator">Intro (ii–V–I Synth / Brass)</span>
+          <span id="durTime">4:08</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" class="play-btn" type="button" onclick="togglePlay()">▶ 再生する</button>
+        <button class="jump-hot" type="button" onclick="jumpTo(47)">🔥 0:47 波形編集区間（サビ前〜サビ爆発）で聴き比べる</button>
+        <button class="jump-hot" type="button" onclick="jumpTo(219)">🎹 3:39 クライマックス〜4:06 終止を聴く</button>
+      </div>
+
+      <div class="sec-title">Song Plan セクションジャンプ（4分08秒 設計図ロック）</div>
+      <div class="sections">
+        <button class="sec-chip" type="button" onclick="jumpTo(0)">0:00 Intro</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(11)">0:11 Verse 1</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(35)">0:35 Pre-Chorus ("I need a love")</button>
+        <button class="sec-chip hot" type="button" onclick="jumpTo(49)">0:49 ① 波形コメント区間</button>
+        <button class="sec-chip hot" type="button" onclick="jumpTo(58)">0:58 Chorus (Brass + Future Bass)</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(81)">1:21 Verse 2</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(116)">1:56 Chorus 2</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(141)">2:21 Drop (Vocal Chop / Lead)</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(152)">2:32 Bridge</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(186)">3:06 Final Chorus</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(212)">3:32 Final Brass Drop</button>
+        <button class="sec-chip" type="button" onclick="jumpTo(236)">3:56 Clean Outro</button>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title">自動生成＆埋め込みされた英語歌詞（Song Plan Lyrics）</div>
+        <div class="lyrics-box">[Verse 1]
+Gotta do it right, somebody told me so
+Gotta do it right, I told myself alone
+Gotta do it right, holding my head again
+Smiling to blend right in with the crowd
+Wearing myself down every day as time goes slipping away
+
+[Pre-Chorus]
+I need a love, never satisfied
+I need a love, even if nobody cares
+I need a love, nobody understands
+I need a love, even if I am all alone
+I need a love, can't see the road ahead
+I need a love, wish I could step without doubt
+Smiling too much, my cheeks are starting to ache
+Can I really stay this way?
+
+[Chorus]
+I can't take it anymore
+Youth in my twenties now
+Days piling up with messy doubts and confusion
+Hopes remain just painted dreams
+Still can't find the answers yet
+What is right? I do not know
+But I can't let it end like this
+What do I want? I want to know
+Doesn't have to be their definition
+I'll sing it out my own way
+
+[Bridge]
+Learn to love yourself, every book tells you to do
+If it were easy, I wouldn't struggle so
+Want to love, cannot love, just the person that I am
+From here on out, my own ego is fine
+Living without caring what they think of me
+
+[Outro]
+Raise up my voice my own way</div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title">実機検証で判明した Song Plan の挙動メモ</div>
+        <div class="note-list">
+          <div class="note-item">
+            <strong>1. 波形区間コメント＆パート厚み変更は超得意</strong>
+            <code>0:49–0:59</code> をハイライトして「コーラスをもっと分厚くして」と指示すると、4分08秒の小節構造を維持したままハーモニー・ブラスアレンジ・アウトロのエレピ着地まで音楽的に再構築されます。
+          </div>
+          <div class="note-item">
+            <strong>2. なぜ「BPM300以上にして」は効きにくい？</strong>
+            既存クリップ編集では <code>Song Plan</code>（4:08 の総尺と歌詞シラブル配置）がロックされるため、同じ歌詞量・同じ4分08秒枠のまま BPM だけを倍以上にすると物理的に破綻します。極端なテンポ変更は既存クリップ編集ではなく新規曲生成（Reshape / 新規プロンプト）で指定するのがコツです。
+          </div>
+          <div class="note-item">
+            <strong>3. 48kHz ステレオ ＆ 自然な終止</strong>
+            従来の音楽生成AIにありがちな「終盤の謎フェードアウトやブツ切れ」がなく、<code>4:05</code> で綺麗にコードが解決して終わります。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Gemini &amp; Antigravity Advent Calendar 2026 — Powered by Google DeepMind Lyria 4 (Metadata-Scrubbed Audio Demo)
+    </div>
+  </div>
+
+  <audio id="audioA" src="./ego_youth_take_a.mp3" preload="metadata" crossorigin="anonymous"></audio>
+  <audio id="audioB" src="./ego_youth_take_b.mp3" preload="metadata" crossorigin="anonymous"></audio>
+
+  <script>
+    const audioA = document.getElementById('audioA');
+    const audioB = document.getElementById('audioB');
+    const playBtn = document.getElementById('playBtn');
+    const seekBar = document.getElementById('seekBar');
+    const curTimeEl = document.getElementById('curTime');
+    const durTimeEl = document.getElementById('durTime');
+    const sectionEl = document.getElementById('sectionIndicator');
+    const nowLabel = document.getElementById('nowPlayingLabel');
+    const btnA = document.getElementById('btnA');
+    const btnB = document.getElementById('btnB');
+    const canvas = document.getElementById('analyserCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let current = 'A';
+    let audioCtx = null;
+    let analyser = null;
+    let dataArray = null;
+    let connected = false;
+
+    function activeAudio() { return current === 'A' ? audioA : audioB; }
+    function inactiveAudio() { return current === 'A' ? audioB : audioA; }
+
+    function initWebAudio() {
+      if (connected) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        const srcA = audioCtx.createMediaElementSource(audioA);
+        const srcB = audioCtx.createMediaElementSource(audioB);
+        srcA.connect(analyser);
+        srcB.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+        connected = true;
+      } catch (e) {
+        connected = false;
+      }
+    }
+
+    function fmt(sec) {
+      if (!isFinite(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function sectionName(t) {
+      if (t < 11) return 'Intro (ii–V–I Synth / Brass)';
+      if (t < 35) return 'Verse 1 ("Gotta do it right...")';
+      if (t < 49) return 'Pre-Chorus ("I need a love")';
+      if (t < 58) return '① Waveform Comment Zone (0:49–0:59)';
+      if (t < 81) return 'Chorus 1 ("Youth in my twenties now")';
+      if (t < 106) return 'Verse 2 ("Gotta hold it in...")';
+      if (t < 116) return 'Pre-Chorus 2';
+      if (t < 141) return 'Chorus 2';
+      if (t < 152) return 'Future Bass Vocal-Chop / Brass Drop';
+      if (t < 186) return 'Bridge ("Learn to love yourself...")';
+      if (t < 212) return 'Final Chorus';
+      if (t < 236) return 'Climax Brass & Supersaw Drop';
+      return 'Clean ii–V–I Outro Landing';
+    }
+
+    async function togglePlay() {
+      initWebAudio();
+      if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+      const a = activeAudio();
+      if (a.paused) {
+        await a.play();
+        playBtn.textContent = '⏸ 一時停止';
+      } else {
+        a.pause();
+        playBtn.textContent = '▶ 再生する';
+      }
+    }
+
+    async function switchTrack(target) {
+      if (target === current) return;
+      const prev = activeAudio();
+      const wasPlaying = !prev.paused;
+      const t = prev.currentTime || 0;
+      prev.pause();
+
+      current = target;
+      const next = activeAudio();
+      next.currentTime = t;
+
+      btnA.className = 'ab-btn' + (current === 'A' ? ' active-a' : '');
+      btnB.className = 'ab-btn' + (current === 'B' ? ' active-b' : '');
+      nowLabel.innerHTML = current === 'A'
+        ? '現在選択中: <strong style="color:#38bdf8">TAKE A（英語歌詞＆サブベース増強版）</strong>'
+        : '現在選択中: <strong style="color:#fbbf24">TAKE B（区間 0:49–0:59「コーラスをもっと分厚くして」適用版）</strong>';
+      seekBar.style.accentColor = current === 'A' ? '#38bdf8' : '#fbbf24';
+
+      if (wasPlaying) {
+        initWebAudio();
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        await next.play();
+        playBtn.textContent = '⏸ 一時停止';
+      }
+    }
+
+    async function jumpTo(sec) {
+      initWebAudio();
+      if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+      const a = activeAudio();
+      a.currentTime = sec;
+      inactiveAudio().currentTime = sec;
+      await a.play();
+      playBtn.textContent = '⏸ 一時停止';
+    }
+
+    seekBar.addEventListener('input', () => {
+      const v = parseFloat(seekBar.value);
+      activeAudio().currentTime = v;
+      curTimeEl.textContent = fmt(v);
+      sectionEl.textContent = sectionName(v);
+    });
+
+    [audioA, audioB].forEach(aud => {
+      aud.addEventListener('loadedmetadata', () => {
+        if (aud === activeAudio() && isFinite(aud.duration)) {
+          seekBar.max = aud.duration.toFixed(1);
+          durTimeEl.textContent = fmt(aud.duration);
+        }
+      });
+      aud.addEventListener('timeupdate', () => {
+        if (aud !== activeAudio()) return;
+        seekBar.value = aud.currentTime;
+        curTimeEl.textContent = fmt(aud.currentTime);
+        sectionEl.textContent = sectionName(aud.currentTime);
+      });
+      aud.addEventListener('ended', () => {
+        if (aud === activeAudio()) playBtn.textContent = '▶ 再生する';
+      });
+    });
+
+    function draw() {
+      requestAnimationFrame(draw);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Highlight 0:49-0:59 edit zone relative band indicator when inside 49..59s
+      const t = activeAudio().currentTime || 0;
+      if (t >= 48.5 && t <= 59.5) {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.10)';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const bars = 56;
+      const gap = 4;
+      const bw = (w - gap * (bars - 1)) / bars;
+      const isPlaying = !activeAudio().paused;
+
+      if (connected && analyser && dataArray) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+
+      for (let i = 0; i < bars; i++) {
+        let val = 0.08;
+        if (connected && dataArray) {
+          val = Math.max(0.06, dataArray[i] / 255);
+        } else if (isPlaying) {
+          val = 0.2 + 0.55 * Math.abs(Math.sin(t * 5 + i * 0.35));
+        }
+        const bh = Math.max(6, val * (h - 12));
+        const x = i * (bw + gap);
+        const y = (h - bh) / 2;
+        ctx.fillStyle = current === 'A'
+          ? (t >= 48.5 && t <= 59.5 ? '#7dd3fc' : '#38bdf8')
+          : '#fbbf24';
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, 3);
+        ctx.fill();
+      }
+    }
+    draw();
+  </script>
+</body>
+</html>
