@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Decision 2 — Decisions API & Cost Simulator</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #101726;
+      --panel-2: #162033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at 15% 0%, #12263f 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 24px 16px 56px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .badge.cyan {
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    }
+    .sec-head { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    pre {
+      background: #070a10; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-size: 12px; overflow-x: auto; color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.5;
+    }
+    .prim-box {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px; margin-bottom: 10px;
+    }
+    .prim-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .tag-prim {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 7px;
+      border-radius: 6px; background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+    }
+    .bar-bg { height: 9px; background: #090d16; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); border-radius: 999px; transition: width 0.25s ease; }
+
+    .thresh-box {
+      background: #0b111d; border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px; margin-top: 12px;
+    }
+    .route-status {
+      margin-top: 8px; padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    }
+    .route-auto { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .route-human { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .slider-group { margin-bottom: 14px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .slider-label strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .good { color: var(--emerald); }
+    .bad { color: var(--rose); }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">Output Tokens: $0.00</span>
+      <span class="badge cyan">Single Forward Pass: 120–170ms (Max 1,000 Questions)</span>
+    </div>
+    <h1>Gemini Decision 2 — Decisions API ＆ コスト比較シミュレーター</h1>
+    <p class="sub">
+      APIキー不要で <code>POST /v1beta/decisions</code> の3つの判定プリミティブ（<code>noul</code> / <code>choice</code> / <code>score</code>）、<code>confidence</code> 閾値によるエスカレーション分岐、および従来の JSON 生成 LLM との料金・レイテンシ差をインタラクティブに検証できます。
+    </p>
+
+    <div class="card">
+      <div class="sec-head">
+        <span>1. 単一フォワードパス並列判定シミュレーター（noul / choice / score）</span>
+        <span style="font-size:12px;color:var(--emerald);">推定レイテンシ: <strong id="latBadge">128 ms</strong> / 出力トークン: <strong>0</strong></span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" type="button" onclick="loadCase(0, this)">📄 100本PDF契約書監査</button>
+        <button class="tab" type="button" onclick="loadCase(1, this)">📞 生音声コールルーティング（STT不要）</button>
+        <button class="tab" type="button" onclick="loadCase(2, this)">🚨 請求トラブル緊急度＆部署振り分け</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <pre id="payloadBox"></pre>
+        </div>
+        <div>
+          <div id="answersBox"></div>
+          <div class="thresh-box">
+            <div class="slider-label">
+              <span>自動処理の確信度（<code>confidence</code>）閾値</span>
+              <strong id="threshVal">0.85</strong>
+            </div>
+            <input id="threshSlider" type="range" min="0.50" max="0.99" step="0.01" value="0.85" oninput="updateRouting()" />
+            <div id="routeResult" class="route-status route-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <span>2. 従来の生成LLM（JSON出力） vs Gemini Decision 2 コスト＆速度計算機</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>共有入力トークン数（PDF・音声・対話履歴など）</span>
+              <strong id="inTokLabel">20,000 tokens</strong>
+            </div>
+            <input id="inTok" type="range" min="1000" max="256000" step="1000" value="20000" oninput="calcCost()" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>1リクエスト内の並列質問数（最大 1,000 問）</span>
+              <strong id="qCountLabel">25 問</strong>
+            </div>
+            <input id="qCount" type="range" min="1" max="500" step="1" value="25" oninput="calcCost()" />
+          </div>
+          <div class="slider-group" style="margin-bottom:0;">
+            <div class="slider-label">
+              <span>月間リクエスト件数</span>
+              <strong id="reqCountLabel">50,000 件 / 月</strong>
+            </div>
+            <input id="reqCount" type="range" min="1000" max="500000" step="1000" value="50000" oninput="calcCost()" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">従来の軽量生成LLM (JSON生成)</div>
+            <div id="oldCost" class="kpi-val bad">$0.00</div>
+            <div id="oldLat" class="kpi-sub">推定遅延: — ms</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Gemini Decision 2 ($0.10/1M・出力$0)</div>
+            <div id="newCost" class="kpi-val good">$0.00</div>
+            <div id="newLat" class="kpi-sub">単一パス遅延: 120〜170 ms</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">削減インパクト</div>
+            <div id="savePct" class="kpi-val good">-0%</div>
+            <div id="saveNote" class="kpi-sub">出力＆思考トークン課金ゼロ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Gemini &amp; Antigravity Advent Calendar 2026 — Zero-Dependency Companion Simulator
+    </div>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        latency: '142 ms',
+        payload: `client.decisions.create(
+  model="gemini-decision-2",
+  input=[{"type": "pdf", "uri": "gs://contracts/batch_100.pdf"}],
+  questions={
+    "all_signed": {
+      "type": "noul",
+      "instructions": "すべての契約書に双方の署名欄が記入されているか？"
+    },
+    "missing_clause": {
+      "type": "choice", // UTF-8 キー順で評価
+      "instructions": "最も重大な欠落条項を選択",
+      "criteria": {
+        "confidentiality": "秘密保持条項の欠落",
+        "liability": "損害賠償上限の欠落",
+        "other": "欠落なし・その他",
+        "signature": "署名・日付の未記入"
+      }
+    },
+    "risk_score": {
+      "type": "score",
+      "instructions": "法務レビュー優先度 (0〜2)",
+      "criteria": ["問題なし", "軽微な確認要", "即時差し戻し必須"]
+    }
+  }
+)`,
+        noul: { key: 'all_signed', prob: 0.03, conf: 0.98, desc: 'Yes確率: 0.03（未署名3件を検出！）' },
+        choice: { key: 'missing_clause', pick: 'signature', prob: 0.94, conf: 0.94 },
+        score: { key: 'risk_score', val: 1.91, max: 2.0, conf: 0.93 }
+      },
+      {
+        latency: '124 ms',
+        payload: `client.decisions.create(
+  model="gemini-decision-2",
+  input=[{"type": "audio", "uri": "gs://calls/live_intake.wav"}],
+  questions={
+    "needs_human_now": {
+      "type": "noul",
+      "instructions": "通話者は強い怒りや解約意向を示しているか？"
+    },
+    "route_queue": {
+      "type": "choice", // STT文字起こし無しで生音声から直接分類
+      "instructions": "接続先キューを選択",
+      "criteria": {
+        "billing": "請求・決済",
+        "it_support": "障害・ログイン",
+        "other": "その他一般",
+        "shipping": "配送・返品"
+      }
+    },
+    "urgency": {
+      "type": "score",
+      "instructions": "通話の緊急度 (0〜2)",
+      "criteria": ["通常", "優先対応", "最優先エスカレーション"]
+    }
+  }
+)`,
+        noul: { key: 'needs_human_now', prob: 0.18, conf: 0.91, desc: 'Yes確率: 0.18（落ち着いたトーン）' },
+        choice: { key: 'route_queue', pick: 'shipping', prob: 0.92, conf: 0.91 },
+        score: { key: 'urgency', val: 0.72, max: 2.0, conf: 0.89 }
+      },
+      {
+        latency: '119 ms',
+        payload: `client.decisions.create(
+  model="gemini-decision-2",
+  input=[{"type": "text", "text": "先月の請求書に身に覚えのない課金があります。早急に確認してください。"}],
+  questions={
+    "is_urgent": {
+      "type": "noul",
+      "instructions": "返金・不正課金など緊急トラブルを訴えているか？"
+    },
+    "department": {
+      "type": "choice",
+      "instructions": "担当部署を選択",
+      "criteria": {
+        "billing": "請求・返金",
+        "other": "その他",
+        "sales": "見積もり・契約",
+        "technical": "技術サポート"
+      }
+    },
+    "escalation_level": {
+      "type": "score",
+      "instructions": "エスカレーション必要度 (0〜2)",
+      "criteria": ["FAQ自動返信", "一次サポート確認", "決済担当へ即時転送"]
+    }
+  }
+)`,
+        noul: { key: 'is_urgent', prob: 0.96, conf: 0.95, desc: 'Yes確率: 0.96（緊急請求トラブル）' },
+        choice: { key: 'department', pick: 'billing', prob: 0.88, conf: 0.86 },
+        score: { key: 'escalation_level', val: 1.84, max: 2.0, conf: 0.86 }
+      }
+    ];
+
+    let activeCase = 0;
+
+    function loadCase(idx, btn) {
+      activeCase = idx;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const c = CASES[idx];
+      document.getElementById('latBadge').textContent = c.latency;
+      document.getElementById('payloadBox').textContent = c.payload;
+
+      const html = `
+        <div class="prim-box">
+          <div class="prim-top"><span>${c.noul.key}</span><span class="tag-prim">noul (0〜1)</span></div>
+          <div style="font-size:12px;color:var(--muted);">${c.noul.desc} / confidence: <strong>${c.noul.conf.toFixed(2)}</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(c.noul.prob * 100)}%"></div></div>
+        </div>
+        <div class="prim-box">
+          <div class="prim-top"><span>${c.choice.key} → <span style="color:var(--emerald)">"${c.choice.pick}"</span></span><span class="tag-prim">choice</span></div>
+          <div style="font-size:12px;color:var(--muted);">最有力確率: ${(c.choice.prob * 100).toFixed(0)}% / confidence: <strong>${c.choice.conf.toFixed(2)}</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(c.choice.prob * 100)}%"></div></div>
+        </div>
+        <div class="prim-box" style="margin-bottom:0;">
+          <div class="prim-top"><span>${c.score.key} → <span style="color:var(--amber)">${c.score.val.toFixed(2)} / ${c.score.max.toFixed(1)}</span></span><span class="tag-prim">score</span></div>
+          <div style="font-size:12px;color:var(--muted);">確率加重期待値スコア / confidence: <strong>${c.score.conf.toFixed(2)}</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round((c.score.val / c.score.max) * 100)}%"></div></div>
+        </div>
+      `;
+      document.getElementById('answersBox').innerHTML = html;
+      updateRouting();
+    }
+
+    function updateRouting() {
+      const th = parseFloat(document.getElementById('threshSlider').value);
+      document.getElementById('threshVal').textContent = th.toFixed(2);
+      const c = CASES[activeCase];
+      const minConf = Math.min(c.choice.conf, c.score.conf);
+      const el = document.getElementById('routeResult');
+      if (minConf >= th) {
+        el.className = 'route-status route-auto';
+        el.textContent = `✅ confidence (${minConf.toFixed(2)}) >= 閾値 (${th.toFixed(2)})：自動ルーティング実行 (${c.choice.pick})`;
+      } else {
+        el.className = 'route-status route-human';
+        el.textContent = `⚠️ confidence (${minConf.toFixed(2)}) < 閾値 (${th.toFixed(2)})：人間または上位推論モデルへ安全にエスカレーション`;
+      }
+    }
+
+    function calcCost() {
+      const inTok = parseInt(document.getElementById('inTok').value, 10);
+      const qCount = parseInt(document.getElementById('qCount').value, 10);
+      const reqs = parseInt(document.getElementById('reqCount').value, 10);
+
+      document.getElementById('inTokLabel').textContent = inTok.toLocaleString() + ' tokens';
+      document.getElementById('qCountLabel').textContent = qCount.toLocaleString() + ' 問';
+      document.getElementById('reqCountLabel').textContent = reqs.toLocaleString() + ' 件 / 月';
+
+      const qPromptTok = qCount * 35;
+      // Traditional lightweight Flash/LLM: ~$0.30/1M input + ~$2.50/1M output (incl. JSON & thinking overhead ~45 tok/question)
+      const oldInCost = ((inTok + qPromptTok) / 1e6) * 0.30 * reqs;
+      const oldOutTok = qCount * 45;
+      const oldOutCost = (oldOutTok / 1e6) * 2.50 * reqs;
+      const totalOld = oldInCost + oldOutCost;
+      const oldMs = Math.min(18000, Math.round(420 + oldOutTok * 7.5));
+
+      // Decision 2: $0.10/1M input, $0 output, single forward pass
+      const totalNew = ((inTok + qPromptTok) / 1e6) * 0.10 * reqs;
+      const pct = totalOld > 0 ? Math.round((1 - totalNew / totalOld) * 100) : 0;
+
+      document.getElementById('oldCost').textContent = '$' + totalOld.toFixed(2);
+      document.getElementById('oldLat').textContent = `自己回帰生成: 約 ${oldMs.toLocaleString()} ms / 件`;
+      document.getElementById('newCost').textContent = '$' + totalNew.toFixed(2);
+      document.getElementById('savePct').textContent = `-${pct}%`;
+    }
+
+    loadCase(0);
+    calcCost();
+  </script>
+</body>
+</html>
