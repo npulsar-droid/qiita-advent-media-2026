@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Antigravity App v2.39.0〜v2.41.1 リリースまとめ｜Qiita記事コンパニオン</title>
+  <style>
+    :root {
+      --bg: #070b16;
+      --surface: #0f1629;
+      --surface-2: #16203a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --purple: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      margin-bottom: 32px;
+    }
+
+    .hero-img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: rgba(15, 22, 41, 0.94);
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-meta h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-meta p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* Section */
+    section {
+      margin-bottom: 44px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Visual Frame */
+    .visual-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .visual-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    .visual-caption {
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Feature Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .b-cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
+    .b-indigo { background: rgba(129, 140, 248, 0.16); color: var(--indigo); }
+    .b-purple { background: rgba(192, 132, 252, 0.16); color: var(--purple); }
+    .b-emerald { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
+    .b-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.4;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Plugins Grid */
+    .plugins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .plugin-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Checklist */
+    .checklist {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .check-row:last-child { border-bottom: none; }
+
+    .check-row input[type="checkbox"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .progress-bar-wrap {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.84em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <img class="hero-img" src="./images/hero.jpg" alt="Antigravity App v2.39.0 - v2.41.1 リリースハイライト" />
+      <div class="hero-bar">
+        <div class="hero-meta">
+          <h1>Google Antigravity App v2.39.0 〜 v2.41.1 徹底まとめ</h1>
+          <p>Source: Erin Walsh (<code>@erintwalsh_</code>) X Article（2026年12月15日公開）＆ 公式ドキュメント</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./article.md" target="_blank" rel="noopener">📄 Qiita原稿 (article.md)</a>
+          <a class="btn" href="https://x.com/erintwalsh_/status/2132917528607482064" target="_blank" rel="noopener">𝕏 元記事を見る</a>
+          <a class="btn" href="https://antigravity.google/download" target="_blank" rel="noopener">⬇ 公式ダウンロード</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">5 Releases</div>
+        <div class="stat-label">v2.39.0 / 2.40.0 / 2.40.1 / 2.41.0 / 2.41.1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">46</div>
+        <div class="stat-label">機能改善（Improvements）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">71</div>
+        <div class="stat-label">バグ修正（Distinct Bug Fixes）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">+12 Plugins</div>
+        <div class="stat-label">Firecrawl / Obsidian / Palo Alto 等</div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Overview</span> 4大アップデート領域</h2>
+      <div class="visual-frame">
+        <img src="./images/four_pillars.jpg" alt="Antigravity App 4大アップデート領域インフォグラフィック" />
+        <div class="visual-caption">
+          ① 会話フォーク＆サイドバー刷新 ／ ② 個人Gemini APIキー＆内蔵ブラウザ ／ ③ Agent Plugins 1.1.0＆MCP Apps ／ ④ リモート・企業統制＆SSD負荷修正
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Explorer</span> バージョン別アップデート一覧</h2>
+      <div class="filter-bar" id="filterBar">
+        <button class="pill active" data-filter="all">すべて表示</button>
+        <button class="pill" data-filter="v2.39.0">v2.39.0</button>
+        <button class="pill" data-filter="v2.40.0">v2.40.0</button>
+        <button class="pill" data-filter="v2.40.1">v2.40.1</button>
+        <button class="pill" data-filter="v2.41.0">v2.41.0</button>
+        <button class="pill" data-filter="v2.41.1">v2.41.1</button>
+      </div>
+      <div class="cards-grid" id="featureGrid"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Deep Dive</span> Git Worktree によるローカル会話フォーク</h2>
+      <div class="visual-frame">
+        <img src="./images/worktree_fork.jpg" alt="Git Worktree 会話フォークフロー図" />
+        <div class="visual-caption">
+          完了済みターンから「現在のフォルダ」または「新しい Git Worktree」へ分岐し、<code>Forked from</code> バナー経由で Split View 比較が可能（v2.39.0）。
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Ecosystem</span> 新規パートナープラグイン（全12種）＆ MCP強化</h2>
+      <div class="plugins-grid">
+        <div class="plugin-item"><span>Firecrawl</span><span class="badge b-cyan">v2.41.0</span></div>
+        <div class="plugin-item"><span>Obsidian</span><span class="badge b-cyan">v2.41.0</span></div>
+        <div class="plugin-item"><span>Bird</span><span class="badge b-cyan">v2.41.0</span></div>
+        <div class="plugin-item"><span>Solve Intelligence (EU)</span><span class="badge b-cyan">v2.41.0</span></div>
+        <div class="plugin-item"><span>Palo Alto Networks (AppSec)</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>Whenever</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>Smarter Drafter</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>Ideals</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>Res Ipsa</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>Vasara</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>DirectCase Legal Search</span><span class="badge b-indigo">v2.40.0</span></div>
+        <div class="plugin-item"><span>PolicyMate (+Hosted InVideo)</span><span class="badge b-purple">v2.39.0</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Action</span> アップデート後に試したいチェックリスト</h2>
+      <div class="checklist">
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <label class="check-row"><input type="checkbox" data-id="c1" /><span class="check-text"><strong>v2.41.1 へ更新確認</strong>（SSD過量書き込み修正＋Google Workspace最新対応）</span></label>
+        <label class="check-row"><input type="checkbox" data-id="c2" /><span class="check-text"><strong>Fork in New Git Worktree</strong> で完了済みターンから別実装案を並列検証する</span></label>
+        <label class="check-row"><input type="checkbox" data-id="c3" /><span class="check-text"><strong>Settings Search</strong>（<code>Option+Cmd+,</code> / <code>Ctrl+Alt+,</code>）で設定へ即ジャンプする</span></label>
+        <label class="check-row"><input type="checkbox" data-id="c4" /><span class="check-text"><strong>Overview &gt; Browser</strong> で内蔵ブラウザを起動し、Marketplace の <code>Firecrawl</code> / <code>Obsidian</code> を確認する</span></label>
+        <label class="check-row"><input type="checkbox" data-id="c5" /><span class="check-text">（企業利用時）組織の<strong>ブラウザURL許可リスト</strong>と <strong>MCP Store 承認ステータス</strong>を管理者と確認する</span></label>
+      </div>
+    </section>
+
+    <footer>
+      <span>Qiita ドラフト同梱コンパニオンページ（<code>qiita-antigravity-app-v239-v241</code>）</span>
+      <span>
+        <a href="https://antigravity.google/docs/changelog" target="_blank" rel="noopener">Official Changelog</a> ·
+        <a href="https://antigravity.google/docs/overview/" target="_blank" rel="noopener">Docs Overview</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const FEATURES = [
+      {
+        ver: "v2.39.0",
+        cat: "UI / Workflow",
+        badge: "b-cyan",
+        title: "ローカル会話フォーク（Git Worktree対応）",
+        desc: "完了済みターンから現在のフォルダまたは新しい Git Worktree へ分岐。Forked from バナーで元スレッドへの移動・並列比較に対応。"
+      },
+      {
+        ver: "v2.39.0",
+        cat: "UI / Navigation",
+        badge: "b-cyan",
+        title: "左サイドバー刷新 & Settings Search",
+        desc: "ステータス別グルーピング、Pinned セクション、Customize Sidebar、Option+Cmd+, / Ctrl+Alt+, の設定横断検索を追加。"
+      },
+      {
+        ver: "v2.39.0",
+        cat: "Models / BYOK",
+        badge: "b-indigo",
+        title: "個人用 Gemini API キー対応",
+        desc: "個人 Google アカウントで Settings > Models > API Keys から Gemini Developer API を直接利用可能。APIエラーもそのまま表示。"
+      },
+      {
+        ver: "v2.39.0",
+        cat: "Security",
+        badge: "b-indigo",
+        title: "Request Review 権限プリセット統合",
+        desc: "Default と Request Review を統合し、Request Review / Auto / Turbo の3段階に整理。原則 Terminal Sandbox 内で安全に実行。"
+      },
+      {
+        ver: "v2.39.0",
+        cat: "Plugins / MCP",
+        badge: "b-purple",
+        title: "Agent Plugins 1.1.0 & Workspace 権限分離",
+        desc: "ポータブルな hooks.json と 1.1.0 MCP 定義に対応。公式 Google Workspace プラグインは読み取り/下書き/送信/削除の権限を分離。"
+      },
+      {
+        ver: "v2.39.0",
+        cat: "Observability",
+        badge: "b-emerald",
+        title: "OpenTelemetry エクスポート & Remote ツール対応",
+        desc: "環境変数でトレース・ログを自社コレクタへ出力可能。リモート会話でもライブブラウザ・ターミナル・Swarm・Move to Project を利用可能。"
+      },
+      {
+        ver: "v2.40.0",
+        cat: "UI / Browser",
+        badge: "b-cyan",
+        title: "インラインプラグイン・Scroll-to-Top・タブミュート",
+        desc: "サイドバーの Plugins 配下へインライン展開、長い会話のトップ戻りボタン、埋め込み画像高さ上限、内蔵ブラウザのミュートトグルを追加。"
+      },
+      {
+        ver: "v2.40.0",
+        cat: "Remote / Plugins",
+        badge: "b-purple",
+        title: "SSH 自動アップグレード & 無停止プラグイン更新",
+        desc: "古い SSH リモートサーバーをアプリ版に合わせて自動更新。権限変化のないプラグイン更新も自動有効維持。7種の新パートナープラグイン追加。"
+      },
+      {
+        ver: "v2.40.0",
+        cat: "Performance",
+        badge: "b-emerald",
+        title: "Diff タブ高速化 & 企業ポリシー強制拡大",
+        desc: "大規模変更ファイルの Diff タブ表示を高速化。MDM・組織ポリシーによるブラウザ／Remote Control／許可モデルの制御を強化。"
+      },
+      {
+        ver: "v2.40.1",
+        cat: "Critical Fix",
+        badge: "b-amber",
+        title: "【重要】SSD 過量ディスク書き込み問題を修正",
+        desc: "バックグラウンドコマンドログの全面書き換えを増分追記（append）へ修正。ステップ状態未変更時の冗長なローカルDB書き込みもスキップ。"
+      },
+      {
+        ver: "v2.41.0",
+        cat: "Account / Browser",
+        badge: "b-indigo",
+        title: "プラン・クォータ手動更新 & Overview ブラウザ起動",
+        desc: "Select plan やモデル選択に Refresh ボタンを追加しキャッシュを即時更新。Overview パネルに Browser 起動ボタンを追加。"
+      },
+      {
+        ver: "v2.41.0",
+        cat: "Plugins / UX",
+        badge: "b-purple",
+        title: "Firecrawl / Obsidian 等4種追加 & インライン引用",
+        desc: "Firecrawl・Obsidian・Bird・Solve Intelligence (EU) を追加。チャット内インラインウィジェットの Add to Chat や、アップロード上限時の Drive 案内に対応。"
+      },
+      {
+        ver: "v2.41.0",
+        cat: "Enterprise / Speed",
+        badge: "b-emerald",
+        title: "組織 URL 許可リスト強制 & MCP 承認バッジ",
+        desc: "組織ブラウザ許可リストをユーザー権限で上書き不可に。MCP Store の Approved/Blocked バッジ、Review パネル高速化、アイドル時 Swarm CPU 削減。"
+      },
+      {
+        ver: "v2.41.1",
+        cat: "Latest Stable",
+        badge: "b-amber",
+        title: "v2.41 系ディスク書き込み削減パッチ（最新安定版）",
+        desc: "v2.40.1 と同等のログ増分追記・冗長DB書き込みスキップ修正を v2.41 系へ適用。12月15日発表の Google Workspace 利用簡素化の推奨最小バージョン。"
+      }
+    ];
+
+    const grid = document.getElementById("featureGrid");
+    const filterBar = document.getElementById("filterBar");
+
+    function render(filter) {
+      const list = filter === "all" ? FEATURES : FEATURES.filter(f => f.ver === filter);
+      grid.innerHTML = list.map(f => `
+        <article class="card">
+          <div class="card-head">
+            <span class="badge ${f.badge}">${f.ver}</span>
+            <span style="font-size:0.76rem;color:var(--muted);">${f.cat}</span>
+          </div>
+          <h3>${f.title}</h3>
+          <p>${f.desc}</p>
+        </article>
+      `).join("");
+    }
+
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      filterBar.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      render(btn.dataset.filter);
+    });
+
+    render("all");
+
+    // Interactive checklist with localStorage persistence
+    const STORAGE_KEY = "agy_v241_checklist_v1";
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const checkboxes = document.querySelectorAll('.check-row input[type="checkbox"]');
+    const progressFill = document.getElementById("progressFill");
+
+    function updateProgress() {
+      let checked = 0;
+      checkboxes.forEach(cb => {
+        cb.closest(".check-row").classList.toggle("done", cb.checked);
+        if (cb.checked) checked++;
+      });
+      progressFill.style.width = `${Math.round((checked / checkboxes.length) * 100)}%`;
+    }
+
+    checkboxes.forEach(cb => {
+      if (saved[cb.dataset.id]) cb.checked = true;
+      cb.addEventListener("change", () => {
+        saved[cb.dataset.id] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
