@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Live 1 vs Gemini Live Duplex 1 — 全二重ストリーム＆料金比較ラボ</title>
+  <style>
+    :root {
+      --bg: #080c18;
+      --panel: #11182c;
+      --panel-2: #17213a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --purple: #c084fc;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1a173d 0%, var(--bg) 55%);
+      color: var(--text); padding: 24px 16px 56px; line-height: 1.65;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.purple {
+      background: rgba(192, 132, 252, 0.14); color: var(--purple); border-color: rgba(192, 132, 252, 0.35);
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    .track {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 8px;
+    }
+    .track-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    canvas { width: 100%; height: 42px; display: block; border-radius: 6px; background: #070a14; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    button.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
+    .log-box {
+      background: #070a14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12px; color: #cbd5e1; min-height: 92px;
+    }
+    .slider-group { margin-bottom: 12px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .slider-label strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .kpi {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    }
+    .kpi-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .trap-item {
+      background: var(--panel-2); border-left: 3px solid var(--rose);
+      border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 8px;
+    }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">gemini-live-1 (GA / 70+言語)</span>
+      <span class="badge purple">gemini-live-duplex-1 (v1beta / Google初の全二重)</span>
+    </div>
+    <h1>Gemini Live 1 vs Gemini Live Duplex 1 — 全二重ストリーム＆料金シミュレーター</h1>
+    <p class="sub">
+      2026年12月16日発表の双子音声・映像モデルについて、<strong>ターン制（VAD待機）と全二重（3トラック同時並列）の挙動差</strong>、<strong>トークン従量制 vs 秒単位時間課金のコスト比較</strong>、および <strong>WebRTC 実装時の5大トラップ</strong> を体験できます。
+    </p>
+
+    <div class="card">
+      <h2>1. ターン制（Live 1） vs 全二重3トラック（Live Duplex 1）挙動シミュレーター</h2>
+      <div class="btn-row">
+        <button id="modeDuplex" class="active" type="button" onclick="setMode('duplex')">🔥 Gemini Live Duplex 1（全二重：相槌・同時視聴・割り込み）</button>
+        <button id="modeTurn" type="button" onclick="setMode('turn')">🎙️ 従来のターン制（相槌で Barge-in 誤停止）</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="track">
+            <div class="track-head"><span style="color:var(--purple)">🎥 Track 1: カメラ / 画面共有 (1 FPS 連続)</span><span id="vState">720p Active</span></div>
+            <canvas id="cv1" width="420" height="42"></canvas>
+          </div>
+          <div class="track">
+            <div class="track-head"><span style="color:var(--cyan)">🎤 Track 2: あなたの発話・相槌</span><span id="uState">Speaking...</span></div>
+            <canvas id="cv2" width="420" height="42"></canvas>
+          </div>
+          <div class="track" style="margin-bottom:0;">
+            <div class="track-head"><span style="color:var(--amber)">🔊 Track 3: Gemini 音声（Active Listening）</span><span id="aState">Simultaneous</span></div>
+            <canvas id="cv3" width="420" height="42"></canvas>
+          </div>
+        </div>
+        <div class="log-box" id="simLog"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 料金シミュレーター（トークン従量制 Live 1 vs 時間課金 Duplex 1）</h2>
+      <div class="grid-2">
+        <div>
+          <div class="slider-group">
+            <div class="slider-label"><span>セッション接続時間（分）</span><strong id="minLabel">10 分</strong></div>
+            <input id="minRange" type="range" min="1" max="60" value="10" oninput="calc()" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>うち実際の発話割合（人間＋AI合計）</span><strong id="talkLabel">70%</strong></div>
+            <input id="talkRange" type="range" min="20" max="100" step="5" value="70" oninput="calc()" />
+          </div>
+          <label style="font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input id="useVideo" type="checkbox" checked onchange="calc()" />
+            <span>1 FPS カメラ／画面共有をONにする（Duplex 1: $0.09 → $0.105/分）</span>
+          </label>
+        </div>
+        <div>
+          <div class="kpi">
+            <div style="font-size:12px;color:var(--muted);">Gemini Live 1（GA・日本語70+言語・トークン従量）</div>
+            <div id="costLive1" class="kpi-val" style="color:var(--emerald);">$0.00</div>
+            <div style="font-size:11px;color:var(--muted);">無言時間は音声トークン消費なし・コスパ最強の本番エージェント向き</div>
+          </div>
+          <div class="kpi" style="margin-bottom:0;">
+            <div style="font-size:12px;color:var(--muted);">Gemini Live Duplex 1（v1beta・全二重・秒単位時間課金）</div>
+            <div id="costDuplex" class="kpi-val" style="color:var(--amber);">$0.00</div>
+            <div style="font-size:11px;color:var(--muted);">接続中は無音でも秒単位課金（終了時は必ず interaction.complete を送信！）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h2>3. 実装前に絶対チェックすべき WebRTC / Live Interactions API 5大トラップ</h2>
+      <div class="trap-item"><strong>① track.enabled = false の黒画面課金ワナ：</strong>カメラOFF時にミュートだけすると黒フレーム 1 FPS が飛び続け $0.105/分 が継続。必ず <code>track.stop()</code> ＆ <code>replaceTrack(null)</code> すること！</div>
+      <div class="trap-item"><strong>② Duplex 1 は BidiGenerateContent 非対応：</strong><code>Live Interactions API</code>（<code>/v1beta/interactions/{id}:webrtc</code>）専用で、<code>store: false</code> が必須。</div>
+      <div class="trap-item"><strong>③ thinking_level: "minimal" はエラー：</strong><code>Duplex 1</code> は <code>"low" | "medium" | "high"</code> のみ対応。</div>
+      <div class="trap-item" style="margin-bottom:0;"><strong>④ 非同期ツール応答は20秒以内：</strong><code>function_result</code> が20秒を超えるとフィラー発話ループやハルシネーションの原因に。</div>
+    </div>
+
+    <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 — Zero-Dependency Companion Lab</div>
+  </div>
+
+  <script>
+    let mode = 'duplex';
+    let t = 0;
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('modeDuplex').className = m === 'duplex' ? 'active' : '';
+      document.getElementById('modeTurn').className = m === 'turn' ? 'active' : '';
+      document.getElementById('simLog').innerHTML = m === 'duplex'
+        ? `<strong style="color:#34d399">● 全二重モード (Gemini Live Duplex 1)</strong><br/>・あなたが英語ピッチ中も AI が画面スライドを 1 FPS で常時観察<br/>・あなたの発話中に AI が <code>"mm-hmm"</code> <code>"right"</code> と自然な相槌（思考停止しない！）<br/>・スライドの数値矛盾を見つけた瞬間、AI側から <code>"Wait—check slide 3's ROI!"</code> と自然に割り込み！`
+        : `<strong style="color:#fbbf24">● 従来のターン制 (VAD Barge-in)</strong><br/>・人間が話し終わるのを VAD が検知するまで AI は待機<br/>・AI が説明している途中で人間が「うん、なるほど！」と相槌を打つと、Barge-in（割り込み）と誤判定して AI の発話がブツッと中断してしまう。`;
+    }
+
+    function calc() {
+      const mins = parseInt(document.getElementById('minRange').value, 10);
+      const talkPct = parseInt(document.getElementById('talkRange').value, 10) / 100;
+      const vid = document.getElementById('useVideo').checked;
+      document.getElementById('minLabel').textContent = mins + ' 分';
+      document.getElementById('talkLabel').textContent = Math.round(talkPct * 100) + '%';
+
+      const activeMins = mins * talkPct;
+      const userM = activeMins * 0.5;
+      const aiM = activeMins * 0.5;
+      const live1Audio = userM * 0.005 + aiM * 0.018 + (vid ? mins * 0.012 : 0);
+      const duplexBase = mins * (vid ? 0.105 : 0.09) + activeMins * 0.015;
+
+      document.getElementById('costLive1').textContent = '$' + live1Audio.toFixed(3) + `（約 ${Math.round(live1Audio * 152)} 円）`;
+      document.getElementById('costDuplex').textContent = '$' + duplexBase.toFixed(3) + `（約 ${Math.round(duplexBase * 152)} 円）`;
+    }
+
+    function drawWave(id, color, fn) {
+      const c = document.getElementById(id);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x < c.width; x += 3) {
+        const amp = fn(x, t);
+        const y = c.height / 2 + amp;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function loop() {
+      t += 0.07;
+      drawWave('cv1', '#c084fc', (x, tt) => (x % 60 < 8 ? 12 * Math.sin(tt * 3) : 2 * Math.sin(x * 0.1 + tt)));
+      if (mode === 'duplex') {
+        drawWave('cv2', '#38bdf8', (x, tt) => 13 * Math.sin(x * 0.09 + tt * 2.4) * Math.cos(x * 0.02 - tt));
+        drawWave('cv3', '#fbbf24', (x, tt) => 11 * Math.sin(x * 0.07 - tt * 2.1) * (0.45 + 0.55 * Math.sin(tt * 1.3)));
+      } else {
+        const turnA = Math.sin(t * 0.7) > 0;
+        drawWave('cv2', '#38bdf8', (x, tt) => turnA ? 14 * Math.sin(x * 0.1 + tt * 2.5) : 1);
+        drawWave('cv3', '#fbbf24', (x, tt) => !turnA ? 14 * Math.sin(x * 0.08 - tt * 2.2) : 1);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    setMode('duplex');
+    calc();
+    loop();
+  </script>
+</body>
+</html>
