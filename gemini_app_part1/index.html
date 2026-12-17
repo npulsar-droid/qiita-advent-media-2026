@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年12月 Geminiアプリ日本対応マップ ＆ Antigravity使い分け診断</title>
+<style>
+  :root {
+    --bg: #091124;
+    --card: #131f3e;
+    --card2: #192952;
+    --border: rgba(125, 162, 255, 0.24);
+    --text: #f1f5ff;
+    --muted: #a4b4dc;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --gold: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #192c63 0%, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 26px 16px; }
+  .hero {
+    text-align: center;
+    padding: 28px 20px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.32), rgba(16,185,129,0.18));
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 13px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--gold); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38);
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 28px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 720px; margin: 0 auto; }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab {
+    flex: 1; min-width: 240px; padding: 13px 16px; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #fff; border-color: rgba(255,255,255,0.35);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 15px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(9,17,36,0.65); color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--cyan); color: #061224; border-color: var(--cyan); }
+
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 13px; }
+  .feat {
+    background: rgba(9,17,36,0.65); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+  }
+  .feat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .status-pill { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .st-jp-free { background: rgba(52,211,153,0.16); color: var(--green); border: 1px solid var(--green); }
+  .st-jp-paid { background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid var(--cyan); }
+  .st-us { background: rgba(251,113,133,0.15); color: var(--rose); border: 1px solid var(--rose); }
+  .feat h3 { font-size: 15px; margin-bottom: 6px; }
+  .feat p { font-size: 12.8px; color: var(--muted); }
+
+  .scene-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .scene-btn {
+    text-align: left; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(9,17,36,0.62); color: var(--text); font-size: 13.2px; font-weight: 600; cursor: pointer;
+  }
+  .scene-btn:hover { background: var(--card2); }
+  .scene-btn.active { border-color: var(--gold); background: rgba(251,191,36,0.12); }
+
+  .result-box {
+    background: rgba(9,17,36,0.82); border: 1.5px solid var(--cyan); border-radius: 16px; padding: 18px;
+  }
+  .winner-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 8px;
+  }
+  .win-gemini { background: rgba(52,211,153,0.18); color: var(--green); border: 1px solid var(--green); }
+  .win-agy { background: rgba(167,139,250,0.18); color: var(--violet); border: 1px solid var(--violet); }
+  .win-combo { background: rgba(251,191,36,0.18); color: var(--gold); border: 1px solid var(--gold); }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">GEMINI &amp; ANTIGRAVITY ADVENT CALENDAR 2026 • PART 1</div>
+    <h1>2026年12月 Geminiアプリ日本対応マップ ＆ Antigravity使い分け診断</h1>
+    <p>「結局いま日本で何が無料で使えるの？」「普段 Antigravity を使っている開発者は Gemini アプリをどう併用すればいい？」を一発で整理できるガイドです。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('map', this)">🗾 今すぐ日本で使える？全12機能フィルタ</button>
+    <button class="tab" onclick="showTab('divide', this)">⚡ Geminiアプリ vs Antigravity 使い分け診断</button>
+  </div>
+
+  <div id="panel-map" class="panel active">
+    <div class="card">
+      <h2>2026年12月17日時点・Geminiアプリ主要アップデートの日本対応状況</h2>
+      <p class="sub">SNSで話題の機能には「日本でも今日から無料」のものと「米国先行」のものが混ざっています。ボタンで絞り込めます。</p>
+      <div class="chips">
+        <button class="chip active" onclick="filterFeat('all', this)">すべて表示（12）</button>
+        <button class="chip" onclick="filterFeat('jp-free', this)">✅ 日本で今すぐ無料OK（8）</button>
+        <button class="chip" onclick="filterFeat('jp-paid', this)">💎 日本対応・有料プラン枠（1）</button>
+        <button class="chip" onclick="filterFeat('us', this)">🌎 米国等先行・日本展開待ち（3）</button>
+      </div>
+      <div id="featGrid" class="feat-grid"></div>
+    </div>
+  </div>
+
+  <div id="panel-divide" class="panel">
+    <div class="card">
+      <h2>やりたい作業をタップ！「Geminiアプリ」と「Antigravity」どっちでやるのが正解？</h2>
+      <p class="sub">Google AI Pro / Ultra 契約者は同じ月額料金で両方使えます。場面ごとのベストな役割分担をチェックしましょう。</p>
+      <div id="sceneList" class="scene-list"></div>
+      <div id="resultBox" class="result-box"></div>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 外部通信ゼロ（すべてブラウザ内で動作します）</div>
+</div>
+
+<script>
+const FEATURES = [
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: '次世代 Gemini Live（裏処理対応）', desc: 'スマホで音声＋カメラ・画面共有で複数タスクを依頼し、通話を切ってロックした後も裏でGoogle DocsやSheetsを作成して通知（Gemini Live 1搭載）。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'Gemini Task 機能（Tasks in Gemini）', desc: '電車広告の主役！クラウド仮想PC上でパワポ(.pptx)・Excel(.xlsx)作成、重複サブスク洗い出し、毎朝の予定＆メール要約を自動実行。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'スキル（Skills / SKILL.md 共通化）', desc: '旧Gemの後継。複数スキルの同時適用に対応し、Antigravity用の SKILL.md（.py同梱可）をそのままドラッグ＆ドロップで移植可能！' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'カスタム Remote MCP サーバー接続', desc: 'Web版 Gemini の「連携サービス → ＋カスタム」から HTTPS / OAuth 2.0 対応のリモートMCPサーバーを接続し @メンションで呼び出し可能。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'Mac版 Computer use（画面操作代行）', desc: '12/15から日本を含む4か国で無料開放！自分のカーソルを奪わない別仮想ディスプレイ上でクリック・フォーム入力を代行（英語・Apple Silicon）。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'Mac/Win ローカルフォルダ接続＆Alt+G', desc: 'PC上のフォルダをTaskに接続して整理・Excel更新（自動バックアップ付）。Windows版は Alt+G ミニチャットとウィンドウ共有も追加。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'Nano Banana 3 ＆ Lyria 3.5', desc: '透過PNG・オブジェクト単位編集・@スタイル固定に対応した Nano Banana 3 画像生成と、写真から最大3分作曲する Lyria 3.5 が無料から利用可能。' },
+  { st: 'jp-free', stLabel: '✅ 日本対応・無料〜', name: 'Deep Research / Canvas / メモリー移行', desc: '出典付き徹底調査レポート、横並び共同編集 Canvas、他社AIからのチャット履歴・好みZIPインポート機能。' },
+  { st: 'jp-paid', stLabel: '💎 日本対応・Plus以上', name: 'Gemini Omni 会話型動画生成・編集', desc: '従来のVeoから統合。チャットで「もう少し明るく」「カメラを寄せて」と対話しながら動画を編集（Google Flowとも連携）。' },
+  { st: 'us', stLabel: '🌎 米国・韓国等先行', name: '新「Agent」タブ（1スレッド専属秘書）', desc: '12/14発表の単一継続スレッド＆プロアクティブ通知（ダブルブッキングや未手配の自動検知）。米・加・豪・韓で先行開始、日本は2027年初頭以降拡大予定。' },
+  { st: 'us', stLabel: '🌎 米国等先行', name: '店舗への自動電話代行 ＆ Google Pay決済', desc: '複数店舗への電話見積もり比較や、値下げ監視からのワンタイム仮想カード決済準備（1タップ生体認証承認）。現在は米国中心の先行機能。' },
+  { st: 'us', stLabel: '🌎 米国・英語先行', name: 'Mac版 Apple純正5アプリ連携', desc: 'Apple メール・メモ・リマインダー・カレンダー・メッセージとの直接連携。現時点では米国・英語先行ロールアウト。' }
+];
+
+const SCENES = [
+  {
+    q: '外出中に歩きながらホワイトボードや書類を撮って議事録Google Docsを作らせたい',
+    winner: '📱 Gemini アプリ（次世代 Gemini Live）の独壇場！', cls: 'win-gemini',
+    detail: 'スマホで Live を開いてカメラで映しながら口頭で頼み、そのまま通話を切ってポケットにしまえばOK。裏で Google ドキュメントを仕上げて通知してくれます。PCを開く必要すらありません。'
+  },
+  {
+    q: '個人のGmailから「解約し忘れている月額サブスク」を洗い出したり毎朝7:30に予定要約を受け取りたい',
+    winner: '📱 Gemini アプリ（Task ＋ Personal Intelligence）が圧倒的に手軽！', cls: 'win-gemini',
+    detail: 'Gemini アプリは個人の Gmail・Google カレンダーと最初からワンタップ連携しており、PCをシャットダウンして寝ていても毎朝クラウド側で定期タスクが走ってスマホに通知が届きます。'
+  },
+  {
+    q: 'Gitリポジトリ全体のコード編集・テスト実行・複数エージェント並列開発（/swarm）を回したい',
+    winner: '🚀 Google Antigravity（本家 App / IDE / CLI）の独壇場！', cls: 'win-agy',
+    detail: 'ターミナルサンドボックス、Git ワークツリー、ブラウザ実機検証サブエージェント、複数ワーカーの並列編成（/swarm や Workflows）は本家 Antigravity の専門領域です。'
+  },
+  {
+    q: '自分が育てた「文書校正スキル（SKILL.md）」を外出先のスマホや非エンジニアの同僚にも使わせたい',
+    winner: '🤝 Antigravity × Gemini アプリの「連携コンボ」が最強！', cls: 'win-combo',
+    detail: 'Antigravity で作って検証した SKILL.md（Pythonスクリプト同梱も可）を、Gemini Webアプリの「スキル → 作成 → アップロード」へそのままドラッグ＆ドロップ！スマホからも同じ品質で呼び出せます。'
+  },
+  {
+    q: '手元のMacで自分のコーディング作業を止めずに、別画面でWebフォーム転記の単純作業を代行させたい',
+    winner: '🤝 本家 Antigravity で開発しつつ、Mac版 Gemini の Computer use に裏作業を任せる！', cls: 'win-combo',
+    detail: 'Mac版 Gemini デスクトップアプリの Computer use は「自分のマウスカーソルを奪わない専用の仮想ディスプレイ」で動くため、自分は Antigravity でコードを書きながら別ウィンドウでフォーム入力を並行消化できます。'
+  },
+  {
+    q: 'ブログやスライド用の透過PNGアイコンや、写真に合った3分間のBGMをサクッと1曲作りたい',
+    winner: '🎨 Gemini アプリ（Nano Banana 3 / Lyria 3.5）が最速！', cls: 'win-gemini',
+    detail: 'APIコードを書かなくても、サイドバーのバナナアイコン（Images）から透過PNGや @stylename 統一イラストを即生成でき、写真を投げればジャケット付きの3分BGMもすぐ作れます。'
+  }
+];
+
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterFeat(st, btn) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('featGrid');
+  grid.innerHTML = '';
+  FEATURES.filter(f => st === 'all' || f.st === st).forEach(f => {
+    const cls = f.st === 'jp-free' ? 'st-jp-free' : (f.st === 'jp-paid' ? 'st-jp-paid' : 'st-us');
+    const div = document.createElement('div');
+    div.className = 'feat';
+    div.innerHTML = `
+      <div class="feat-top"><span class="status-pill ${cls}">${f.stLabel}</span></div>
+      <h3>${f.name}</h3>
+      <p>${f.desc}</p>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function initScenes() {
+  const list = document.getElementById('sceneList');
+  SCENES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scene-btn' + (i === 3 ? ' active' : '');
+    b.textContent = s.q;
+    b.onclick = () => {
+      document.querySelectorAll('.scene-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderScene(s);
+    };
+    list.appendChild(b);
+  });
+  renderScene(SCENES[3]);
+}
+
+function renderScene(s) {
+  document.getElementById('resultBox').innerHTML = `
+    <div class="winner-badge ${s.cls}">${s.winner}</div>
+    <h3 style="font-size:16.5px; margin-bottom:6px;">「${s.q}」</h3>
+    <p style="font-size:13.8px; color:#dbe7ff;">${s.detail}</p>
+  `;
+}
+
+filterFeat('all', document.querySelector('.chip'));
+initScenes();
+</script>
+</body>
+</html>

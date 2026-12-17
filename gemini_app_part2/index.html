@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mac・Windows版 Gemini デスクトップ機能チェッカー ＆ ショートカット早見盤</title>
+<style>
+  :root {
+    --bg: #0c1021;
+    --card: #161d38;
+    --border: rgba(148, 163, 255, 0.24);
+    --text: #f3f6ff;
+    --muted: #a6b3d9;
+    --sky: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 80% 0%, #242159 0%, var(--bg) 58%);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 26px 16px; }
+  .hero {
+    text-align: center; padding: 28px 20px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(79,70,229,0.32), rgba(14,165,233,0.22));
+    border: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 13px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; color: var(--amber);
+    background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38); margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 28px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 720px; margin: 0 auto; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .selectors {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin-bottom: 18px; padding: 15px;
+    background: rgba(10,14,30,0.65); border-radius: 14px; border: 1px solid var(--border);
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .field select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #10162f; color: var(--text); font-size: 13.5px;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 13px; }
+  .item {
+    background: rgba(10,14,30,0.68); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+  }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .ok { background: rgba(52,211,153,0.16); color: var(--green); border: 1px solid var(--green); }
+  .en { background: rgba(251,191,36,0.16); color: var(--amber); border: 1px solid var(--amber); }
+  .no { background: rgba(251,113,133,0.14); color: var(--rose); border: 1px solid rgba(251,113,133,0.45); opacity: 0.85; }
+  .item h3 { font-size: 15px; margin-bottom: 5px; }
+  .item p { font-size: 12.8px; color: var(--muted); }
+  .kbd {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; background: #232d54;
+    border: 1px solid rgba(255,255,255,0.22); font-family: monospace; font-size: 12px; color: #fff;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.3px; margin-top: 10px; }
+  th, td { border: 1px solid var(--border); padding: 11px; text-align: left; }
+  th { background: rgba(56,189,248,0.12); color: var(--amber); }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">GEMINI &amp; ANTIGRAVITY ADVENT CALENDAR 2026 • PART 2</div>
+    <h1>Mac・Windows版 Gemini デスクトップ機能チェッカー</h1>
+    <p>お使いのOSとアカウント種別を選ぶだけで、「今日から日本で使える機能」「英語UI切り替えで解放される機能」「本家 Antigravity との違い」が一目でわかります。</p>
+  </div>
+
+  <div class="card">
+    <h2>あなたのPC環境を選んでください</h2>
+    <p class="sub">2026年12月15〜16日の大型アップデート内容を反映しています。</p>
+    <div class="selectors">
+      <div class="field">
+        <label>お使いのパソコン（OS）</label>
+        <select id="osSel" onchange="render()">
+          <option value="mac-as">Mac（Apple Silicon M1〜M4 / macOS 15 Sequoia以降）</option>
+          <option value="mac-intel">Mac（Intel Mac / macOS 15以降）</option>
+          <option value="win">Windows PC（Windows 10 / 11）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ログインする Google アカウント</label>
+        <select id="acctSel" onchange="render()">
+          <option value="personal">個人の Google アカウント（@gmail.com・18歳以上）</option>
+          <option value="workspace">会社・組織の Google Workspace アカウント</option>
+        </select>
+      </div>
+    </div>
+    <div id="featGrid" class="grid"></div>
+  </div>
+
+  <div class="card">
+    <h2>迷いやすい！「Mac版 Gemini 内蔵の Antigravity」vs「本家 Antigravity App / CLI」比較</h2>
+    <p class="sub">すでに本家 Antigravity を使っている開発者がデスクトップ版 Gemini を入れるメリットは「常駐UI」と「Computer use」にあります。</p>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>比較軸</th>
+            <th>デスクトップ版 Gemini アプリ</th>
+            <th>本家 Google Antigravity（App / IDE / CLI）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>一番得意な仕事</strong></td>
+            <td>Officeファイル(.pptx/.xlsx)横並び作成、ローカルフォルダ整理、<strong>別仮想画面でのGUIクリック代行(Computer use)</strong></td>
+            <td><strong>Gitリポジトリ横断開発、ターミナル実行、ブラウザ自動テスト、/swarm 並列エージェント編成</strong></td>
+          </tr>
+          <tr>
+            <td><strong>呼び出しスピード</strong></td>
+            <td><span class="kbd">Option + Space</span>（Mac）/ <span class="kbd">Alt + G</span>（Win）でどのアプリの上にも0.2秒で浮上</td>
+            <td>専用ワークスペース画面・IDE・ターミナルでじっくり並列セッション管理</td>
+          </tr>
+          <tr>
+            <td><strong>おすすめの併用スタイル</strong></td>
+            <td colspan="2">開発母艦は <strong>本家 Antigravity</strong> に置きつつ、普段のPC常駐ショートカット・PDFやExcel事務処理・Webフォーム自動転記（Computer use）係として <strong>デスクトップ版 Gemini</strong> を常駐させる二刀流が最強！</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 外部通信ゼロ</div>
+</div>
+
+<script>
+const ITEMS = [
+  {
+    title: 'ショートカット常駐起動 ＆ ウィンドウ共有',
+    desc: 'Macは Option+Space、Winは Alt+Space や軽量フローティング窓 Alt+G で即呼び出し。開いているウィンドウを見せてリアルタイム相談が可能。',
+    check: (os, acct) => ({ cls: 'ok', label: '✅ あなたの環境で今すぐ日本語で利用可能！' })
+  },
+  {
+    title: 'ローカルフォルダ接続（Taskモード・自動バックアップ付）',
+    desc: 'PC上の「ダウンロード」や作業フォルダを接続し、散らかったファイルの自動分類やメモ群からの資料作成・Excel更新を裏で実行。',
+    check: (os, acct) => acct === 'personal'
+      ? { cls: 'ok', label: '✅ あなたの環境で無料から利用可能（日本対象）' }
+      : { cls: 'no', label: '⚠️ 現時点では18歳以上の個人アカウント対象' }
+  },
+  {
+    title: '横並びタブ付きワークスペース（.pptx / .xlsx / Docs直接編集）',
+    desc: '左にチャットを固定したまま、右側のタブで PowerPoint・Excel・PDF プレビューや Google Docs ライブ編集が完結。',
+    check: (os, acct) => os.startsWith('mac')
+      ? { cls: 'ok', label: '✅ Mac版で今すぐ利用可能（全世界展開）' }
+      : { cls: 'no', label: '⏳ Mac版先行（Windows版は順次拡充予定）' }
+  },
+  {
+    title: 'Computer use（仮想ディスプレイでのGUI自動クリック・入力）',
+    desc: '自分のマウスカーソルを奪わない別仮想ディスプレイ上で、デスクトップアプリやWebフォームの反復入力を無料で代行！',
+    check: (os, acct) => (os === 'mac-as' && acct === 'personal')
+      ? { cls: 'en', label: '🌐 日本対象・無料で利用可能！（※英語設定で利用可）' }
+      : { cls: 'no', label: '⚠️ Apple Silicon Mac × 個人アカウント × 英語設定が必要' }
+  },
+  {
+    title: 'アプリ上部からの Google Antigravity 直接起動',
+    desc: 'チャットで仕様を壁打ちした流れのまま、上部タブからコーディングエージェントを起動して裏でビルド＆テスト。',
+    check: (os, acct) => os.startsWith('mac')
+      ? { cls: 'en', label: '🌐 Mac版で利用可能（※英語設定。ガチ開発は本家App推奨）' }
+      : { cls: 'no', label: '💡 Windowsでは本家 Antigravity App / IDE / CLI を個別導入' }
+  },
+  {
+    title: 'Fnキー長押し「どこでも音声入力＆選択テキスト推論編集」',
+    desc: 'どのアプリ上でも Fn 長押しで喋るだけでフィラーを除去してカーソル位置へ入力。選択文章の書き換え指示も音声で完結。',
+    check: (os, acct) => os.startsWith('mac')
+      ? { cls: 'en', label: '🌐 Mac版で利用可能（※現時点は英語対応）' }
+      : { cls: 'no', label: '⚠️ Mac版独自機能（Antigravity内ならVoice/Ramble利用可）' }
+  },
+  {
+    title: 'Apple 純正5アプリ連携（メール/メモ/リマインダー/予定/メッセージ）',
+    desc: 'Apple純正メモの旅行案からカレンダー登録したり、メッセージから約束を拾ってリマインダー化する機能。',
+    check: (os, acct) => ({ cls: 'no', label: '🌎 現時点は米国・英語先行（日本展開待ち）' })
+  }
+];
+
+function render() {
+  const os = document.getElementById('osSel').value;
+  const acct = document.getElementById('acctSel').value;
+  const grid = document.getElementById('featGrid');
+  grid.innerHTML = '';
+  ITEMS.forEach(it => {
+    const res = it.check(os, acct);
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = `
+      <span class="pill ${res.cls}">${res.label}</span>
+      <h3>${it.title}</h3>
+      <p>${it.desc}</p>
+    `;
+    grid.appendChild(d);
+  });
+}
+render();
+</script>
+</body>
+</html>

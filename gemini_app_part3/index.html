@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google AI 日本向け4プラン実質コスパ診断 ＆ Gemini 4 元素モデル早見盤</title>
+<style>
+  :root {
+    --bg: #0c0e24;
+    --card: #171b3d;
+    --border: rgba(167, 139, 250, 0.26);
+    --text: #f5f6ff;
+    --muted: #aab2dc;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --gold: #fbbf24;
+    --violet: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #2b1d5e 0%, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 26px 16px; }
+  .hero {
+    text-align: center; padding: 28px 20px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.34), rgba(37,99,235,0.24));
+    border: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 13px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; color: var(--gold);
+    background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38); margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 28px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 730px; margin: 0 auto; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; padding: 15px; background: rgba(10,12,30,0.65);
+    border-radius: 14px; border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .field select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #10132e; color: var(--text); font-size: 13.5px;
+  }
+
+  .rec-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(59,130,246,0.18));
+    border: 1.5px solid var(--green); border-radius: 16px; padding: 18px; margin-bottom: 18px;
+  }
+  .rec-title { font-size: 19px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+
+  .elem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .elem-card {
+    background: rgba(10,12,30,0.68); border: 1px solid var(--border); border-radius: 15px; padding: 16px;
+  }
+  .symbol {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px; font-weight: 900; font-size: 17px; margin-bottom: 8px;
+  }
+  .sym-h { background: rgba(56,189,248,0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+  .sym-ne { background: rgba(192,132,252,0.2); color: var(--violet); border: 1px solid var(--violet); }
+  .sym-c { background: rgba(251,191,36,0.2); color: var(--gold); border: 1px solid var(--gold); }
+  .elem-card h3 { font-size: 16px; margin-bottom: 6px; }
+  .elem-card p { font-size: 12.8px; color: var(--muted); margin-bottom: 8px; }
+  .mini-note { font-size: 12px; color: #dbe6ff; background: rgba(255,255,255,0.05); padding: 8px 10px; border-radius: 9px; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">GEMINI &amp; ANTIGRAVITY ADVENT CALENDAR 2026 • PART 3</div>
+    <h1>Google AI 日本向け4プラン実質コスパ診断 ＆ 元素モデル早見盤</h1>
+    <p>名前が変わって迷いやすい <strong>Hydrogen / Neon / Carbon</strong> の違いと、ストレージ・YouTube特典・Antigravity利用枠まで加味した最適プランを10秒で診断します。</p>
+  </div>
+
+  <div class="card">
+    <h2>あなたの使い方に合うプランはどれ？（無料 / Plus ￥725 / Pro ￥2,900 / Ultra ￥14,500〜）</h2>
+    <p class="sub">4つの質問を選ぶだけで、一番ムダのないプランと理由を表示します。</p>
+    <div class="form-grid">
+      <div class="field">
+        <label>① Google Antigravity での開発頻度</label>
+        <select id="qAgy" onchange="calc()">
+          <option value="0">使わない／たまに無料で試す程度</option>
+          <option value="2" selected>仕事や個人開発でしっかり使う（Neon / Orchestratorを使いたい）</option>
+          <option value="3">毎日フル稼働・並列エージェントで上限まで回す</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>② 必要な Google ドライブ / フォト容量</label>
+        <select id="qStorage" onchange="calc()">
+          <option value="0">15 GB（無料枠）で足りている</option>
+          <option value="1">200 GB 〜 400 GB くらい欲しい</option>
+          <option value="2" selected>2 TB 〜 5 TB くらい使っている／欲しい</option>
+          <option value="3">10 TB 〜 20 TB 以上必要</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>③ 画像・動画・音楽生成の使い方</label>
+        <select id="qMedia" onchange="calc()">
+          <option value="0">たまに画像（Nano Banana 3）や3分音楽を作るくらい</option>
+          <option value="1">動画（Gemini Omni / Flow）も月数本試したい</option>
+          <option value="2">画像10枚同時生成やFlow動画1,000クレジットを活用したい</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>④ YouTube Premium の利用</label>
+        <select id="qYt" onchange="calc()">
+          <option value="0">特にこだわらない</option>
+          <option value="1">個人で広告なし再生（Lite相当）があると嬉しい</option>
+          <option value="2">家族で YouTube Premium ファミリーを使っている</option>
+        </select>
+      </div>
+    </div>
+    <div id="recBox" class="rec-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>元素名で迷わない！「Gemini 4」3モデルの役割と解放条件の違い</h2>
+    <p class="sub">実は「Gemini アプリ本体」と「Google Antigravity」で Carbon の解放プランが少し異なります（2026年12月時点）。</p>
+    <div class="elem-grid">
+      <div class="elem-card">
+        <div class="symbol sym-h">H</div>
+        <h3>Gemini 4 Hydrogen（水素）</h3>
+        <p>宇宙で一番軽い元素＝<strong>高速・軽快な実務ベースモデル</strong>。日常の相談、表計算、そして電車広告の「Gemini Task」の実行基盤として活躍します。</p>
+        <div class="mini-note">
+          ・<strong>Gemini アプリ</strong>：無料プラン（自動選択）〜全プラン<br>
+          ・<strong>Antigravity</strong>：無料・Plus の標準モデルとして利用可能！
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="symbol sym-ne">Ne</div>
+        <h3>Gemini 4 Neon（ネオン）</h3>
+        <p>思考の深さとトークン効率を両立した<strong>最大100万トークンの主力エース</strong>。大量PDF/動画の横断分析やリアルなリポジトリ開発のメイン機です。</p>
+        <div class="mini-note">
+          ・<strong>Gemini アプリ</strong>：有料 Google AI Pro / Ultra で選択可能<br>
+          ・<strong>Antigravity</strong>：有料 Google AI Pro / Ultra の主力モデル（Low〜Extra思考レベル対応）
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="symbol sym-c">C</div>
+        <h3>Gemini 4 Carbon（炭素）</h3>
+        <p>ダイヤモンドを作る炭素＝<strong>難関アーキテクチャ設計・長期検証向けの最上位フロンティア推論モデル</strong>（旧 Argon も Carbon へ統合）。</p>
+        <div class="mini-note">
+          ・<strong>Gemini アプリ</strong>：Google AI Ultra で明示選択可能<br>
+          ・<strong>Antigravity</strong>：<strong>有料 Google AI Pro / Ultra の共有クォータ内で利用可能！</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 外部通信ゼロ</div>
+</div>
+
+<script>
+function calc() {
+  const agy = Number(document.getElementById('qAgy').value);
+  const st = Number(document.getElementById('qStorage').value);
+  const md = Number(document.getElementById('qMedia').value);
+  const yt = Number(document.getElementById('qYt').value);
+
+  let plan = '';
+  let body = '';
+
+  if (agy === 3 || st === 3 || yt === 2) {
+    plan = '🏆 おすすめ：Google AI Ultra（月額 ￥14,500 または ￥32,000）';
+    body = 'Antigravity を毎日高レート制限（Proの5倍／20倍枠）で並列稼働させたい方や、20TBストレージ＋YouTube Premium ファミリー（単体でも月2,000円超）＋Geminiアプリ内での Carbon 常時利用・Project Genie までフル活用するヘビーユーザーに最適です。';
+  } else if (agy === 2 || st === 2 || md === 2 || yt === 1) {
+    plan = '🎯 おすすめ：Google AI Pro（月額 ￥2,900）── 開発者・実務層のスイートスポット！';
+    body = '月額2,900円の中に「Google Antigravity の有料枠（Gemini 4 Neon / Carbon / Orchestrator）」「Gemini アプリの Neon＆画像10枚同時生成＆Flow 1,000クレジット」「5TBクラウドストレージ（単体2TBでも月1,300円相当）」「YouTube Premium Lite」が全部入り！Antigravity ユーザーが Gemini アプリも併用するなら一番コスパが高い本命プランです。';
+  } else if (st === 1 || md === 1) {
+    plan = '✨ おすすめ：Google AI Plus（月額 ￥725）── 個人利用の隠れ神コスパ枠！';
+    body = 'ワンコイン＋αの月額725円で「400GBストレージ」「Gemini 使用上限2倍」「Gemini Omni 動画生成＆Flow 200クレジット」「Gemini Notebook 上限5倍」「Gmail等連携」が一気に揃います。スマホ・PCの日常秘書＋ストレージ増量目的なら最強クラスです。';
+  } else {
+    plan = '🌱 おすすめ：まずは「無料プラン（￥0）」で十分すぎるほど戦えます！';
+    body = '2026年12月現在、無料のままでも「Gemini Task」「次世代 Gemini Live」「Nano Banana 3（4枚同時・透過PNG）」「Lyria 3.5（3分作曲）」「Mac版 Computer use（英語）」「Antigravity（Hydrogen週次枠）」がすべて体験できます。上限が足りなくなってから Plus / Pro を検討すればOKです！';
+  }
+
+  document.getElementById('recBox').innerHTML = `
+    <div class="rec-title">${plan}</div>
+    <p style="font-size:14px; color:#e6eeff;">${body}</p>
+  `;
+}
+calc();
+</script>
+</body>
+</html>
