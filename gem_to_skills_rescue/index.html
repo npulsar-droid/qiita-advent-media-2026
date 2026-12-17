@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【12/17期限】Gemini 個人Gem → スキル自動移行 ファイル救出チェッカー</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --panel: #131826;
+      --panel-2: #1a2133;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at 15% 0%, #241934 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 24px 16px 56px;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(251, 113, 133, 0.15); color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+    .badge.cyan {
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    h1 { font-size: clamp(20px, 3vw, 27px); font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    }
+    h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .drop-zone {
+      border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 12px;
+      padding: 18px; text-align: center; background: var(--panel-2);
+      margin-bottom: 12px; cursor: pointer;
+    }
+    .drop-zone:hover { border-color: var(--cyan); }
+    textarea, input[type="text"] {
+      width: 100%; background: #090c14; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px; font-family: inherit;
+    }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; margin-bottom: 8px; font-size: 13px;
+    }
+    .tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+    .ng { background: rgba(251, 113, 133, 0.18); color: var(--rose); }
+    .warn { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    pre {
+      background: #080a11; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12px; overflow-x: auto; color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    button {
+      background: var(--cyan); color: #081018; border: none; font-weight: 800;
+      padding: 9px 16px; border-radius: 9px; cursor: pointer; font-size: 13px;
+    }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">個人Googleアカウント：2026年12月17日 Gem完全削除</span>
+      <span class="badge cyan">ローカルブラウザ完結（外部送信ゼロ）</span>
+    </div>
+    <h1>Gemini『個人Gem → スキル（Skills）』自動移行 ファイル救出チェッカー</h1>
+    <p class="sub">
+      Gem に添付していたファイル名（またはローカルの控えファイル）を選択・入力すると、<strong>スキルへ自動移行されるか／削除前に手動ダウンロード退避が必要か（拡張子＆合計100MB上限の大きい順削除シミュレーション）</strong>を即座に判定します。※ファイルの中身はどこにも送信されません。
+    </p>
+
+    <div class="card">
+      <h2>1. 添付ファイルの自動移行 ＆ 100MB上限シミュレーション</h2>
+      <label class="drop-zone" style="display:block;">
+        📂 クリックして手元のファイルを複数選択（または下の欄に <code>report.doc, data.zip, spec.pdf</code> のように入力）
+        <input id="fileInput" type="file" multiple style="display:none;" onchange="handleFiles(this.files)" />
+      </label>
+      <input id="manualNames" type="text" value="company_rules.pdf, legacy_macro.xls, project_archive.zip, meeting_audio.mp3, prompt_notes.md" oninput="checkManual()" />
+      <div id="resultList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 旧 Gem の名前・カスタム指示 → 新『SKILL.md』テンプレ変換器</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        新しい Gemini の「スキル」機能および Google Antigravity でそのまま共通利用できる <code>kebab-case</code> の <code>SKILL.md</code> 形式に変換します。
+      </p>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">スキル名（英語 kebab-case 推奨）</div>
+          <input id="skillName" type="text" value="weekly-report-reviewer" oninput="renderSkill()" style="margin-bottom:10px;" />
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">旧 Gem に書いていたカスタム指示</div>
+          <textarea id="skillBody" rows="6" oninput="renderSkill()">週報や提案書の下書きを受け取ったら、誤字脱字・日付と曜日の不一致・敬語の誤りを表形式で指摘してください。全文の勝手な書き換えは行わないでください。</textarea>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--muted);">生成された <code>SKILL.md</code>（Gemini &amp; Antigravity 共通形式）</span>
+            <button type="button" onclick="copySkill()">📋 コピー</button>
+          </div>
+          <pre id="skillOut"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Gemini &amp; Antigravity Advent Calendar 2026 — Zero-Dependency Migration Rescue Utility
+    </div>
+  </div>
+
+  <script>
+    const BLOCKED_ARCHIVES = new Set(['zip','tar','7z','rar','gz','tgz']);
+    const BLOCKED_OLD_OFFICE = new Set(['doc','xls','ppt']);
+    const BLOCKED_MEDIA = new Set(['mp3','wav','m4a','aac','flac','ogg','mp4','mov','avi','mkv','webm']);
+
+    function judgeOne(name, sizeMB) {
+      const lower = name.trim().toLowerCase();
+      const ext = lower.includes('.') ? lower.split('.').pop() : '';
+      if (BLOCKED_ARCHIVES.has(ext)) return { status: 'ng', reason: `圧縮アーカイブ (.${ext}) は自動移行対象外 → 要手動DL！` };
+      if (BLOCKED_OLD_OFFICE.has(ext)) return { status: 'ng', reason: `旧Office形式 (.${ext}) は移行対象外 → 要手動DL（.docx/.xlsx/.pptxへ変換で再登録可）` };
+      if (BLOCKED_MEDIA.has(ext)) return { status: 'ng', reason: `音声・動画ファイル (.${ext}) は自動移行対象外 → 要手動DL！` };
+      if (lower.includes('github')) return { status: 'warn', reason: 'GitHub連携ファイルの場合は自動移行されないため要退避！' };
+      return { status: 'ok', reason: `対応形式${sizeMB !== null ? ` (${sizeMB.toFixed(1)} MB)` : ''} → 合計100MB以内なら自動移行OK` };
+    }
+
+    function renderItems(items) {
+      // Simulate 100MB cap: largest supported files dropped first if total > 100MB
+      let okItems = items.filter(x => x.res.status === 'ok' && x.sizeMB !== null);
+      let totalMB = okItems.reduce((a, b) => a + b.sizeMB, 0);
+      if (totalMB > 100) {
+        okItems.sort((a, b) => b.sizeMB - a.sizeMB);
+        for (const it of okItems) {
+          if (totalMB <= 100) break;
+          it.res = { status: 'ng', reason: `合計100MB超過のため大きい順に自動削除対象 (${it.sizeMB.toFixed(1)} MB) → 要手動DL！` };
+          totalMB -= it.sizeMB;
+        }
+      }
+      const box = document.getElementById('resultList');
+      box.innerHTML = items.map(it => {
+        const cls = it.res.status === 'ok' ? 'ok' : (it.res.status === 'warn' ? 'warn' : 'ng');
+        const label = it.res.status === 'ok' ? '✅ 自動移行OK' : (it.res.status === 'warn' ? '⚠️ 要確認' : '🚨 消える前に要救出');
+        return `<div class="row-item"><span><strong>${it.name}</strong><br/><span style="color:var(--muted);font-size:12px;">${it.res.reason}</span></span><span class="tag ${cls}">${label}</span></div>`;
+      }).join('');
+    }
+
+    function checkManual() {
+      const names = document.getElementById('manualNames').value.split(',').map(s => s.trim()).filter(Boolean);
+      renderItems(names.map(n => ({ name: n, sizeMB: null, res: judgeOne(n, null) })));
+    }
+
+    function handleFiles(fileList) {
+      const arr = Array.from(fileList).map(f => {
+        const mb = f.size / (1024 * 1024);
+        return { name: f.name, sizeMB: mb, res: judgeOne(f.name, mb) };
+      });
+      renderItems(arr);
+    }
+
+    function renderSkill() {
+      const raw = document.getElementById('skillName').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'my-custom-skill';
+      const body = document.getElementById('skillBody').value.trim();
+      const firstLine = body.split('\n')[0].slice(0, 60);
+      document.getElementById('skillOut').textContent =
+`---
+name: ${raw}
+description: ${firstLine}
+---
+
+# ${raw}
+
+${body}`;
+    }
+
+    function copySkill() {
+      navigator.clipboard.writeText(document.getElementById('skillOut').textContent);
+    }
+
+    checkManual();
+    renderSkill();
+  </script>
+</body>
+</html>
