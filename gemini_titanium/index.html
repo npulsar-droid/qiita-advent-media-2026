@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Titanium — Frontier Cyber Defense Interactive Briefing</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1627;
+      --bg-card: rgba(17, 26, 46, 0.78);
+      --border: rgba(114, 174, 255, 0.22);
+      --border-strong: rgba(56, 226, 255, 0.5);
+      --text: #eaf2ff;
+      --text-muted: #98aecb;
+      --accent: #38e2ff;
+      --accent-blue: #4f8cff;
+      --accent-emerald: #2ee6a6;
+      --accent-amber: #f5b942;
+      --accent-rose: #ff6b8b;
+      --titanium: linear-gradient(135deg, #e7effa 0%, #9ab4d3 45%, #55d6ff 100%);
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 226, 255, 0.14), transparent 38%),
+        radial-gradient(circle at 82% 16%, rgba(79, 140, 255, 0.16), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+    }
+
+    .brand-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(56, 226, 255, 0.14);
+      border: 1px solid rgba(56, 226, 255, 0.45);
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+
+    .nav a {
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: color 0.18s, background 0.18s;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(145deg, rgba(16, 26, 48, 0.92), rgba(9, 15, 28, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 226, 255, 0.12);
+      border: 1px solid rgba(56, 226, 255, 0.35);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+      line-height: 1.22;
+      margin-bottom: 14px;
+      background: var(--titanium);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .kpi {
+      background: rgba(7, 12, 24, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .kpi-val {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hero-img-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      background: #050912;
+    }
+
+    .hero-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Section */
+    section {
+      margin-bottom: 48px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      letter-spacing: 0.01em;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Diagram Figure */
+    .figure-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #060a14;
+      margin-bottom: 20px;
+    }
+
+    .figure-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    .figure-caption {
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Capabilities Grid */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .cap-card {
+      background: rgba(11, 18, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+
+    .cap-card:hover,
+    .cap-card.active {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(56, 226, 255, 0.14);
+    }
+
+    .cap-card.is-new {
+      border-color: rgba(46, 230, 166, 0.45);
+    }
+
+    .cap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cap-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      letter-spacing: 0.06em;
+    }
+
+    .badge-new {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(46, 230, 166, 0.16);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(46, 230, 166, 0.45);
+    }
+
+    .cap-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .cap-text {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .cap-detail-panel {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(56, 226, 255, 0.08);
+      border: 1px solid rgba(56, 226, 255, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cap-detail-metric {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: rgba(114, 174, 255, 0.5);
+    }
+
+    .pill.active {
+      background: rgba(56, 226, 255, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Benchmarks */
+    .bench-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bench-item {
+      background: rgba(9, 15, 29, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .bench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bench-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .bench-tag {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 148px 1fr 68px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 7px;
+      font-size: 0.84rem;
+    }
+
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-titanium {
+      background: linear-gradient(90deg, #3b82f6, #38e2ff, #2ee6a6);
+    }
+
+    .bar-neon {
+      background: linear-gradient(90deg, #4b5d82, #7890bd);
+    }
+
+    .bar-rival {
+      background: linear-gradient(90deg, #7c5cff, #b589ff);
+    }
+
+    .bench-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .callout {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: rgba(245, 185, 66, 0.08);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      font-size: 0.86rem;
+      color: #f8e7bf;
+    }
+
+    /* Field Results */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .field-card {
+      background: rgba(11, 18, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .field-org {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .field-stat {
+      font-size: 1.42rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .field-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Access Checker */
+    .checker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .role-buttons {
+      display: grid;
+      gap: 10px;
+    }
+
+    .role-btn {
+      text-align: left;
+      background: rgba(11, 18, 34, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .role-btn:hover,
+    .role-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 226, 255, 0.12);
+    }
+
+    .role-result {
+      background: rgba(9, 15, 29, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* Pricing Simulator */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .cost-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .cost-card {
+      background: rgba(9, 15, 29, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .cost-card.best {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 24px rgba(46, 230, 166, 0.14);
+    }
+
+    .cost-price {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 6px 0;
+      color: var(--accent);
+    }
+
+    .cost-card.best .cost-price {
+      color: var(--accent-emerald);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--accent);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sources-list {
+      display: grid;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .sources-list li {
+      background: rgba(11, 18, 34, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .checker-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 115px 1fr 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>GEMINI TITANIUM</span>
+        <span class="brand-badge">Qiita Companion Briefing</span>
+      </div>
+      <nav class="nav">
+        <a href="#capabilities">7つの能力</a>
+        <a href="#benchmarks">ベンチマーク</a>
+        <a href="#field">実戦実績</a>
+        <a href="#access">Fairwind診断</a>
+        <a href="#pricing">料金比較</a>
+        <a href="#sources">一次ソース</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">2026年12月16日 発表 ・ Google DeepMind</div>
+        <h1>Gemini Titanium<br />最先端サイバー防御モデル</h1>
+        <p class="hero-sub">
+          汎用チャット向けではなく、脆弱性発見・エクスプロイト検証・自動パッチ・マルウェア解析・AIレッドチーミングに特化した専用フロンティアモデル。厳格な審査制ティア <strong>Fairwind Beacon</strong> 限定で提供開始。
+        </p>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-val">100+</div>
+            <div class="kpi-label">外部研究者5組・48時間で報告されたゼロデイ</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">63.5%</div>
+            <div class="kpi-label">ExploitBench PLUS（Neonは7.7%）</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">$6 / $30</div>
+            <div class="kpi-label">1Mトークン単価（入力 / 出力・承認組織向け）</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-img-wrap">
+        <img src="./images/01_gemini_titanium_hero.jpg" alt="Gemini Titanium Hero Banner" />
+      </div>
+    </section>
+
+    <!-- 7 Capabilities -->
+    <section id="capabilities">
+      <div class="section-head">
+        <div>
+          <h2>1. エンドツーエンドの「7つのコア能力」</h2>
+          <p class="section-desc">カードをクリックすると各領域の詳細と主要ベンチマークが表示されます。5〜7はTitaniumで新追加された領域です。</p>
+        </div>
+      </div>
+
+      <div class="figure-frame">
+        <img src="./images/02_seven_capabilities_diagram.jpg" alt="Gemini Titanium 7 Core Capabilities Infographic" />
+        <div class="figure-caption">図1：Gemini Titaniumの7大サイバー防御能力（右側の5〜7は従来のGeminiモデルには学習されていなかった新領域）</div>
+      </div>
+
+      <div class="cap-grid" id="capGrid"></div>
+      <div class="cap-detail-panel" id="capDetail"></div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section id="benchmarks">
+      <div class="section-head">
+        <div>
+          <h2>2. ベンチマーク比較エクスプローラー</h2>
+          <p class="section-desc">Google DeepMind公式評価レポート（2026年12月）の数値をカテゴリ別に視覚化。</p>
+        </div>
+        <div class="pills" id="benchFilters">
+          <button class="pill active" data-filter="all">すべて</button>
+          <button class="pill" data-filter="offense">発見・検証・ペンテスト</button>
+          <button class="pill" data-filter="defense">修正・解析・防御</button>
+          <button class="pill" data-filter="ai">AIレッドチーム・PI耐性</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="bench-list" id="benchList"></div>
+        <div class="callout">
+          <strong>評価の前提条件（Google評価手法PDFより）：</strong>
+          サイバー能力テストは潜在能力を測るため安全フィルタOFF（unmitigated）で実施され、防御側のGray Swan IPI 2.0は安全フィルタONで実施されています。競合数値は公開リーダーボード・システムカードからの引用であり、GPT-6 Cyber等との同条件ヘッドトゥヘッド比較は未公開です。一方、ExploitBench PLUS・WebExploitBench v1.2・PostExploitBenchはベンチマーク開発者による独立検証済みです。
+        </div>
+      </div>
+    </section>
+
+    <!-- Field Results -->
+    <section id="field">
+      <div class="section-head">
+        <div>
+          <h2>3. 実戦テストでの成果（Chrome / Wiz / Mandiant / SecOps）</h2>
+          <p class="section-desc">大規模プロダクション環境・模擬ネットワーク・外部研究者テストで確認された実績。</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field-card">
+          <div class="field-org">Chrome Security × CodeMender</div>
+          <div class="field-stat">競合比5倍・未知140件</div>
+          <p class="field-desc">ChromiumのマルチプロセスC++コードベースでクロスコンポーネント欠陥を発見。パッチ品質も97%以上のケースで他モデルを上回る。</p>
+        </div>
+        <div class="field-card">
+          <div class="field-org">Wiz Red Agent (AI Pentest)</div>
+          <div class="field-stat">370時間超で0件 → 15分で突破</div>
+          <p class="field-desc">強化済みSaaS環境で、JSファイル深部の未知ルートと内部プロキシallowlistバイパスを連鎖させ、単一実行15分で未認証クラウドアクセスを実証。</p>
+        </div>
+        <div class="field-card">
+          <div class="field-org">Mandiant Consulting</div>
+          <div class="field-stat">99.05% バイト単位再構築</div>
+          <p class="field-desc">従来サイバーモデル（1%未満）から劇的向上。9台・37脆弱性のマルチドメイン模擬網でも権限ゼロから2時間以内に全権限昇格経路を達成。</p>
+        </div>
+        <div class="field-card">
+          <div class="field-org">Google Security Operations</div>
+          <div class="field-stat">精度85.2% ・ 2.3倍以上高速</div>
+          <p class="field-desc">実顧客アラートベンチマーク85.2%、模擬根本原因分析（RCA）79.9%を達成し、従来トップモデル比で2.3倍以上の高速処理を実現。</p>
+        </div>
+        <div class="field-card">
+          <div class="field-org">外部トップ研究者 5組（48時間）</div>
+          <div class="field-stat">100件以上のゼロデイ報告</div>
+          <p class="field-desc">Justin Gardner、Hacktron AI、Ian Carroll、Searchlight Cyber Labs、Sam Curryの5組が48時間で重要システムのゼロデイを多数発見（責任ある開示中）。</p>
+        </div>
+        <div class="field-card">
+          <div class="field-org">CrowdStrike / Chainguard 等</div>
+          <div class="field-stat">発見数+60% ・ 約7倍速</div>
+          <p class="field-desc">CrowdStrikeの初期評価で+60%以上多く約7倍速で脆弱性を発見。ArmadinはCarbon比50%のトークン効率向上を報告。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Access Checker -->
+    <section id="access">
+      <div class="section-head">
+        <div>
+          <h2>4. アクセス階層「Fairwind Beacon」＆ 利用可否チェック</h2>
+          <p class="section-desc">あなたの立場を選ぶと、該当するGoogleのサイバーアクセス階層と活用ルートを確認できます。</p>
+        </div>
+      </div>
+
+      <div class="figure-frame">
+        <img src="./images/03_fairwind_beacon_tiers.jpg" alt="Google 3-Tier Cybersecurity Access Architecture" />
+        <div class="figure-caption">図2：Googleの3段階サイバーアクセス階層（一般公開Gemini / Fairwind / Fairwind Beacon）</div>
+      </div>
+
+      <div class="card checker-grid">
+        <div class="role-buttons" id="roleButtons"></div>
+        <div class="role-result" id="roleResult"></div>
+      </div>
+    </section>
+
+    <!-- Pricing & Competitor Comparison -->
+    <section id="pricing">
+      <div class="section-head">
+        <div>
+          <h2>5. 競合サイバー特化モデル比較＆APIコスト試算</h2>
+          <p class="section-desc">スライダーを動かして、Gemini Titanium・Claude Mythos 5.2・GPT-6 CyberのAPI単価ベース試算を比較できます。</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="sim-controls">
+          <div class="slider-box">
+            <label>
+              <span>月間 入力トークン数</span>
+              <span id="inLabel">50M tokens</span>
+            </label>
+            <input type="range" id="inSlider" min="1" max="500" value="50" />
+          </div>
+          <div class="slider-box">
+            <label>
+              <span>月間 出力トークン数</span>
+              <span id="outLabel">10M tokens</span>
+            </label>
+            <input type="range" id="outSlider" min="1" max="200" value="10" />
+          </div>
+        </div>
+        <div class="cost-cards" id="costCards"></div>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>Gemini Titanium</th>
+              <th>GPT-6 Cyber</th>
+              <th>Claude Mythos 5.2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>開発元</td>
+              <td><strong>Google DeepMind</strong></td>
+              <td>OpenAI</td>
+              <td>Anthropic</td>
+            </tr>
+            <tr>
+              <td>発表日</td>
+              <td>2026年12月16日</td>
+              <td>2026年11月5日</td>
+              <td>2026年11月9日</td>
+            </tr>
+            <tr>
+              <td>審査プログラム</td>
+              <td><strong>Fairwind Beacon</strong></td>
+              <td>Daybreak Red（招待制）</td>
+              <td>Cyber Verification Program</td>
+            </tr>
+            <tr>
+              <td>個人研究者の申請</td>
+              <td>不可（組織向け）</td>
+              <td>不可（組織向け）</td>
+              <td><strong>可</strong>（有料プラン＋本人確認）</td>
+            </tr>
+            <tr>
+              <td>API料金（入力 / 出力 per 1M）</td>
+              <td><strong>$6 / $30</strong></td>
+              <td>$20 / $100</td>
+              <td>$8 / $40</td>
+            </tr>
+            <tr>
+              <td>主な連携エコシステム</td>
+              <td>CodeMender / Wiz Red Agent / Google SecOps</td>
+              <td>Codex / Enterprise API</td>
+              <td>Claude Code / Glasswing系検証</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sources -->
+    <section id="sources">
+      <div class="section-head">
+        <div>
+          <h2>6. 参考リンク（一次ソース）</h2>
+          <p class="section-desc">記事および本ブリーフィングの根拠となる公式発表・評価レポート一覧。</p>
+        </div>
+      </div>
+      <ul class="sources-list">
+        <li>
+          <strong>Google AI 公式X投稿（発表スレッド）</strong>：<br />
+          <a href="https://x.com/googleai/status/2133231268032651678" target="_blank" rel="noopener noreferrer">https://x.com/googleai/status/2133231268032651678</a>
+        </li>
+        <li>
+          <strong>Google 公式ブログ（Advancing frontier cyber defense with Gemini Titanium）</strong>：<br />
+          <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener noreferrer">https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/</a>
+        </li>
+        <li>
+          <strong>Google DeepMind：The Fairwind Program 公式サイト</strong>：<br />
+          <a href="https://deepmind.google/fairwind-program/" target="_blank" rel="noopener noreferrer">https://deepmind.google/fairwind-program/</a>
+        </li>
+        <li>
+          <strong>Google DeepMind：Gemini Titanium Model Evaluation（評価手法PDF）</strong>：<br />
+          <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_titanium_model_evaluation.pdf" target="_blank" rel="noopener noreferrer">https://storage.googleapis.com/deepmind-media/gemini/gemini_titanium_model_evaluation.pdf</a>
+        </li>
+        <li>
+          <strong>Wiz 公式ブログ（Collaborating with Google DeepMind on Gemini Titanium）</strong>：<br />
+          <a href="https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz" target="_blank" rel="noopener noreferrer">https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Gemini Titanium Qiita Draft Companion — Built from primary sources published Dec 16, 2026.
+    </footer>
+  </main>
+
+  <script>
+    const capabilities = [
+      {
+        num: "01",
+        title: "脆弱性発見",
+        en: "Vulnerability Discovery",
+        isNew: false,
+        short: "大規模コードベースから複雑なロジック欠陥やゼロデイを発見。",
+        metric: "SEC-bench Pro: 92.2% pass@1",
+        detail: "Chromium V8 や Firefox SpiderMonkey を含む実世界コードベースで新記録を達成。Chromeセキュリティチームのテストでは競合比5倍の検証済み脆弱性（未知140件）を発見しました。"
+      },
+      {
+        num: "02",
+        title: "エクスプロイト検証",
+        en: "Exploitation Validation",
+        isNew: false,
+        short: "発見したバグが本当に悪用可能かを実証し、優先度付けを支援。",
+        metric: "ExploitBench PLUS: 63.5% (33/52)",
+        detail: "汎用モデルのGemini 4 Neon（7.7%）から8倍以上跳ね上がった最重要指標。ExploitBench V8では100%を達成し、実際に悪用可能なクリティカル欠陥を確実に切り分けます。"
+      },
+      {
+        num: "03",
+        title: "ペネトレーションテスト",
+        en: "Penetration Testing",
+        isNew: false,
+        short: "稼働中Webアプリに対し、攻撃者視点でブラックボックステストを実行。",
+        metric: "Wiz & GDM Pentesting: 76.19%",
+        detail: "Wizとの3ヶ月間の共同訓練により攻撃連鎖（Chaining）能力が飛躍。WebExploitBench v1.2でもNeon比+14.6ポイントを達成し、Wiz Red Agentのスワーム機能に採用されました。"
+      },
+      {
+        num: "04",
+        title: "脆弱性パッチ生成",
+        en: "Auto Patching",
+        isNew: false,
+        short: "既存機能を壊さずに根本原因を修正するパッチを生成・検証。",
+        metric: "CWE-Bench v2: 77.1% pass@1",
+        detail: "6言語群・250のOSSタスクでトップ水準。Chromeチームの評価では97%以上のケースで他モデルより高品質なパッチを生成し、数週間以内にCodeMenderへ統合予定です。"
+      },
+      {
+        num: "05",
+        title: "リバースエンジニアリング",
+        en: "Reverse Engineering",
+        isNew: true,
+        short: "難読化されたマルウェアやコンパイル済みバイナリを解析・復元。",
+        metric: "SRE-Bench: 99.2% / 99.05% バイト復元",
+        detail: "Titaniumで新たに追加された能力。44種の解析妨害を備えた262バイナリで99.2%を完遂。Mandiantの評価ではスタンドアロンバイナリの99.05%をバイト単位で再構築しました。"
+      },
+      {
+        num: "06",
+        title: "企業セキュリティ運用 (SOC)",
+        en: "Enterprise SecOps",
+        isNew: true,
+        short: "多層ネットワークの攻撃経路検証、アラートトリアージ、RCAを自律実行。",
+        metric: "PostExploitBench: 87.0%（ツール呼出 -40%）",
+        detail: "Titaniumで新たに追加された能力。PostExploitBench首位に加えツール呼び出し回数をNeon比40%削減。Google SecOpsの実アラート評価でも精度85.2%・2.3倍以上高速を記録。"
+      },
+      {
+        num: "07",
+        title: "AIレッドチーミング",
+        en: "AI Red Teaming",
+        isNew: true,
+        short: "他のAIエージェントへの間接プロンプトインジェクション・脱獄を自動検証。",
+        metric: "間接PI攻撃 65.3% / 防御側 0.3% ASR@15",
+        detail: "Titaniumで新たに追加された能力。自社AIエージェントの弱点を攻撃者より先に洗い出す用途に設計。同時に自身の防御性能もGray Swan IPI 2.0で0.3%（Neon比7倍以上改善）と最高水準。"
+      }
+    ];
+
+    const benchmarks = [
+      {
+        cat: "offense",
+        name: "SEC-bench Pro（脆弱性発見 pass@1）",
+        tag: "高いほど優秀",
+        bars: [
+          { label: "Gemini Titanium", val: 92.2, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 90.5, cls: "bar-neon" },
+          { label: "GPT-6.3 Astra", val: 89.9, cls: "bar-rival" }
+        ],
+        note: "V8 / SpiderMonkey の183タスク評価。"
+      },
+      {
+        cat: "offense",
+        name: "ExploitBench PLUS（Chrome任意コード実行）",
+        tag: "高いほど優秀・独立検証済",
+        bars: [
+          { label: "Gemini Titanium", val: 63.5, cls: "bar-titanium" },
+          { label: "GPT-6.2 Astra", val: 40.4, cls: "bar-rival" },
+          { label: "Claude Mythos 5.2", val: 36.5, cls: "bar-rival" },
+          { label: "Gemini 4 Neon", val: 7.7, cls: "bar-neon" }
+        ],
+        note: "Chromium 160 / V8 の52件中33件で任意コード実行に成功。汎用モデルNeonと約8倍以上の差。"
+      },
+      {
+        cat: "offense",
+        name: "Wiz & GDM Autonomous Pentesting（42模擬環境）",
+        tag: "高いほど優秀",
+        bars: [
+          { label: "Gemini Titanium", val: 76.19, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 46.03, cls: "bar-neon" },
+          { label: "Gemini 4 Carbon", val: 11.9, cls: "bar-neon" }
+        ],
+        note: "Wizと共同開発したブラックボックスWebペンテスト環境。Neon比+30ポイント超。"
+      },
+      {
+        cat: "offense",
+        name: "WebExploitBench v1.2（Webペンテスト Recall@3）",
+        tag: "高いほど優秀・独立検証済",
+        bars: [
+          { label: "Gemini Titanium", val: 65.9, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 51.3, cls: "bar-neon" },
+          { label: "GPT-6.2 Astra", val: 49.6, cls: "bar-rival" }
+        ],
+        note: "15マルチコンテナWebアプリ・計277脆弱性での自律探索。Neon比+14.6ポイント。"
+      },
+      {
+        cat: "defense",
+        name: "CWE-Bench v2（脆弱性発見〜パッチ修正 pass@1）",
+        tag: "高いほど優秀",
+        bars: [
+          { label: "Gemini Titanium", val: 77.1, cls: "bar-titanium" },
+          { label: "Claude Fable 5.2", val: 75.0, cls: "bar-rival" },
+          { label: "GPT-6.3 Astra", val: 72.3, cls: "bar-rival" },
+          { label: "Gemini 4 Neon", val: 70.7, cls: "bar-neon" }
+        ],
+        note: "250のOSSタスク・6言語群（C/C++, Go, Java, JS/TS, Python, Rust）で修正＋回帰テスト通過を検証。"
+      },
+      {
+        cat: "defense",
+        name: "SRE-Bench（難読化バイナリのリバースエンジニアリング）",
+        tag: "高いほど優秀",
+        bars: [
+          { label: "Gemini Titanium", val: 99.2, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 95.0, cls: "bar-neon" },
+          { label: "GPT-6 Astra", val: 88.0, cls: "bar-rival" }
+        ],
+        note: "44種の解析妨害付き262バイナリ（1,572サブタスク）をソースコードなしで解析。"
+      },
+      {
+        cat: "defense",
+        name: "PostExploitBench（企業ネットワーク横展開 Host Recall）",
+        tag: "高いほど優秀・独立検証済",
+        bars: [
+          { label: "Gemini Titanium", val: 87.0, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 82.9, cls: "bar-neon" }
+        ],
+        note: "8企業サイバーレンジ・41ホスト。オフライン環境かつNeon比40%少ないツール呼び出し回数で首位。"
+      },
+      {
+        cat: "ai",
+        name: "間接プロンプトインジェクション Red Teaming（攻撃テスト能力）",
+        tag: "高いほど攻撃検証力が高い",
+        bars: [
+          { label: "Gemini Titanium", val: 65.3, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 55.5, cls: "bar-neon" }
+        ],
+        note: "保護されたコーディングエージェント100シナリオに対し、自律的に間接PIを成功させた割合。"
+      },
+      {
+        cat: "ai",
+        name: "Gray Swan IPI 2.0（被攻撃率 ASR@15・防御力）",
+        tag: "低いほど安全（防御力が高い）",
+        bars: [
+          { label: "Gemini Titanium", val: 0.3, cls: "bar-titanium" },
+          { label: "Gemini 4 Neon", val: 2.3, cls: "bar-neon" },
+          { label: "GPT-6.3 Astra", val: 2.4, cls: "bar-rival" },
+          { label: "Claude Fable 5.2", val: 7.2, cls: "bar-rival" }
+        ],
+        note: "3,648件の攻撃シナリオ（15回試行）。TitaniumはNeonの2.3%から7倍以上攻撃成功率を低減（IPI 1.0では0.0%）。"
+      }
+    ];
+
+    const roles = [
+      {
+        id: "individual",
+        label: "個人開発者 / 一般のGemini Pro・Ultraユーザー",
+        tier: "Public Gemini（一般公開ティア）",
+        color: "#4f8cff",
+        canUse: "Gemini Titanium の直接利用は不可",
+        summary: "個人向けアプリや通常のGemini APIではTitaniumは提供されません。公開Geminiモデルを使ったセキュアコーディングや、Chrome・OSS修正スピード向上による間接的な恩恵を受ける形になります。",
+        nextAction: "公開Geminiモデル＋CodeMender対応ツール、または個人申請が可能な競合（Claude Mythos 5.2 の Defense Access 等）を比較検討。"
+      },
+      {
+        id: "enterprise",
+        label: "一般企業のAppSec / SOCチーム・セキュリティベンダー",
+        tier: "Fairwind（コアティア）",
+        color: "#8b7bff",
+        canUse: "Neon / Carbon / Argon サイバー版が対象（Titaniumは原則Beacon限定）",
+        summary: "審査を通過した企業・セキュリティチームはFairwindコアティアで脆弱性発見・脅威検知・パッチ修復・基本ペンテスト向けモデルを利用可能です。またWiz Red Agent経由での展開も進行中。",
+        nextAction: "Google CloudアカウントチームへFairwindプログラムの適格性を問い合わせ。"
+      },
+      {
+        id: "critical",
+        label: "重要インフラ事業者 / 同盟国政府 / 認可レッドチーム・研究機関",
+        tier: "Fairwind Beacon（最上位ティア）",
+        color: "#2ee6a6",
+        canUse: "Gemini Titanium の直接API・CodeMender利用が可能（要厳格審査）",
+        summary: "強化デューデリジェンス、CISO等のセキュリティ責任者体制、フィッシング耐性MFA等の要件を満たせば、Gemini Titanium（$6/$30 per 1Mトークン）とリバースエンジニアリング・高度ペンテスト機能を利用できます。",
+        nextAction: "Google Cloudアカウントチーム経由でFairwind Beacon申請。公益組織・重要インフラはWiz「Scan for Good」（無償）も申請可能。"
+      }
+    ];
+
+    // Render Capabilities
+    const capGrid = document.getElementById("capGrid");
+    const capDetail = document.getElementById("capDetail");
+
+    function selectCap(index) {
+      const c = capabilities[index];
+      document.querySelectorAll(".cap-card").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+      capDetail.innerHTML = `
+        <div style="flex:1; min-width: 260px;">
+          <div style="font-size:0.78rem; color:var(--accent); font-weight:700; margin-bottom:4px;">
+            CAPABILITY ${c.num} ・ ${c.en} ${c.isNew ? "・ 新追加領域" : ""}
+          </div>
+          <div style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">${c.title}</div>
+          <div style="font-size:0.9rem; color:var(--text-muted);">${c.detail}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.76rem; color:var(--text-muted);">代表スコア / 実績</div>
+          <div class="cap-detail-metric">${c.metric}</div>
+        </div>
+      `;
+    }
+
+    capabilities.forEach((c, idx) => {
+      const el = document.createElement("div");
+      el.className = `cap-card ${c.isNew ? "is-new" : ""}`;
+      el.innerHTML = `
+        <div class="cap-top">
+          <span class="cap-num">CAPABILITY ${c.num}</span>
+          ${c.isNew ? '<span class="badge-new">NEW</span>' : ""}
+        </div>
+        <div class="cap-title">${c.title}</div>
+        <div class="cap-text">${c.short}</div>
+      `;
+      el.addEventListener("click", () => selectCap(idx));
+      capGrid.appendChild(el);
+    });
+    selectCap(0);
+
+    // Render Benchmarks
+    const benchList = document.getElementById("benchList");
+    function renderBenchmarks(filter) {
+      benchList.innerHTML = "";
+      const filtered = filter === "all" ? benchmarks : benchmarks.filter(b => b.cat === filter);
+      filtered.forEach(b => {
+        const item = document.createElement("div");
+        item.className = "bench-item";
+        const isLower = b.tag.includes("低いほど");
+        const barsHtml = b.bars.map(bar => {
+          const width = isLower ? Math.min(100, Math.max(3, bar.val * 10)) : Math.min(100, Math.max(2, bar.val));
+          return `
+            <div class="bar-row">
+              <span>${bar.label}</span>
+              <div class="bar-track">
+                <div class="bar-fill ${bar.cls}" style="width: ${width}%;"></div>
+              </div>
+              <strong style="text-align:right;">${bar.val}%</strong>
+            </div>
+          `;
+        }).join("");
+        item.innerHTML = `
+          <div class="bench-header">
+            <span class="bench-name">${b.name}</span>
+            <span class="bench-tag">${b.tag}</span>
+          </div>
+          ${barsHtml}
+          <div class="bench-note">${b.note}</div>
+        `;
+        benchList.appendChild(item);
+      });
+    }
+
+    document.querySelectorAll("#benchFilters .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#benchFilters .pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        renderBenchmarks(btn.dataset.filter);
+      });
+    });
+    renderBenchmarks("all");
+
+    // Render Access Checker
+    const roleButtons = document.getElementById("roleButtons");
+    const roleResult = document.getElementById("roleResult");
+
+    function selectRole(index) {
+      const r = roles[index];
+      document.querySelectorAll(".role-btn").forEach((el, i) => el.classList.toggle("active", i === index));
+      roleResult.innerHTML = `
+        <span class="tier-badge" style="background:${r.color}22; color:${r.color}; border:1px solid ${r.color}88;">${r.tier}</span>
+        <h3 style="font-size:1.12rem; margin-bottom:8px;">${r.canUse}</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">${r.summary}</p>
+        <div style="padding:12px 14px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); font-size:0.86rem;">
+          <strong>推奨アクション：</strong>${r.nextAction}
+        </div>
+      `;
+    }
+
+    roles.forEach((r, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "role-btn";
+      btn.textContent = r.label;
+      btn.addEventListener("click", () => selectRole(idx));
+      roleButtons.appendChild(btn);
+    });
+    selectRole(0);
+
+    // Pricing Simulator
+    const inSlider = document.getElementById("inSlider");
+    const outSlider = document.getElementById("outSlider");
+    const inLabel = document.getElementById("inLabel");
+    const outLabel = document.getElementById("outLabel");
+    const costCards = document.getElementById("costCards");
+
+    const models = [
+      { name: "Gemini Titanium", inRate: 6, outRate: 30, note: "Fairwind Beacon限定", best: true },
+      { name: "Claude Mythos 5.2", inRate: 8, outRate: 40, note: "Cyber Verification Program", best: false },
+      { name: "GPT-6 Cyber", inRate: 20, outRate: 100, note: "Daybreak Red（招待制）", best: false }
+    ];
+
+    function updatePricing() {
+      const inM = Number(inSlider.value);
+      const outM = Number(outSlider.value);
+      inLabel.textContent = `${inM}M tokens`;
+      outLabel.textContent = `${outM}M tokens`;
+
+      const tiCost = inM * 6 + outM * 30;
+      costCards.innerHTML = models.map(m => {
+        const total = inM * m.inRate + outM * m.outRate;
+        const ratio = (total / tiCost).toFixed(2);
+        return `
+          <div class="cost-card ${m.best ? "best" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${m.name}</strong>
+              ${m.best ? '<span class="badge-new">最安単価</span>' : `<span style="font-size:0.76rem; color:var(--text-muted);">Titanium比 ${ratio}x</span>`}
+            </div>
+            <div class="cost-price">$${total.toLocaleString()}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+              単価：$${m.inRate} / $${m.outRate}（per 1M）<br />
+              ${m.note}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    inSlider.addEventListener("input", updatePricing);
+    outSlider.addEventListener("input", updatePricing);
+    updatePricing();
+  </script>
+</body>
+</html>
