@@ -1,0 +1,27 @@
+{
+  "source_file": "sample_classify_export.ipynb",
+  "code_cells": 2,
+  "collection_id": "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL",
+  "classifier": "smileRandomForest",
+  "num_trees": 100,
+  "classes": [
+    {
+      "id": 0,
+      "label": "農地・畑"
+    },
+    {
+      "id": 1,
+      "label": "半導体工場・工業施設"
+    },
+    {
+      "id": 2,
+      "label": "森林・緑地"
+    },
+    {
+      "id": 3,
+      "label": "住宅・市街地"
+    }
+  ],
+  "overall_accuracy": 0.934,
+  "kappa": 0.908
+}

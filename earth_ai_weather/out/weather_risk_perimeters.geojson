@@ -1,0 +1,122 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "yumeshima_event",
+        "name": "大阪・夢洲（屋外イベント設営・24時間/1時間刻み）",
+        "horizon": "24h",
+        "step_hours": 1,
+        "go_slots": 6,
+        "backup_trap_slots": 5,
+        "nogo_slots": 2,
+        "stroke": "#FF4D6D",
+        "stroke-width": 3
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            135.370396,
+            34.63922
+          ],
+          [
+            135.396604,
+            34.63922
+          ],
+          [
+            135.396604,
+            34.66078
+          ],
+          [
+            135.370396,
+            34.66078
+          ],
+          [
+            135.370396,
+            34.63922
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "chitose_concrete",
+        "name": "北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）",
+        "horizon": "15d",
+        "step_hours": 6,
+        "go_slots": 3,
+        "backup_trap_slots": 3,
+        "nogo_slots": 2,
+        "stroke": "#FF4D6D",
+        "stroke-width": 3
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            141.702862,
+            42.777924
+          ],
+          [
+            141.737138,
+            42.777924
+          ],
+          [
+            141.737138,
+            42.803076
+          ],
+          [
+            141.702862,
+            42.803076
+          ],
+          [
+            141.702862,
+            42.777924
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kikuyo_drone",
+        "name": "熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）",
+        "horizon": "24h",
+        "step_hours": 1,
+        "go_slots": 5,
+        "backup_trap_slots": 3,
+        "nogo_slots": 1,
+        "stroke": "#FF4D6D",
+        "stroke-width": 3
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            130.806454,
+            32.872025
+          ],
+          [
+            130.838546,
+            32.872025
+          ],
+          [
+            130.838546,
+            32.898975
+          ],
+          [
+            130.806454,
+            32.898975
+          ],
+          [
+            130.806454,
+            32.872025
+          ]
+        ]
+      }
+    }
+  ]
+}

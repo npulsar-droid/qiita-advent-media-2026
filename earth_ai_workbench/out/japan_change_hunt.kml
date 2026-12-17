@@ -1,0 +1,167 @@
+<?xml version='1.0' encoding='utf-8'?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>AI on Earth - 日本の激変スポット検証パック</name>
+    <description>Google Earth Web の Detect change / Classify / 15-day AI Weather 検証用 AOI パック</description>
+    <Style id="style_yumeshima">
+      <LineStyle>
+        <color>ff6d4dff</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>446d4dff</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>大阪・夢洲（万博会場・IR開発エリア）</name>
+      <description>広大な埋立地から2025年大阪・関西万博会場・周辺インフラへ劇的に変貌した人工島。
+推奨比較年: 2017 → 2025
+Classify クラス例: 埋立地・更地 / 大屋根リング・施設 / 海域</description>
+      <styleUrl>#style_yumeshima</styleUrl>
+      <LookAt>
+        <longitude>135.3835</longitude>
+        <latitude>34.65</latitude>
+        <altitude>0</altitude>
+        <heading>0</heading>
+        <tilt>45</tilt>
+        <range>3919</range>
+      </LookAt>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>135.368212,34.637424,0 135.398788,34.637424,0 135.398788,34.662576,0 135.368212,34.662576,0 135.368212,34.637424,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Style id="style_kikuyo_jasm">
+      <LineStyle>
+        <color>ffffd400</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>44ffd400</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>熊本・菊陽町（セミコンテクノパーク周辺）</name>
+      <description>農地中心のエリアに大型半導体工場や関連施設が急速に集積した変化の代表例。
+推奨比較年: 2017 → 2025
+Classify クラス例: 農地・畑 / 半導体工場・工業施設 / 森林・緑地</description>
+      <styleUrl>#style_kikuyo_jasm</styleUrl>
+      <LookAt>
+        <longitude>130.8225</longitude>
+        <latitude>32.8855</latitude>
+        <altitude>0</altitude>
+        <heading>0</heading>
+        <tilt>45</tilt>
+        <range>4480</range>
+      </LookAt>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>130.805384,32.871127,0 130.839616,32.871127,0 130.839616,32.899873,0 130.805384,32.899873,0 130.805384,32.871127,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Style id="style_chitose_rapidus">
+      <LineStyle>
+        <color>fff755a8</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>44f755a8</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>北海道・千歳（美々ワールド工業団地周辺）</name>
+      <description>新千歳空港東側の森林・工業団地から最先端半導体拠点の建設が進むエリア。
+推奨比較年: 2017 → 2025
+Classify クラス例: 森林 / 造成地・建設エリア / 工場・舗装</description>
+      <styleUrl>#style_chitose_rapidus</styleUrl>
+      <LookAt>
+        <longitude>141.72</longitude>
+        <latitude>42.7905</latitude>
+        <altitude>0</altitude>
+        <heading>0</heading>
+        <tilt>45</tilt>
+        <range>4200</range>
+      </LookAt>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>141.701638,42.777025,0 141.738362,42.777025,0 141.738362,42.803975,0 141.701638,42.803975,0 141.701638,42.777025,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Style id="style_takanawa_gateway">
+      <LineStyle>
+        <color>ff5ec522</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>445ec522</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>東京・高輪ゲートウェイシティ</name>
+      <description>旧車両基地跡から新駅と大規模複合街区が立ち上がった都心の再開発拠点。
+推奨比較年: 2017 → 2025
+Classify クラス例: 鉄道用地 / 超高層複合街区 / 既存市街地</description>
+      <styleUrl>#style_takanawa_gateway</styleUrl>
+      <LookAt>
+        <longitude>139.7407</longitude>
+        <latitude>35.6358</latitude>
+        <altitude>0</altitude>
+        <heading>0</heading>
+        <tilt>45</tilt>
+        <range>1959</range>
+      </LookAt>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>139.732963,35.629512,0 139.748437,35.629512,0 139.748437,35.642088,0 139.732963,35.642088,0 139.732963,35.629512,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Style id="style_azabudai_hills">
+      <LineStyle>
+        <color>ff0b9ef5</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>440b9ef5</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>東京・麻布台ヒルズ周辺</name>
+      <description>細街路の住宅密集地から超高層ビル群と緑地広場へ生まれ変わった都市再開発。
+推奨比較年: 2017 → 2025
+Classify クラス例: 超高層タワー / 広場・緑地 / 周辺市街地</description>
+      <styleUrl>#style_azabudai_hills</styleUrl>
+      <LookAt>
+        <longitude>139.7411</longitude>
+        <latitude>35.6608</latitude>
+        <altitude>0</altitude>
+        <heading>0</heading>
+        <tilt>45</tilt>
+        <range>1680</range>
+      </LookAt>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>139.734466,35.65541,0 139.747734,35.65541,0 139.747734,35.66619,0 139.734466,35.66619,0 139.734466,35.65541,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>

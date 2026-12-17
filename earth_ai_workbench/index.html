@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI on Earth × Antigravity Workbench (Zero-Dependency)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='.9em' font-size='54'>🌍</text></svg>" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --secondary: #192340;
+      --border: #263459;
+      --fg: #e8eefc;
+      --muted: #93a4cc;
+      --primary: #00d4ff;
+      --primary-fg: #04131c;
+      --c1: #00d4ff;
+      --c2: #ff4d6d;
+      --c3: #22c55e;
+      --c4: #f59e0b;
+      --c5: #a855f7;
+      --c6: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .row { display: grid; gap: 16px; }
+    @media (min-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-12 { grid-template-columns: 7fr 5fr; }
+    }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--secondary); border: 1px solid var(--border); color: var(--primary); font-weight: 600; }
+    h1 { margin: 6px 0 4px; font-size: 20px; }
+    h2, h3 { margin: 0 0 10px; font-size: 15px; }
+    p.muted, .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .btn {
+      border: 1px solid var(--border); background: var(--secondary); color: var(--fg);
+      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn:hover { opacity: 0.9; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    canvas { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .spot-item {
+      width: 100%; text-align: left; background: transparent; border: 1px solid var(--border);
+      color: var(--fg); padding: 9px 12px; border-radius: 8px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    }
+    .spot-item.active { background: var(--secondary); border-color: var(--primary); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
+    .kpi { background: var(--secondary); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .kpi .val { font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .bar-bg { height: 10px; border-radius: 6px; background: var(--secondary); overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; font-family: ui-monospace, monospace; }
+    th { color: var(--muted); font-family: inherit; }
+    .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; color: var(--muted); font-size: 13px; display: block; margin-top: 8px; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; background: var(--card); border: 1px solid var(--primary);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card header">
+      <div>
+        <span class="badge">AI on Earth × Antigravity · 完全依存ゼロ</span>
+        <h1>🌍 地球帰還ワークベンチ — 日本の激変スポット AI 変化検出 ＆ 3D 帰還ポッド</h1>
+        <p class="muted">外部CDNゼロ・単一HTML。KML / GeoJSON / .glb 3Dモデルの生成と Colab ノートブック(.ipynb)解析をブラウザだけで完結。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="dl-kml" class="btn btn-primary">⬇ KML 保存</button>
+        <button id="dl-gj" class="btn">⬇ GeoJSON 保存</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="mission" class="btn btn-primary tab-btn">🗺️ 1. 激変スポット 5選</button>
+      <button data-tab="colab" class="btn tab-btn">📊 2. Classify × Colab ダッシュボード</button>
+      <button data-tab="glb" class="btn tab-btn">🛸 3. Blenderゼロ .glb 帰還カプセル</button>
+    </div>
+
+    <section id="tab-mission" class="row grid-2 tab-panel">
+      <div class="card">
+        <h2>日本列島 AOI マップ（クリックで選択）</h2>
+        <canvas id="japan-canvas" style="height:330px;cursor:pointer"></canvas>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h2>収録スポット（2017 → 2025）</h2>
+          <div id="spot-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div id="spot-detail" class="card"></div>
+      </div>
+    </section>
+
+    <section id="tab-colab" class="row hidden tab-panel">
+      <div class="row grid-12">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0">2017 → 2025 土地被覆プリセット</h2>
+            <div id="preset-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          </div>
+          <div id="kpi-grid" class="kpi-grid"></div>
+        </div>
+        <div class="card">
+          <h2>📂 Colab Notebook (.ipynb) 解析</h2>
+          <p class="muted">Google Earth Classify の「Download Colab notebook」出力を読み込んで自動要約します。</p>
+          <label class="drop" id="drop-zone">
+            <input type="file" id="ipynb-file" accept=".ipynb,.json" style="display:none" />
+            <span id="drop-label">ここに .ipynb をドロップ / クリックして選択</span>
+          </label>
+        </div>
+      </div>
+      <div class="row grid-12">
+        <div class="card">
+          <h3 id="col-title">クラス別面積比率シフト（2017 vs 2025）</h3>
+          <div id="area-bars" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="card">
+          <h3>Confusion Matrix（統計的精度評価）</h3>
+          <div id="cm-wrap" style="overflow-x:auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-glb" class="row grid-12 hidden tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 style="margin:0">🛸 ANTIGRAVITY 帰還カプセル（純WebGL2）</h2>
+          <span id="glb-meta" class="muted" style="font-family:monospace"></span>
+        </div>
+        <canvas id="glb-canvas" style="height:350px;cursor:grab"></canvas>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <h2>カスタマイズ ＆ .glb 書き出し</h2>
+        <div style="display:flex;gap:8px">
+          <button id="m-cyan" class="btn btn-primary" style="flex:1;justify-content:center">⚡ シアン</button>
+          <button id="m-orange" class="btn" style="flex:1;justify-content:center">🔥 オレンジ</button>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+            <span class="muted">スケール（全高）</span>
+            <strong id="scale-lbl" style="font-family:monospace">4.0x（約19m）</strong>
+          </div>
+          <input id="scale-rng" type="range" min="1" max="8" step="0.5" value="4" style="width:100%" />
+        </div>
+        <div id="glb-bytes" class="kpi" style="font-family:monospace;font-size:12px"></div>
+        <button id="dl-glb" class="btn btn-primary" style="justify-content:center;padding:12px">⬇ antigravity_return_pod.glb を保存</button>
+        <p class="muted">Google Earth Web の <strong>File → Import file</strong> にそのままドロップできます。</p>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SPOTS = [
+      { id:"yumeshima", name:"大阪・夢洲（万博会場・IR開発エリア）", short:"大阪・夢洲", lat:34.6500, lon:135.3835, r:1.4, color:"#ff4d6d", kl:"ff6d4dff", kf:"446d4dff", hint:"埋立地・更地 / 大屋根リング・施設 / 海域", summary:"広大な埋立地から2025年大阪・関西万博会場・周辺インフラへ劇的に変貌した人工島。" },
+      { id:"kikuyo_jasm", name:"熊本・菊陽町（セミコンテクノパーク周辺）", short:"熊本・菊陽町", lat:32.8855, lon:130.8225, r:1.6, color:"#00d4ff", kl:"ffffd400", kf:"44ffd400", hint:"農地・畑 / 半導体工場・工業施設 / 森林・緑地", summary:"農地中心のエリアに大型半導体工場や関連施設が急速に集積した変化の代表例。" },
+      { id:"chitose_rapidus", name:"北海道・千歳（美々ワールド工業団地周辺）", short:"北海道・千歳", lat:42.7905, lon:141.7200, r:1.5, color:"#a855f7", kl:"fff755a8", kf:"44f755a8", hint:"森林 / 造成地・建設エリア / 工場・舗装", summary:"新千歳空港東側の森林・工業団地から最先端半導体拠点の建設が進むエリア。" },
+      { id:"takanawa_gateway", name:"東京・高輪ゲートウェイシティ", short:"高輪ゲートウェイ", lat:35.6358, lon:139.7407, r:0.7, color:"#22c55e", kl:"ff5ec522", kf:"445ec522", hint:"鉄道用地 / 超高層複合街区 / 既存市街地", summary:"旧車両基地跡から新駅と大規模複合街区が立ち上がった都心の再開発拠点。" },
+      { id:"azabudai_hills", name:"東京・麻布台ヒルズ周辺", short:"麻布台ヒルズ", lat:35.6608, lon:139.7411, r:0.6, color:"#f59e0b", kl:"ff0b9ef5", kf:"440b9ef5", hint:"超高層タワー / 広場・緑地 / 周辺市街地", summary:"細街路の住宅密集地から超高層ビル群と緑地広場へ生まれ変わった都市再開発。" }
+    ];
+    let curSpot = SPOTS[1].id;
+    const toast = (m) => { const e = document.getElementById("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove("show"), 2200); };
+    const dl = (name, data, mime) => { const u = URL.createObjectURL(new Blob([data], { type: mime })); const a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 900); toast("⬇ " + name + " を保存しました"); };
+    const ring = (lat, lon, r) => { const dl = r/111.32, dn = r/(111.32*Math.cos(lat*Math.PI/180)), f = (v)=>+v.toFixed(6); return [[f(lon-dn),f(lat-dl)],[f(lon+dn),f(lat-dl)],[f(lon+dn),f(lat+dl)],[f(lon-dn),f(lat+dl)],[f(lon-dn),f(lat-dl)]]; };
+
+    document.getElementById("dl-gj").onclick = () => dl("japan_change_hunt.geojson", JSON.stringify({ type:"FeatureCollection", features: SPOTS.map(s => ({ type:"Feature", properties:{ id:s.id, name:s.name, classify_hint:s.hint, summary:s.summary, stroke:s.color }, geometry:{ type:"Polygon", coordinates:[ring(s.lat,s.lon,s.r)] } })) }, null, 2), "application/geo+json");
+    document.getElementById("dl-kml").onclick = () => {
+      const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+      const body = SPOTS.map(s => `<Style id="s_${s.id}"><LineStyle><color>${s.kl}</color><width>3</width></LineStyle><PolyStyle><color>${s.kf}</color></PolyStyle></Style><Placemark><name>${esc(s.name)}</name><description>${esc(s.summary)}</description><styleUrl>#s_${s.id}</styleUrl><LookAt><longitude>${s.lon}</longitude><latitude>${s.lat}</latitude><altitude>0</altitude><heading>0</heading><tilt>45</tilt><range>${Math.round(s.r*2800)}</range></LookAt><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${ring(s.lat,s.lon,s.r).map(p=>p[0]+","+p[1]+",0").join(" ")}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join("");
+      dl("japan_change_hunt.kml", `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>AI on Earth - 日本の激変スポット検証パック</name>${body}</Document></kml>`, "application/vnd.google-earth.kml+xml");
+    };
+
+    const JP = [
+      [[140.1,41.4],[141.3,42.3],[143.2,42.0],[145.5,43.3],[144.4,44.1],[141.7,45.4],[141.2,43.5],[140.0,42.2]],
+      [[130.9,33.9],[132.5,34.4],[135.4,34.5],[136.9,34.7],[138.9,35.1],[140.8,35.7],[140.9,38.0],[142.0,39.6],[141.4,41.2],[140.3,41.0],[139.9,39.5],[139.0,37.8],[137.2,36.8],[135.6,35.6],[133.2,35.5],[131.4,34.4]],
+      [[132.3,33.0],[134.1,33.3],[134.7,34.1],[133.6,34.3],[132.4,33.7]],
+      [[129.6,32.7],[130.6,31.2],[131.4,31.9],[131.8,33.2],[130.8,33.9],[129.9,33.5]]
+    ];
+    let pts = [];
+    function drawJP() {
+      const c = document.getElementById("japan-canvas"), rc = c.getBoundingClientRect();
+      if (!rc.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      c.width = rc.width * dpr; c.height = rc.height * dpr;
+      const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+      const w = rc.width, h = rc.height;
+      const proj = (lo, la) => [((lo-128.5)/18)*(w-48)+24, h-(((la-30.5)/15.5)*(h-44)+22)];
+      ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#1d2948"; ctx.lineWidth = 0.8;
+      for (let lo=130; lo<=145; lo+=3) { const [x] = proj(lo,35); ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+      for (let la=32; la<=44; la+=3) { const [,y] = proj(135,la); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+      ctx.fillStyle = "rgba(56,189,248,0.14)"; ctx.strokeStyle = "#476092";
+      JP.forEach(poly => { ctx.beginPath(); poly.forEach(([lo,la],i)=>{ const [x,y]=proj(lo,la); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      pts = SPOTS.map(s => {
+        const [x,y] = proj(s.lon, s.lat), on = s.id === curSpot;
+        if (on) { ctx.beginPath(); ctx.arc(x,y,15,0,Math.PI*2); ctx.fillStyle=s.color+"33"; ctx.fill(); ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(x,y,on?6:4.5,0,Math.PI*2); ctx.fillStyle=s.color; ctx.fill();
+        ctx.font = (on?"700 ":"500 ")+"12px sans-serif"; ctx.fillStyle = on?"#e8eefc":"#93a4cc";
+        ctx.fillText(s.short, x+(s.id==="azabudai_hills"?-86:10), y+(s.id==="takanawa_gateway"?14:4));
+        return { id:s.id, x, y };
+      });
+    }
+    document.getElementById("japan-canvas").onclick = (e) => {
+      const r = e.currentTarget.getBoundingClientRect(), mx = e.clientX-r.left, my = e.clientY-r.top;
+      let hit = null, bd = 32;
+      pts.forEach(p => { const d = Math.hypot(p.x-mx, p.y-my); if (d<bd){ bd=d; hit=p.id; } });
+      if (hit) { curSpot = hit; renderSpots(); drawJP(); }
+    };
+    function renderSpots() {
+      document.getElementById("spot-list").innerHTML = SPOTS.map(s => `<button class="spot-item ${s.id===curSpot?"active":""}" data-id="${s.id}"><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${s.color}"></span>${s.name}</span><span class="muted" style="font-family:monospace">${s.lat.toFixed(2)}, ${s.lon.toFixed(2)}</span></button>`).join("");
+      document.querySelectorAll(".spot-item").forEach(b => b.onclick = () => { curSpot = b.dataset.id; renderSpots(); drawJP(); });
+      const s = SPOTS.find(x => x.id === curSpot);
+      const u = `https://earth.google.com/web/@${s.lat},${s.lon},15a,${Math.round(s.r*2800)}d,35y,0h,45t,0r`;
+      document.getElementById("spot-detail").innerHTML = `<h3>${s.name}</h3><p class="muted" style="margin-bottom:10px">${s.summary}</p><div class="kpi" style="margin-bottom:12px;font-size:12px"><div><strong>Classify クラス例:</strong> ${s.hint}</div><div class="muted" style="font-family:monospace;margin-top:4px">${s.lat.toFixed(4)}° N, ${s.lon.toFixed(4)}° E (半径 ${s.r} km)</div></div><a class="btn btn-primary" href="${u}" target="_blank" rel="noopener">🌍 Google Earth Web で開く ↗</a>`;
+    }
+
+    const PRESETS = {
+      kikuyo: { label:"熊本・菊陽町", col:"GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL", trees:100, oa:0.934, k:0.908, cls:[{l:"農地・畑",a:54.2,b:36.8,c:"var(--c1)"},{l:"半導体工場・工業",a:11.5,b:29.4,c:"var(--c2)"},{l:"森林・緑地",a:18.8,b:15.1,c:"var(--c3)"},{l:"住宅・市街地",a:15.5,b:18.7,c:"var(--c4)"}], m:[[44,2,1,1],[1,39,0,2],[1,0,35,1],[0,2,1,37]] },
+      yumeshima: { label:"大阪・夢洲", col:"GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL", trees:100, oa:0.951, k:0.927, cls:[{l:"埋立地・更地",a:49.0,b:16.5,c:"var(--c4)"},{l:"万博施設・大屋根",a:3.2,b:34.8,c:"var(--c2)"},{l:"物流舗装",a:14.3,b:16.2,c:"var(--c5)"},{l:"海域",a:33.5,b:32.5,c:"var(--c1)"}], m:[[38,2,1,0],[1,45,1,0],[1,1,31,0],[0,0,0,42]] }
+    };
+    let curPre = "kikuyo", customNb = null;
+    function renderColab() {
+      const d = customNb || PRESETS[curPre];
+      document.getElementById("preset-btns").innerHTML = Object.entries(PRESETS).map(([k,v]) => `<button class="btn ${!customNb&&curPre===k?"btn-primary":""}" data-k="${k}">${v.label}</button>`).join("");
+      document.querySelectorAll("#preset-btns button").forEach(b => b.onclick = () => { customNb = null; curPre = b.dataset.k; renderColab(); });
+      document.getElementById("kpi-grid").innerHTML = [["Overall Accuracy",(d.oa*100).toFixed(1)+"%"],["Kappa",d.k.toFixed(3)],["RF Trees",d.trees],["Classes",d.cls.length]].map(([k,v])=>`<div class="kpi"><div class="muted">${k}</div><div class="val">${v}</div></div>`).join("");
+      document.getElementById("col-title").textContent = `クラス別面積比率シフト — ${d.col}`;
+      document.getElementById("area-bars").innerHTML = d.cls.map(c => `<div><div style="display:flex;justify-content:space-between;font-size:13px"><strong>${c.l}</strong><span class="muted" style="font-family:monospace">2017: ${c.a}% → 2025: <strong style="color:var(--fg)">${c.b}%</strong> (${c.b-c.a>0?"+":""}${(c.b-c.a).toFixed(1)}pt)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${c.a}%;background:${c.c};opacity:0.4"></div></div><div class="bar-bg"><div class="bar-fill" style="width:${c.b}%;background:${c.c}"></div></div></div>`).join("");
+      const mx = Math.max(...d.m.flat(), 1);
+      document.getElementById("cm-wrap").innerHTML = `<table><thead><tr><th>実測\\予測</th>${d.cls.map((_,i)=>`<th>C${i}</th>`).join("")}</tr></thead><tbody>${d.m.map((r,ri)=>`<tr><th style="text-align:left">C${ri} ${d.cls[ri].l.slice(0,5)}</th>${r.map((v,ci)=>`<td style="background:${ri===ci?`rgba(0,212,255,${(v/mx)*0.45})`:`rgba(245,158,11,${(v/mx)*0.4})`}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+    function readNb(file) {
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const nb = JSON.parse(fr.result);
+          const src = (nb.cells||[]).filter(c=>c.cell_type==="code").map(c=>Array.isArray(c.source)?c.source.join(""):c.source).join("\n");
+          const col = (src.match(/['"]([A-Z0-9_]+\/[A-Z0-9_\/\-]+)['"]/)||[])[1] || "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL";
+          const trees = Number((src.match(/numberOfTrees\s*=\s*(\d+)/)||[])[1] || 100);
+          const oa = Number((src.match(/overall_accuracy\s*=\s*([0-9.]+)/i)||[])[1] || 0.93);
+          const k = Number((src.match(/kappa\s*=\s*([0-9.]+)/i)||[])[1] || 0.90);
+          const cl = []; let m, rg = /(\d+)\s*:\s*['"]([^'"]+)['"]/g;
+          while ((m = rg.exec(src))) cl.push(m[2]);
+          const cs = ["--c1","--c2","--c3","--c4","--c5","--c6"];
+          const list = (cl.length>=2?cl:["Class 0","Class 1","Class 2"]).map((l,i)=>({l, a:+(100/Math.max(cl.length,3)).toFixed(1), b:+(100/Math.max(cl.length,3)).toFixed(1), c:`var(${cs[i%6]})`}));
+          customNb = { label:file.name, col, trees, oa, k, cls:list, m:list.map((_,r)=>list.map((__,c)=>r===c?36:1)) };
+          document.getElementById("drop-label").textContent = `✅ ${file.name} を読込（${list.length}クラス）`;
+          renderColab(); toast("📓 " + file.name + " を解析しました");
+        } catch { document.getElementById("drop-label").textContent = "⚠️ JSON解析エラー"; }
+      };
+      fr.readAsText(file);
+    }
+    document.getElementById("ipynb-file").onchange = (e) => readNb(e.target.files[0]);
+    const dz = document.getElementById("drop-zone");
+    dz.ondragover = (e) => { e.preventDefault(); dz.style.borderColor = "var(--primary)"; };
+    dz.ondragleave = () => dz.style.borderColor = "var(--border)";
+    dz.ondrop = (e) => { e.preventDefault(); dz.style.borderColor = "var(--border)"; readNb(e.dataTransfer.files[0]); };
+
+    // GLB + WebGL2
+    class MB {
+      constructor(){ this.p=[]; this.n=[]; this.i=[]; }
+      lathe(prof, seg=32){
+        const r=prof.length, b=this.p.length/3;
+        const pn=prof.map((_,i)=>{ const [r0,y0]=prof[Math.max(0,i-1)],[r1,y1]=prof[Math.min(r-1,i+1)],nr=y1-y0,ny=-(r1-r0),l=Math.hypot(nr,ny)||1; return [nr/l,ny/l]; });
+        for(let s=0;s<=seg;s++){ const t=2*Math.PI*s/seg,ct=Math.cos(t),st=Math.sin(t); for(let i=0;i<r;i++){ const [rad,y]=prof[i],[nr,ny]=pn[i],nx=nr*ct,nz=nr*st,nl=Math.hypot(nx,ny,nz)||1; this.p.push(rad*ct,y,rad*st); this.n.push(nx/nl,ny/nl,nz/nl); } }
+        for(let s=0;s<seg;s++) for(let i=0;i<r-1;i++){ const a=b+s*r+i,bb=b+(s+1)*r+i,c=b+(s+1)*r+i+1,d=b+s*r+i+1; this.i.push(a,d,bb,bb,d,c); }
+      }
+      box(cx,cy,cz,sx,sy,sz,yw=0){
+        const hx=sx/2,hy=sy/2,hz=sz/2,cyw=Math.cos(yw),syw=Math.sin(yw);
+        const rt=(x,y,z)=>[cx+x*cyw-z*syw,cy+y,cz+x*syw+z*cyw], rn=(x,y,z)=>[x*cyw-z*syw,y,x*syw+z*cyw];
+        [[[0,0,1],[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]],[[0,0,-1],[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]]],[[1,0,0],[[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]]],[[-1,0,0],[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]]],[[0,1,0],[[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz],[-hx,hy,-hz]]],[[0,-1,0],[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]]]].forEach(([n,vs])=>{
+          const b=this.p.length/3, nr=rn(...n); vs.forEach(v=>{ this.p.push(...rt(...v)); this.n.push(...nr); }); this.i.push(b,b+1,b+2,b,b+2,b+3);
+        });
+      }
+    }
+    let pMode="cyan", pScale=4.0, glS=null, yaw=0.6, pitch=0.28, drag=false, lx=0, ly=0;
+    function podParts(s, m){
+      const sh=new MB(); sh.lathe([[0.01*s,0],[0.95*s,0.08*s],[1.65*s,0.34*s],[1.85*s,0.56*s],[1.78*s,0.72*s]],32);
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4; sh.box(Math.cos(a)*1.65*s,0.42*s,Math.sin(a)*1.65*s,0.55*s,0.75*s,0.16*s,-a); }
+      const hu=new MB(); hu.lathe([[1.76*s,0.72*s],[1.62*s,1.30*s],[1.30*s,2.25*s],[0.92*s,3.05*s],[0.68*s,3.32*s],[0.68*s,3.62*s],[0.45*s,3.74*s],[0.01*s,3.78*s]],32);
+      const gl=new MB(); gl.lathe([[1.68*s,1.18*s],[1.78*s,1.24*s],[1.78*s,1.44*s],[1.62*s,1.50*s]],32); gl.lathe([[0.76*s,3.30*s],[0.84*s,3.36*s],[0.84*s,3.48*s],[0.72*s,3.54*s]],24); gl.lathe([[0.08*s,3.76*s],[0.06*s,4.45*s],[0.18*s,4.55*s],[0.01*s,4.72*s]],16);
+      const cc = m==="cyan"?[0.05,0.85,1,1]:[1,0.42,0.12,1], ce = m==="cyan"?[0,0.72,0.95]:[0.95,0.30,0.05];
+      return [
+        { mat:{name:"HeatShield",pbrMetallicRoughness:{baseColorFactor:[0.14,0.16,0.22,1],metallicFactor:0.65,roughnessFactor:0.45}}, mesh:sh },
+        { mat:{name:"ThermalHull",pbrMetallicRoughness:{baseColorFactor:[0.90,0.93,0.98,1],metallicFactor:0.25,roughnessFactor:0.30}}, mesh:hu },
+        { mat:{name:"Core",pbrMetallicRoughness:{baseColorFactor:cc,metallicFactor:0.1,roughnessFactor:0.2},emissiveFactor:ce}, mesh:gl }
+      ];
+    }
+    function packGlb(parts){
+      const ch=[]; let off=0; const bvs=[],accs=[],mats=[],prims=[];
+      const push=(arr,tgt)=>{ const pad=(4-(off%4))%4; if(pad){ch.push(new Uint8Array(pad)); off+=pad;} const u=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength); const idx=bvs.length; bvs.push({buffer:0,byteOffset:off,byteLength:u.byteLength,target:tgt}); ch.push(u); off+=u.byteLength; return idx; };
+      parts.forEach((p,mi)=>{
+        mats.push(p.mat); const pos=new Float32Array(p.mesh.p), nrm=new Float32Array(p.mesh.n), ind=new Uint16Array(p.mesh.i);
+        const pb=push(pos,34962), nb=push(nrm,34962), ib=push(ind,34963);
+        const mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let k=0;k<3;k++){ mn[k]=Math.min(mn[k],pos[i+k]); mx[k]=Math.max(mx[k],pos[i+k]); }
+        const pa=accs.length; accs.push({bufferView:pb,componentType:5126,count:pos.length/3,type:"VEC3",min:mn,max:mx});
+        const na=accs.length; accs.push({bufferView:nb,componentType:5126,count:nrm.length/3,type:"VEC3"});
+        const ia=accs.length; accs.push({bufferView:ib,componentType:5123,count:ind.length,type:"SCALAR",min:[0],max:[pos.length/3-1]});
+        prims.push({attributes:{POSITION:pa,NORMAL:na},indices:ia,material:mi,mode:4});
+      });
+      const pe=(4-(off%4))%4; if(pe){ch.push(new Uint8Array(pe)); off+=pe;}
+      const jb=new TextEncoder().encode(JSON.stringify({asset:{version:"2.0",generator:"Antigravity"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:prims}],materials:mats,buffers:[{byteLength:off}],bufferViews:bvs,accessors:accs}));
+      const jp=(4-(jb.length%4))%4, jl=jb.length+jp, tl=12+8+jl+8+off, out=new Uint8Array(tl), dv=new DataView(out.buffer);
+      dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,tl,true); dv.setUint32(12,jl,true); dv.setUint32(16,0x4E4F534A,true);
+      out.set(jb,20); for(let i=0;i<jp;i++) out[20+jb.length+i]=0x20;
+      const bo=20+jl; dv.setUint32(bo,off,true); dv.setUint32(bo+4,0x004E4942,true);
+      let c=bo+8; ch.forEach(x=>{ out.set(x,c); c+=x.byteLength; }); return out;
+    }
+    function initGL(){
+      const cv=document.getElementById("glb-canvas"), gl=cv.getContext("webgl2",{antialias:true});
+      if(!gl) return;
+      const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
+      const pr=gl.createProgram();
+      gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es\nin vec3 aP;in vec3 aN;uniform mat4 uM;uniform mat3 uNM;out vec3 vN;void main(){vN=normalize(uNM*aN);gl_Position=uM*vec4(aP,1.);}`));
+      gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es\nprecision highp float;in vec3 vN;uniform vec3 uC;uniform vec3 uE;out vec4 o;void main(){float d1=max(dot(vN,normalize(vec3(.6,.9,.7))),0.),d2=max(dot(vN,normalize(vec3(-.7,.2,-.5))),0.)*.35;vec3 rim=vec3(.2,.7,1.)*pow(1.-max(vN.z,0.),3.)*.25;o=vec4(uC*(.28+d1*.72+d2)+uE+rim,1.);}`));
+      gl.linkProgram(pr);
+      glS={gl,pr,uM:gl.getUniformLocation(pr,"uM"),uNM:gl.getUniformLocation(pr,"uNM"),uC:gl.getUniformLocation(pr,"uC"),uE:gl.getUniformLocation(pr,"uE"),buf:[]};
+      cv.onpointerdown=(e)=>{drag=true;lx=e.clientX;ly=e.clientY;};
+      window.addEventListener("pointerup",()=>drag=false);
+      window.addEventListener("pointermove",(e)=>{if(!drag)return;yaw+=(e.clientX-lx)*.01;pitch=Math.max(-.9,Math.min(1.1,pitch+(e.clientY-ly)*.01));lx=e.clientX;ly=e.clientY;});
+      syncPod(); requestAnimationFrame(loopGL);
+    }
+    function syncPod(){
+      const u=podParts(1,pMode), ex=podParts(pScale,pMode), b=packGlb(ex);
+      document.getElementById("glb-meta").textContent=`${ex.reduce((a,x)=>a+x.mesh.p.length/3,0)} verts · ${ex.reduce((a,x)=>a+x.mesh.i.length/3,0)} tris`;
+      document.getElementById("glb-bytes").textContent=`GLB 2.0 バイナリサイズ: ${b.byteLength.toLocaleString()} bytes (${(b.byteLength/1024).toFixed(1)} KB)`;
+      if(!glS) return;
+      const {gl,pr}=glS;
+      glS.buf.forEach(x=>gl.deleteVertexArray(x.vao));
+      glS.buf=u.map(p=>{
+        const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+        const pb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,pb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(p.mesh.p),gl.STATIC_DRAW);
+        const aP=gl.getAttribLocation(pr,"aP"); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
+        const nb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,nb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(p.mesh.n),gl.STATIC_DRAW);
+        const aN=gl.getAttribLocation(pr,"aN"); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);
+        const ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(p.mesh.i),gl.STATIC_DRAW);
+        return {vao,cnt:p.mesh.i.length,c:p.mat.pbrMetallicRoughness.baseColorFactor.slice(0,3),e:p.mat.emissiveFactor||[0,0,0]};
+      });
+    }
+    const mm=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
+    function loopGL(){
+      requestAnimationFrame(loopGL); if(!glS) return;
+      const cv=document.getElementById("glb-canvas"), rc=cv.getBoundingClientRect(); if(!rc.width) return;
+      const dpr=Math.min(devicePixelRatio||1,2), w=Math.round(rc.width*dpr), h=Math.round(rc.height*dpr);
+      if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+      const {gl,pr}=glS; gl.viewport(0,0,w,h); gl.clearColor(.04,.06,.12,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      if(!drag) yaw+=0.008;
+      const f=1/Math.tan(.36), as=w/h, prj=new Float32Array([f/as,0,0,0,0,f,0,0,0,0,-100.1/99.9,-1,0,0,-20/99.9,0]);
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+      const mr=mm(new Float32Array([1,0,0,0,0,cp,sp,0,0,-sp,cp,0,0,0,0,1]),new Float32Array([cy,0,-sy,0,0,1,0,0,sy,0,cy,0,0,0,0,1]));
+      const mvp=mm(prj,mm(new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-8.2,1]),mm(mr,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-2.2,0,1]))));
+      gl.useProgram(pr); gl.uniformMatrix4fv(glS.uM,false,mvp); gl.uniformMatrix3fv(glS.uNM,false,new Float32Array([mr[0],mr[1],mr[2],mr[4],mr[5],mr[6],mr[8],mr[9],mr[10]]));
+      glS.buf.forEach(b=>{ gl.bindVertexArray(b.vao); gl.uniform3fv(glS.uC,b.c); gl.uniform3fv(glS.uE,b.e); gl.drawElements(gl.TRIANGLES,b.cnt,gl.UNSIGNED_SHORT,0); });
+    }
+    document.getElementById("m-cyan").onclick=()=>{pMode="cyan";document.getElementById("m-cyan").classList.add("btn-primary");document.getElementById("m-orange").classList.remove("btn-primary");syncPod();};
+    document.getElementById("m-orange").onclick=()=>{pMode="orange";document.getElementById("m-orange").classList.add("btn-primary");document.getElementById("m-cyan").classList.remove("btn-primary");syncPod();};
+    document.getElementById("scale-rng").oninput=(e)=>{pScale=+e.target.value;document.getElementById("scale-lbl").textContent=`${pScale.toFixed(1)}x（約${Math.round(pScale*4.72)}m）`;syncPod();};
+    document.getElementById("dl-glb").onclick=()=>dl(`antigravity_return_pod_${pMode}.glb`,packGlb(podParts(pScale,pMode)),"model/gltf-binary");
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => {
+      const t = b.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.toggle("btn-primary", x.dataset.tab === t));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + t));
+      if (t === "mission") requestAnimationFrame(drawJP);
+      if (t === "glb") { if (!glS) initGL(); else syncPod(); }
+    });
+    window.addEventListener("resize", drawJP);
+    renderSpots(); renderColab(); requestAnimationFrame(drawJP);
+  </script>
+</body>
+</html>

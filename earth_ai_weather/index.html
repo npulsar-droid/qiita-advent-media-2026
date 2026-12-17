@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI on Earth Weather Risk Simulator (Zero-Dependency)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='.9em' font-size='54'>⛈️</text></svg>" />
+  <style>
+    :root {
+      --bg: #0b1020; --card: #121a30; --sec: #192340; --border: #263459;
+      --fg: #e8eefc; --muted: #93a4cc; --pri: #00d4ff; --pri-fg: #04131c;
+      --ok: #22c55e; --warn: #f59e0b; --err: #ff4d6d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 860px) { .g12 { grid-template-columns: 7fr 5fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g2 { grid-template-columns: 1fr 1fr; } .g5 { grid-template-columns: repeat(5, 1fr); } }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--sec); border: 1px solid var(--border); color: var(--pri); font-weight: 600; }
+    h1 { margin: 6px 0 4px; font-size: 20px; }
+    h2 { margin: 0 0 10px; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 12.5px; margin: 0; }
+    .btn { border: 1px solid var(--border); background: var(--sec); color: var(--fg); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-pri { background: var(--pri); color: var(--pri-fg); border-color: var(--pri); }
+    .btn:hover { opacity: 0.9; }
+    .sc-card { text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--fg); cursor: pointer; }
+    .sc-card.on { background: var(--sec); border-color: var(--pri); }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .kpi { background: var(--sec); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .kpi .val { font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    canvas { width: 100%; height: 295px; display: block; border-radius: 10px; border: 1px solid var(--border); }
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin-top: 10px; }
+    .slot { background: var(--sec); border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 11.5px; font-family: ui-monospace, monospace; }
+    input[type="number"], input[type="text"] { width: 100%; padding: 7px 9px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--fg); font-family: ui-monospace, monospace; font-size: 13px; }
+    .toast { position: fixed; right: 16px; bottom: 16px; background: var(--card); border: 1px solid var(--pri); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card head">
+      <div>
+        <span class="badge">AI on Earth 第2弾 × Antigravity · 完全依存ゼロ</span>
+        <h1>⛈️ AI気象アンサンブル「単一予報値の罠」シミュレーター ＆ TimeSpan KML 生成</h1>
+        <p class="muted">Google Earth の 24時間(1h刻み) / 15日間(6h刻み) P10〜P90 範囲から Go / Backup / No-Go を自動判定</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="dl-kml" class="btn btn-pri">⬇ TimeSpan KML 保存</button>
+        <button id="cp-kml" class="btn">📋 KML コピー</button>
+      </div>
+    </div>
+
+    <div class="grid g12">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h2 style="margin:0">1. 現場シナリオ選択</h2>
+          <div style="display:flex;gap:6px">
+            <button id="m-p" class="btn btn-pri">🌧️ 降水量 (11km)</button>
+            <button id="m-t" class="btn">🌡️ 気温 (5km)</button>
+          </div>
+        </div>
+        <div id="sc-list" class="grid g3"></div>
+        <div class="grid g2">
+          <div class="kpi">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="muted">降水リスク上限</span><strong id="r-p" style="font-family:monospace">3.0 mm</strong></div>
+            <input id="s-p" type="range" min="0.5" max="15" step="0.5" value="3.0" style="width:100%;margin-top:6px" />
+          </div>
+          <div class="kpi">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="muted">最低気温下限</span><strong id="r-t" style="font-family:monospace">2.0 °C</strong></div>
+            <input id="s-t" type="range" min="-6" max="12" step="0.5" value="2.0" style="width:100%;margin-top:6px" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+        <div>
+          <h2>2. 単一値 vs アンサンブル判定サマリー</h2>
+          <div id="kpis" class="kpi-grid"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a id="earth-a" class="btn btn-pri" target="_blank" rel="noopener">🌍 Google Earth で開く ↗</a>
+          <button id="cp-url" class="btn">📋 URL コピー</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div>
+          <h2 id="c-title" style="margin:0">P10〜P90 アンサンブル・ファンチャート</h2>
+          <p class="muted">帯＝P10〜P90（80%幅）／白線＝Mean／赤破線＝許容閾値／黄帯＝単一値トラップ（Meanは安全だがP90/P10突破）</p>
+        </div>
+        <span id="h-badge" class="badge">24h · 1時間刻み</span>
+      </div>
+      <canvas id="fan"></canvas>
+      <div id="strip" class="strip"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Google Earth クリック実測値「即席リスク判定機」</h2>
+      <div class="grid g5" style="align-items:end">
+        <div><span class="muted">P10 (mm)</span><input id="mp10" type="number" step="0.1" value="0.4" /></div>
+        <div><span class="muted">Mean (mm)</span><input id="mmean" type="number" step="0.1" value="1.9" /></div>
+        <div><span class="muted">P90 (mm)</span><input id="mp90" type="number" step="0.1" value="7.6" /></div>
+        <div><span class="muted">上限 (mm)</span><input id="mlim" type="number" step="0.5" value="3.0" /></div>
+        <div id="mver" class="kpi" style="text-align:center;font-weight:700;font-size:12.5px"></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SC = [
+      { id:"yumeshima_event", short:"🎪 大阪・夢洲", sub:"24h/1h刻み・屋外設営", name:"大阪・夢洲（屋外イベント設営・24時間/1時間刻み）", lat:34.6500, lon:135.3835, r:1.2, hLbl:"24h · 1時間刻み", step:1, defM:"precip", defP:3.0, defT:2.0,
+        slots:[[0,0,0.1,0.4,8.2,9,9.8],[1,0,0.2,0.6,8.6,9.5,10.4],[2,0,0.3,1.1,9.3,10.4,11.5],[3,0.1,0.6,2.2,9.8,11.1,12.4],[4,0.2,1.2,4.8,10,11.4,12.8],[5,0.4,1.9,7.6,9.8,11.2,12.6],[6,0.6,2.4,9.4,9.4,10.8,12.1],[7,1.4,4.6,12.8,8.8,10.1,11.4],[8,2.1,5.8,14.2,8.3,9.6,10.9],[9,0.8,2.6,8.5,8,9.2,10.5],[10,0.2,1.1,3.8,7.6,8.8,10],[11,0,0.4,1.4,7.1,8.2,9.4],[12,0,0.2,0.7,6.5,7.6,8.8]] },
+      { id:"chitose_concrete", short:"🏗️ 北海道・千歳", sub:"15d/6h刻み・冬期打設", name:"北海道・千歳（冬期コンクリート打設・15日間/6時間刻み）", lat:42.7905, lon:141.7200, r:1.4, hLbl:"15日間 · 6時間刻み", step:6, defM:"temp", defP:5.0, defT:0.0,
+        slots:[[0,0,0.2,0.8,-1.2,0.6,2.4],[6,0,0.3,1.2,0.5,2.3,4.1],[12,0.2,0.9,3.4,-0.8,1.2,3.1],[18,0.8,2.6,7.8,-4.6,-1.8,0.5],[24,1.2,3.8,9.5,-5.8,-2.5,0.2],[30,0.3,1.4,4.9,-2.9,0.4,2.9],[36,0,0.4,1.8,0.8,3.1,5.2],[42,0,0.3,1.5,0.4,2.7,4.9]] },
+      { id:"kikuyo_drone", short:"🛸 熊本・菊陽町", sub:"24h/1h刻み・ドローン", name:"熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）", lat:32.8855, lon:130.8225, r:1.5, hLbl:"24h · 1時間刻み", step:1, defM:"precip", defP:1.0, defT:3.0,
+        slots:[[0,0,0,0.2,7.8,8.6,9.4],[1,0,0.1,0.3,8.9,9.8,10.7],[2,0,0.1,0.5,10.2,11.2,12.2],[3,0,0.3,1.4,11.1,12.3,13.5],[4,0.1,0.6,2.8,11.5,12.8,14],[5,0.4,1.6,5.2,11.2,12.4,13.6],[6,0.2,0.8,2.9,10.6,11.8,13],[7,0,0.2,0.7,9.8,11,12.1],[8,0,0.1,0.4,9,10.1,11.2]] }
+    ];
+    let cid = SC[0].id, met = "precip", maxP = 3.0, minT = 2.0;
+    const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2200); };
+    const ev = ([h,p10,pm,p90,t10,tm,t90]) => { const mb = pm > maxP || tm < minT, rb = p90 > maxP || t10 < minT; return { h,p10,pm,p90,t10,tm,t90, st: mb?"NO-GO":(rb?"BACKUP":"GO"), trap: !mb && rb }; };
+    function mkKml() {
+      const s = SC.find(x => x.id === cid), dl = s.r/111.32, dn = s.r/(111.32*Math.cos(s.lat*Math.PI/180)), f = (v)=>v.toFixed(6);
+      const rg = [[s.lon-dn,s.lat-dl],[s.lon+dn,s.lat-dl],[s.lon+dn,s.lat+dl],[s.lon-dn,s.lat+dl],[s.lon-dn,s.lat-dl]].map(p=>`${f(p[0])},${f(p[1])},0`).join(" ");
+      const b0 = Date.parse("2026-12-17T09:00:00+09:00");
+      const esc = (x) => String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+      const body = s.slots.map(sl => { const r = ev(sl), b = new Date(b0+r.h*36e5).toISOString(), e = new Date(b0+(r.h+s.step)*36e5).toISOString(); return `<Placemark><name>${esc(`[+${String(r.h).padStart(2,"0")}h] ${r.st} | 雨${r.pm}mm(P90:${r.p90})/気温${r.tm}°C(P10:${r.t10})`)}</name><styleUrl>#risk_${r.st.toLowerCase()}</styleUrl><TimeSpan><begin>${b}</begin><end>${e}</end></TimeSpan><LookAt><longitude>${s.lon}</longitude><latitude>${s.lat}</latitude><altitude>0</altitude><tilt>45</tilt><range>${Math.round(s.r*2800)}</range></LookAt><MultiGeometry><LineString><tessellate>1</tessellate><coordinates>${rg}</coordinates></LineString><Point><coordinates>${s.lon},${s.lat},0</coordinates></Point></MultiGeometry></Placemark>`; }).join("");
+      return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(s.name)}</name><Style id="risk_go"><LineStyle><color>ff5ec522</color><width>4</width></LineStyle></Style><Style id="risk_backup"><LineStyle><color>ff0b9ef5</color><width>4</width></LineStyle></Style><Style id="risk_no-go"><LineStyle><color>ff6d4dff</color><width>4</width></LineStyle></Style>${body}</Document></kml>`;
+    }
+    function draw(list) {
+      const c = document.getElementById("fan"), rc = c.getBoundingClientRect(); if (!rc.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2); c.width = rc.width*dpr; c.height = rc.height*dpr;
+      const ctx = c.getContext("2d"); ctx.scale(dpr, dpr); const w = rc.width, h = rc.height;
+      ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, w, h);
+      const pad = { l:46, r:20, t:22, b:32 }, cw = w-pad.l-pad.r, ch = h-pad.t-pad.b, isP = met==="precip";
+      const vals = list.flatMap(d => isP?[d.p10,d.pm,d.p90,maxP]:[d.t10,d.tm,d.t90,minT]);
+      const mn = isP?0:Math.floor(Math.min(...vals)-2), mx = Math.ceil(Math.max(...vals)+2);
+      const xo = (i) => pad.l + (i/Math.max(list.length-1,1))*cw, yo = (v) => pad.t + ch - ((v-mn)/Math.max(mx-mn,1))*ch;
+      ctx.strokeStyle="#1d2948"; ctx.lineWidth=1; ctx.font="12px ui-monospace,monospace"; ctx.fillStyle="#93a4cc";
+      for(let k=0;k<=4;k++){ const v=mn+(mx-mn)*k/4, y=yo(v); ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke(); ctx.fillText(isP?`${v.toFixed(0)}mm`:`${v.toFixed(0)}°`,4,y+4); }
+      const sw = cw/Math.max(list.length-1,1);
+      list.forEach((d,i)=>{ if(d.st==="GO") return; const x=xo(i), lx=Math.max(pad.l,x-sw*0.44); ctx.fillStyle=d.trap?"rgba(245,158,11,0.20)":"rgba(255,77,109,0.20)"; ctx.fillRect(lx,pad.t,Math.min(sw*0.88,w-pad.r-lx),ch); });
+      ctx.beginPath(); list.forEach((d,i)=>{ const y=yo(isP?d.p90:d.t90); i?ctx.lineTo(xo(i),y):ctx.moveTo(xo(i),y); }); for(let i=list.length-1;i>=0;i--) ctx.lineTo(xo(i),yo(isP?list[i].p10:list[i].t10)); ctx.closePath(); ctx.fillStyle="rgba(0,212,255,0.22)"; ctx.fill();
+      ctx.strokeStyle="#00d4ff"; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+      [1,0].forEach(up=>{ ctx.beginPath(); list.forEach((d,i)=>{ const y=yo(isP?(up?d.p90:d.p10):(up?d.t90:d.t10)); i?ctx.lineTo(xo(i),y):ctx.moveTo(xo(i),y); }); ctx.stroke(); }); ctx.setLineDash([]);
+      ctx.strokeStyle="#e8eefc"; ctx.lineWidth=2.5; ctx.beginPath(); list.forEach((d,i)=>{ const y=yo(isP?d.pm:d.tm); i?ctx.lineTo(xo(i),y):ctx.moveTo(xo(i),y); }); ctx.stroke();
+      const ty=yo(isP?maxP:minT); ctx.strokeStyle="#ff4d6d"; ctx.lineWidth=1.8; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(pad.l,ty); ctx.lineTo(w-pad.r,ty); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#ff4d6d"; ctx.font="bold 12px sans-serif"; ctx.fillText(isP?`許容上限 ${maxP}mm`:`凍結下限 ${minT}°C`, pad.l+8, Math.max(pad.t+14, ty-6));
+      ctx.font="12px ui-monospace,monospace";
+      list.forEach((d,i)=>{ const x=xo(i), y=yo(isP?d.pm:d.tm); ctx.beginPath(); ctx.arc(x,y,d.trap?5:3.5,0,Math.PI*2); ctx.fillStyle=d.st==="GO"?"#22c55e":(d.trap?"#f59e0b":"#ff4d6d"); ctx.fill(); ctx.fillStyle="#93a4cc"; ctx.fillText(`+${d.h}h`,x-12,h-10); });
+    }
+    function render() {
+      const s = SC.find(x => x.id === cid), list = s.slots.map(ev);
+      const go = list.filter(d=>d.st==="GO").length, tr = list.filter(d=>d.trap).length, ng = list.filter(d=>d.st==="NO-GO").length;
+      document.getElementById("sc-list").innerHTML = SC.map(x=>`<button class="sc-card ${x.id===cid?"on":""}" data-id="${x.id}"><div style="font-size:13px;font-weight:700">${x.short}</div><div class="muted">${x.sub}</div></button>`).join("");
+      document.querySelectorAll(".sc-card").forEach(b => b.onclick = () => { cid=b.dataset.id; const nx=SC.find(x=>x.id===cid); met=nx.defM; maxP=nx.defP; minT=nx.defT; document.getElementById("s-p").value=maxP; document.getElementById("s-t").value=minT; syncM(); render(); });
+      document.getElementById("r-p").textContent = maxP.toFixed(1)+" mm"; document.getElementById("r-t").textContent = minT.toFixed(1)+" °C";
+      document.getElementById("h-badge").textContent = s.hLbl; document.getElementById("c-title").textContent = `${s.name} — ${met==="precip"?"降水量":"地表気温"} P10〜P90`;
+      document.getElementById("kpis").innerHTML = [["🟢 安全 GO 枠",`${go}/${list.length}`],["🟡 単一値トラップ",`${tr} 枠`],["🔴 NO-GO 枠",`${ng} 枠`],["空間解像度",met==="precip"?"11 km":"5 km"]].map(([k,v])=>`<div class="kpi"><div class="muted">${k}</div><div class="val">${v}</div></div>`).join("");
+      const u = `https://earth.google.com/web/@${s.lat},${s.lon},15a,${Math.round(s.r*3200)}d,35y,0h,45t,0r`;
+      document.getElementById("earth-a").href = u;
+      document.getElementById("strip").innerHTML = list.map(d=>`<div class="slot"><div>${d.st==="GO"?"🟢":(d.trap?"🟡":"🔴")} +${d.h}h</div><strong>${met==="precip"?d.pm+"mm":d.tm+"°"}</strong><div class="muted">${met==="precip"?"P90:"+d.p90:"P10:"+d.t10}</div></div>`).join("");
+      requestAnimationFrame(() => draw(list));
+    }
+    const syncM = () => { document.getElementById("m-p").classList.toggle("btn-pri", met==="precip"); document.getElementById("m-t").classList.toggle("btn-pri", met==="temp"); };
+    const updMan = () => { const p10=+mp10.value, mn=+mmean.value, p90=+mp90.value, lm=+mlim.value, sp=(p90-p10).toFixed(1); mver.textContent = mn>lm?`🔴 NO-GO (幅${sp}mm)`:(p90>lm?`🟡 単一値トラップ! (幅${sp}mm)`:`🟢 GO (幅${sp}mm)`); mver.style.borderColor = mn>lm?"var(--err)":(p90>lm?"var(--warn)":"var(--ok)"); };
+    document.getElementById("m-p").onclick = () => { met="precip"; syncM(); render(); };
+    document.getElementById("m-t").onclick = () => { met="temp"; syncM(); render(); };
+    document.getElementById("s-p").oninput = (e) => { maxP=+e.target.value; render(); };
+    document.getElementById("s-t").oninput = (e) => { minT=+e.target.value; render(); };
+    [mp10,mmean,mp90,mlim].forEach(el => el.oninput = updMan);
+    document.getElementById("dl-kml").onclick = () => { const u=URL.createObjectURL(new Blob([mkKml()],{type:"application/vnd.google-earth.kml+xml"})); const a=document.createElement("a"); a.href=u; a.download=`weather_risk_${cid}.kml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),800); toast(`⬇ weather_risk_${cid}.kml を保存しました`); };
+    document.getElementById("cp-kml").onclick = async () => { await navigator.clipboard.writeText(mkKml()).catch(()=>{}); toast("📋 TimeSpan KML をコピーしました"); };
+    document.getElementById("cp-url").onclick = async () => { await navigator.clipboard.writeText(document.getElementById("earth-a").href).catch(()=>{}); toast("📋 Google Earth URL をコピーしました"); };
+    window.addEventListener("resize", render);
+    syncM(); render(); updMan();
+  </script>
+</body>
+</html>

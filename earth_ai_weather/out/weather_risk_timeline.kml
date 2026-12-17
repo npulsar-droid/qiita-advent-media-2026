@@ -1,0 +1,874 @@
+<?xml version='1.0' encoding='utf-8'?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>AI on Earth - P10〜P90 気象リスク判定タイムライン</name>
+    <description>Google Earth AI気象予報（24h/15d）のオーバーレイ上に重なるLineString＆Point＋TimeSpan判定パック</description>
+    <Style id="risk_go">
+      <LineStyle>
+        <color>ff5ec522</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <Style id="risk_backup">
+      <LineStyle>
+        <color>ff0b9ef5</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <Style id="risk_no-go">
+      <LineStyle>
+        <color>ff6d4dff</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <Folder>
+      <name>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）</name>
+      <Placemark>
+        <name>[+00h] GO | 雨 0.1mm (P90:0.4) / 気温 9.0°C (P10:8.2)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.1 / 0.4 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 8.2 / 9.0 / 9.8 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T09:00:00+09:00</begin>
+          <end>2026-12-17T10:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+01h] GO | 雨 0.2mm (P90:0.6) / 気温 9.5°C (P10:8.6)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.2 / 0.6 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 8.6 / 9.5 / 10.4 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T10:00:00+09:00</begin>
+          <end>2026-12-17T11:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+02h] GO | 雨 0.3mm (P90:1.1) / 気温 10.4°C (P10:9.3)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.3 / 1.1 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 9.3 / 10.4 / 11.5 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T11:00:00+09:00</begin>
+          <end>2026-12-17T12:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+03h] GO | 雨 0.6mm (P90:2.2) / 気温 11.1°C (P10:9.8)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.1 / 0.6 / 2.2 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 9.8 / 11.1 / 12.4 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T12:00:00+09:00</begin>
+          <end>2026-12-17T13:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+04h] BACKUP | 雨 1.2mm (P90:4.8) / 気温 11.4°C (P10:10.0)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.2 / 1.2 / 4.8 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 10.0 / 11.4 / 12.8 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T13:00:00+09:00</begin>
+          <end>2026-12-17T14:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+05h] BACKUP | 雨 1.9mm (P90:7.6) / 気温 11.2°C (P10:9.8)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.4 / 1.9 / 7.6 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 9.8 / 11.2 / 12.6 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T14:00:00+09:00</begin>
+          <end>2026-12-17T15:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+06h] BACKUP | 雨 2.4mm (P90:9.4) / 気温 10.8°C (P10:9.4)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.6 / 2.4 / 9.4 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 9.4 / 10.8 / 12.1 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T15:00:00+09:00</begin>
+          <end>2026-12-17T16:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+07h] NO-GO | 雨 4.6mm (P90:12.8) / 気温 10.1°C (P10:8.8)</name>
+        <styleUrl>#risk_no-go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🔴 NO-GO（Mean自体が閾値超過）
+降水量 P10 / Mean / P90: 1.4 / 4.6 / 12.8 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 8.8 / 10.1 / 11.4 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T16:00:00+09:00</begin>
+          <end>2026-12-17T17:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+08h] NO-GO | 雨 5.8mm (P90:14.2) / 気温 9.6°C (P10:8.3)</name>
+        <styleUrl>#risk_no-go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🔴 NO-GO（Mean自体が閾値超過）
+降水量 P10 / Mean / P90: 2.1 / 5.8 / 14.2 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 8.3 / 9.6 / 10.9 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T17:00:00+09:00</begin>
+          <end>2026-12-17T18:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+09h] BACKUP | 雨 2.6mm (P90:8.5) / 気温 9.2°C (P10:8.0)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.8 / 2.6 / 8.5 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 8.0 / 9.2 / 10.5 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T18:00:00+09:00</begin>
+          <end>2026-12-17T19:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+10h] BACKUP | 雨 1.1mm (P90:3.8) / 気温 8.8°C (P10:7.6)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.2 / 1.1 / 3.8 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 7.6 / 8.8 / 10.0 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T19:00:00+09:00</begin>
+          <end>2026-12-17T20:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+11h] GO | 雨 0.4mm (P90:1.4) / 気温 8.2°C (P10:7.1)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.4 / 1.4 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 7.1 / 8.2 / 9.4 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T20:00:00+09:00</begin>
+          <end>2026-12-17T21:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+12h] GO | 雨 0.2mm (P90:0.7) / 気温 7.6°C (P10:6.5)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>大阪・夢洲（屋外イベント設営・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.2 / 0.7 mm (上限 3.0 mm)
+気温   P10 / Mean / P90: 6.5 / 7.6 / 8.8 °C (下限 2.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T21:00:00+09:00</begin>
+          <end>2026-12-17T22:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>135.3835</longitude>
+          <latitude>34.65</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3360</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>135.370396,34.63922,0 135.396604,34.63922,0 135.396604,34.66078,0 135.370396,34.66078,0 135.370396,34.63922,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>135.3835,34.65,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）</name>
+      <Placemark>
+        <name>[+00h] BACKUP | 雨 0.2mm (P90:0.8) / 気温 0.6°C (P10:-1.2)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.0 / 0.2 / 0.8 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: -1.2 / 0.6 / 2.4 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T09:00:00+09:00</begin>
+          <end>2026-12-17T15:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+06h] GO | 雨 0.3mm (P90:1.2) / 気温 2.3°C (P10:0.5)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.3 / 1.2 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: 0.5 / 2.3 / 4.1 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T15:00:00+09:00</begin>
+          <end>2026-12-17T21:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+12h] BACKUP | 雨 0.9mm (P90:3.4) / 気温 1.2°C (P10:-0.8)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.2 / 0.9 / 3.4 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: -0.8 / 1.2 / 3.1 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T21:00:00+09:00</begin>
+          <end>2026-12-18T03:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+18h] NO-GO | 雨 2.6mm (P90:7.8) / 気温 -1.8°C (P10:-4.6)</name>
+        <styleUrl>#risk_no-go</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🔴 NO-GO（Mean自体が閾値超過）
+降水量 P10 / Mean / P90: 0.8 / 2.6 / 7.8 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: -4.6 / -1.8 / 0.5 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-18T03:00:00+09:00</begin>
+          <end>2026-12-18T09:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+24h] NO-GO | 雨 3.8mm (P90:9.5) / 気温 -2.5°C (P10:-5.8)</name>
+        <styleUrl>#risk_no-go</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🔴 NO-GO（Mean自体が閾値超過）
+降水量 P10 / Mean / P90: 1.2 / 3.8 / 9.5 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: -5.8 / -2.5 / 0.2 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-18T09:00:00+09:00</begin>
+          <end>2026-12-18T15:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+30h] BACKUP | 雨 1.4mm (P90:4.9) / 気温 0.4°C (P10:-2.9)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.3 / 1.4 / 4.9 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: -2.9 / 0.4 / 2.9 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-18T15:00:00+09:00</begin>
+          <end>2026-12-18T21:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+36h] GO | 雨 0.4mm (P90:1.8) / 気温 3.1°C (P10:0.8)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.4 / 1.8 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: 0.8 / 3.1 / 5.2 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-18T21:00:00+09:00</begin>
+          <end>2026-12-19T03:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+42h] GO | 雨 0.3mm (P90:1.5) / 気温 2.7°C (P10:0.4)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>北海道・千歳（冬期コンクリート打設・15日間/6時間刻み抜粋）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.3 / 1.5 mm (上限 5.0 mm)
+気温   P10 / Mean / P90: 0.4 / 2.7 / 4.9 °C (下限 0.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-19T03:00:00+09:00</begin>
+          <end>2026-12-19T09:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>141.72</longitude>
+          <latitude>42.7905</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>3919</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>141.702862,42.777924,0 141.737138,42.777924,0 141.737138,42.803076,0 141.702862,42.803076,0 141.702862,42.777924,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>141.72,42.7905,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）</name>
+      <Placemark>
+        <name>[+00h] GO | 雨 0.0mm (P90:0.2) / 気温 8.6°C (P10:7.8)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.0 / 0.2 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 7.8 / 8.6 / 9.4 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T09:00:00+09:00</begin>
+          <end>2026-12-17T10:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+01h] GO | 雨 0.1mm (P90:0.3) / 気温 9.8°C (P10:8.9)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.1 / 0.3 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 8.9 / 9.8 / 10.7 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T10:00:00+09:00</begin>
+          <end>2026-12-17T11:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+02h] GO | 雨 0.1mm (P90:0.5) / 気温 11.2°C (P10:10.2)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.1 / 0.5 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 10.2 / 11.2 / 12.2 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T11:00:00+09:00</begin>
+          <end>2026-12-17T12:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+03h] BACKUP | 雨 0.3mm (P90:1.4) / 気温 12.3°C (P10:11.1)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.0 / 0.3 / 1.4 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 11.1 / 12.3 / 13.5 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T12:00:00+09:00</begin>
+          <end>2026-12-17T13:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+04h] BACKUP | 雨 0.6mm (P90:2.8) / 気温 12.8°C (P10:11.5)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.1 / 0.6 / 2.8 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 11.5 / 12.8 / 14.0 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T13:00:00+09:00</begin>
+          <end>2026-12-17T14:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+05h] NO-GO | 雨 1.6mm (P90:5.2) / 気温 12.4°C (P10:11.2)</name>
+        <styleUrl>#risk_no-go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🔴 NO-GO（Mean自体が閾値超過）
+降水量 P10 / Mean / P90: 0.4 / 1.6 / 5.2 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 11.2 / 12.4 / 13.6 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T14:00:00+09:00</begin>
+          <end>2026-12-17T15:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+06h] BACKUP | 雨 0.8mm (P90:2.9) / 気温 11.8°C (P10:10.6)</name>
+        <styleUrl>#risk_backup</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟡 BACKUP（単一値トラップ：P10/P90超過）
+降水量 P10 / Mean / P90: 0.2 / 0.8 / 2.9 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 10.6 / 11.8 / 13.0 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T15:00:00+09:00</begin>
+          <end>2026-12-17T16:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+07h] GO | 雨 0.2mm (P90:0.7) / 気温 11.0°C (P10:9.8)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.2 / 0.7 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 9.8 / 11.0 / 12.1 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T16:00:00+09:00</begin>
+          <end>2026-12-17T17:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+      <Placemark>
+        <name>[+08h] GO | 雨 0.1mm (P90:0.4) / 気温 10.1°C (P10:9.0)</name>
+        <styleUrl>#risk_go</styleUrl>
+        <description>熊本・菊陽町（ドローン空撮ウィンドウ探索・24時間/1時間刻み）
+判定: 🟢 GO（安全実行可）
+降水量 P10 / Mean / P90: 0.0 / 0.1 / 0.4 mm (上限 1.0 mm)
+気温   P10 / Mean / P90: 9.0 / 10.1 / 11.2 °C (下限 3.0 °C)</description>
+        <TimeSpan>
+          <begin>2026-12-17T17:00:00+09:00</begin>
+          <end>2026-12-17T18:00:00+09:00</end>
+        </TimeSpan>
+        <LookAt>
+          <longitude>130.8225</longitude>
+          <latitude>32.8855</latitude>
+          <altitude>0</altitude>
+          <tilt>45</tilt>
+          <range>4200</range>
+        </LookAt>
+        <MultiGeometry>
+          <LineString>
+            <tessellate>1</tessellate>
+            <coordinates>130.806454,32.872025,0 130.838546,32.872025,0 130.838546,32.898975,0 130.806454,32.898975,0 130.806454,32.872025,0</coordinates>
+          </LineString>
+          <Point>
+            <coordinates>130.8225,32.8855,0</coordinates>
+          </Point>
+        </MultiGeometry>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
