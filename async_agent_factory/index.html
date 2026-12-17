@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity 4層非同期マルチエージェント設計ラボ ＆ AGENTS.md ジェネレーター</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #111a30;
+    --card2: #172342;
+    --border: rgba(110, 155, 255, 0.25);
+    --text: #eef3ff;
+    --muted: #9eb0d8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #172654 0%, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 64px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 16px; }
+  .hero {
+    text-align: center; padding: 28px 20px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(30,64,175,0.36), rgba(109,40,217,0.28));
+    border: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--amber); background: rgba(251,191,36,0.13); border: 1px solid rgba(251,191,36,0.38);
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 29px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 760px; margin: 0 auto; }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab {
+    flex: 1; min-width: 230px; padding: 13px 15px; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    font-size: 13.8px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; border-color: rgba(255,255,255,0.35);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .sliders {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px; padding: 15px; background: rgba(8,13,26,0.65);
+    border-radius: 14px; border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .sl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .sl input[type="range"] { width: 100%; accent-color: var(--cyan); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: rgba(8,13,26,0.72); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 23px; font-weight: 800; }
+  .kpi-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  .relay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+  .stage {
+    background: rgba(8,13,26,0.68); border-radius: 14px; padding: 15px; border-top: 3px solid var(--cyan);
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .stage.s2 { border-top-color: var(--emerald); }
+  .stage.s3 { border-top-color: var(--amber); }
+  .stage.s4 { border-top-color: var(--violet); }
+  .stage-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: var(--amber); margin-bottom: 4px; }
+  .stage h3 { font-size: 14.8px; margin-bottom: 6px; }
+  .stage p { font-size: 12.5px; color: var(--muted); }
+
+  .chk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px;
+    background: rgba(8,13,26,0.62); border: 1px solid var(--border); border-radius: 11px;
+    cursor: pointer; font-size: 13px;
+  }
+  .chk input { margin-top: 4px; accent-color: var(--emerald); }
+
+  pre {
+    background: #050913; border: 1px solid var(--border); border-radius: 13px;
+    padding: 15px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; color: #dbe7ff; line-height: 1.55; margin-bottom: 12px;
+  }
+  .btn {
+    padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-weight: 700; font-size: 13px;
+  }
+  .btn.copied { background: var(--emerald); color: #052014; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">ANTIGRAVITY MULTI-AGENT ARCHITECTURE LAB</div>
+    <h1>「昼クラウド × 夜ローカル」4層非同期マルチエージェント設計ラボ</h1>
+    <p>Hosted Remote Agents・トリアージ秘書セッション・クロスセッション通信（テレパシー）・テックリード並列サブエージェントを組み合わせた1人R&amp;Dファクトリーの設計＆設定生成ツールです。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('sim', this)">⚡ 4層リレー vs 単一セッション試算</button>
+    <button class="tab" onclick="sw('agentsmd', this)">📜 Remote統制用 AGENTS.md 生成器</button>
+    <button class="tab" onclick="sw('snippets', this)">📡 テレパシーAPI ＆ --no-checkout 回収術</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="p-sim" class="panel active">
+    <div class="card">
+      <h2>コンテキスト防壁（Context Firewall）効果シミュレーター</h2>
+      <p class="sub">1つの巨大セッションで調査から実装・検証まで全部回すと2〜3機能目でコンテキストが肥大化します。昼にクラウドへ逃がし、秘書セッションで要約してからリードに渡す効果を試算します。</p>
+      <div class="sliders">
+        <div class="sl">
+          <label><span>昼に投げる Remote Agents 並列数</span><strong id="vBranches">9 本</strong></label>
+          <input type="range" id="rBranches" min="2" max="16" value="9" oninput="calc()">
+        </div>
+        <div class="sl">
+          <label><span>1タスクあたりの平均調査・試行トークン</span><strong id="vRaw">85k tok</strong></label>
+          <input type="range" id="rRaw" min="30" max="150" step="5" value="85" oninput="calc()">
+        </div>
+        <div class="sl">
+          <label><span>夜のローカル稼働時間</span><strong id="vHours">2.0 時間</strong></label>
+          <input type="range" id="rHours" min="1" max="5" step="0.5" value="2" oninput="calc()">
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="relay-grid">
+        <div class="stage">
+          <div class="stage-tag">LAYER 1 • DAYTIME CLOUD</div>
+          <h3>Hosted Remote Agents</h3>
+          <p>昼休みや移動中にスマホ/Webから並列発注。PCを閉じていてもクラウド側で技術検証と初期実装を進め、<code>feat/*</code> ブランチへ納品。</p>
+        </div>
+        <div class="stage s2">
+          <div class="stage-tag">LAYER 2 • CONTEXT FIREWALL</div>
+          <h3>トリアージ秘書セッション</h3>
+          <p><code>Hydrogen</code> 等の高速モデルが <code>git --no-checkout</code> で全ブランチを数秒で棚卸し。重複プロトタイプの統合案と優先度表を作成。</p>
+        </div>
+        <div class="stage s3">
+          <div class="stage-tag">LAYER 3 • TELEPATHY</div>
+          <h3>クロスセッション連携</h3>
+          <p><code>send_message</code>（<code>conversationId</code>指定）や <code>ConversationService</code> で精製ブリーフのみを転送。ポーリング待ちゼロ。</p>
+        </div>
+        <div class="stage s4">
+          <div class="stage-tag">LAYER 4 • NIGHTTIME SHIP</div>
+          <h3>テックリード ＋ 並列Subagents</h3>
+          <p><code>Neon / Carbon</code> が統合・品質Lint・UI生成・実機ブラウザ検証サブエージェントを並列駆動し、本番へ連続デプロイ。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="p-agentsmd" class="panel">
+    <div class="card">
+      <h2>クラウド外注部隊の品質を揃える <code>AGENTS.md</code> ワンクリック生成器</h2>
+      <p class="sub">Hosted Remote Agents は隔離クラウド環境で動くため、ローカル暗黙知を <code>AGENTS.md</code> としてリポジトリ直下にコミットしておくと手戻りが激減します。</p>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="c1" checked onchange="genMd()"><span><strong>クラウド専用プレビューCDN混入禁止</strong>（内部開発用スクリプトや未固定外部CDNの排除）</span></label>
+        <label class="chk"><input type="checkbox" id="c2" checked onchange="genMd()"><span><strong>ブランチ＆ディレクトリ隔離規約</strong>（<code>feat/&lt;slug&gt;</code> と衝突しない構成を強制）</span></label>
+        <label class="chk"><input type="checkbox" id="c3" checked onchange="genMd()"><span><strong>秘書セッション向け HANDOFF.md 添付</strong>（変更ファイル・未解決課題・重複可能性を30行以内で出力）</span></label>
+        <label class="chk"><input type="checkbox" id="c4" checked onchange="genMd()"><span><strong>シークレット＆個人情報ゼロ規約</strong>（APIキー断片・プロジェクトID・個人パスの混入禁止）</span></label>
+        <label class="chk"><input type="checkbox" id="c5" checked onchange="genMd()"><span><strong>非対話CLI＆決定論的テスト必須</strong>（<code>--non-interactive</code> と単体スモークテスト同梱）</span></label>
+      </div>
+      <pre id="mdOut"></pre>
+      <button class="btn" type="button" onclick="copyPre('mdOut', this)">📋 生成された AGENTS.md をコピー</button>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="p-snippets" class="panel">
+    <div class="card">
+      <h2>① ワーキングツリーを一切汚さず16ブランチを2秒で監査する <code>--no-checkout</code> 回収術</h2>
+      <p class="sub">ブランチを毎回 <code>git checkout</code> すると未コミット変更と衝突します。Gitオブジェクトから直接読むのがトリアージ秘書の鉄則です。</p>
+      <pre id="snipGit"># 1. ファイルを展開せず全リモートブランチのメタデータだけ高速取得
+git clone --no-checkout https://github.com/your-org/your-repo.git /tmp/remote_inbox
+
+# 2. 全 feat/* ブランチの納品ファイル一覧を一括スキャン
+for b in $(git -C /tmp/remote_inbox branch -r | grep 'origin/feat/'); do
+  echo "=== $b ==="
+  git -C /tmp/remote_inbox ls-tree -r --name-only "$b"
+done
+
+# 3. 採用したブランチの特定ディレクトリだけを本番ワークスペースへクリーン抽出
+git -C /tmp/remote_inbox archive origin/feat/new-widget packages/new-widget | tar -x -C ./</pre>
+      <button class="btn" type="button" onclick="copyPre('snipGit', this)">📋 Git高速回収スニペットをコピー</button>
+    </div>
+
+    <div class="card">
+      <h2>② ローカル言語サーバー <code>ConversationService</code> で秘書セッションを自動起動（Connect HTTP+JSON）</h2>
+      <p class="sub">Antigravity 実行環境内のスクリプトやオートメーションから、軽量モデルのトリアージ会話をプログラマティックに立ち上げられます。</p>
+      <pre id="snipApi"># 現在のプロジェクト内に軽量モデル(flash / Hydrogen)のトリアージ秘書セッションを自動生成して初期指示を投入
+curl -sS -X POST \
+  "http://$ANTIGRAVITY_LS_ADDRESS/product.v1.ConversationService/CreateConversation" \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "x-antigravity-csrf-token: $ANTIGRAVITY_CSRF_TOKEN" \
+  -d '{
+    "projectId": "'"$ANTIGRAVITY_PROJECT_ID"'",
+    "title": "Evening Remote Branch Triage",
+    "model": "flash",
+    "tags": ["triage", "remote-inbox"],
+    "prompt": [{"text": "origin/feat/* の全ブランチを --no-checkout で監査し、重複統合案とデプロイ優先度トップ5をまとめてください。"}]
+  }'</pre>
+      <button class="btn" type="button" onclick="copyPre('snipApi', this)">📋 ConversationService 呼び出し例をコピー</button>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 外部通信ゼロ（すべてブラウザ内で動作します）</div>
+</div>
+
+<script>
+function sw(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function calc() {
+  const b = Number(document.getElementById('rBranches').value);
+  const raw = Number(document.getElementById('rRaw').value);
+  const hrs = Number(document.getElementById('rHours').value);
+  document.getElementById('vBranches').textContent = b + ' 本';
+  document.getElementById('vRaw').textContent = raw + 'k tok';
+  document.getElementById('vHours').textContent = hrs.toFixed(1) + ' 時間';
+
+  const singleTotalK = b * raw;
+  const leadBriefK = Math.round(b * 2.4);
+  const reduction = Math.round((1 - leadBriefK / singleTotalK) * 100);
+  const shippable = Math.min(b, Math.max(1, Math.floor(hrs * 3.5)));
+  const singleShippable = Math.max(1, Math.floor(hrs * 0.9));
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">単一セッションに全部詰めた場合</div>
+      <div class="kpi-val" style="color:var(--rose);">${singleTotalK.toLocaleString()}k tok</div>
+      <div class="kpi-note">数回の /compact が発生し後半の精度が劣化</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">4層リレー時のリード窓消費</div>
+      <div class="kpi-val" style="color:var(--emerald);">${leadBriefK}k tok（-${reduction}%）</div>
+      <div class="kpi-note">生ログをクラウド＆秘書層で遮断し常時クリア</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">夜 ${hrs.toFixed(1)} 時間での本番出荷目安</div>
+      <div class="kpi-val" style="color:var(--amber);">${shippable} 機能 <span style="font-size:13px;color:var(--muted);">（単一比 約${(shippable/singleShippable).toFixed(1)}倍）</span></div>
+      <div class="kpi-note">調査待ちゼロで統合・検証・デプロイに専念</div>
+    </div>
+  `;
+}
+
+function genMd() {
+  const lines = [
+    '# AGENTS.md — Cloud & Local Multi-Agent Delivery Contract',
+    '',
+    'このリポジトリでは Hosted Remote Agents（クラウド非同期ワーカー）とローカル統合セッションの4層パイプラインを運用しています。すべてのエージェントは以下の納品規約を厳守してください。',
+    ''
+  ];
+  if (document.getElementById('c2').checked) {
+    lines.push('## 1. ブランチおよびディレクトリ隔離');
+    lines.push('- 作業は必ず `feat/<topic-slug>` ブランチで行い、`main` へ直接 push しないこと。');
+    lines.push('- 新規プロトタイプや検証コードは独立したサブディレクトリ配下に格納し、共通設定ファイルを無断で書き換えないこと。', '');
+  }
+  if (document.getElementById('c1').checked) {
+    lines.push('## 2. クラウドサンドボックス固有コード・外部CDNの混入禁止');
+    lines.push('- クラウド開発環境専用の内部プレビュー用スクリプト（例：`gstatic.com/.../dev/tailwindcss.min.js` 等）を本番HTMLに残さないこと。');
+    lines.push('- フロントエンド成果物は原則ゼロ外部依存（CSS変数およびユーティリティのインライン化、または `package.json` 明示固定）で納品すること。', '');
+  }
+  if (document.getElementById('c4').checked) {
+    lines.push('## 3. シークレット・個人情報の完全排除');
+    lines.push('- APIキー文字列（末尾断片含む）、GCPプロジェクトID、個人のローカル絶対パス、メールアドレス、画像EXIFメタデータを一切コミットしないこと。', '');
+  }
+  if (document.getElementById('c5').checked) {
+    lines.push('## 4. 非対話CLI実行と自己検証');
+    lines.push('- すべてのCLIツールは `--non-interactive` / `--quiet` フラグを付与し、対話プロンプトでハングさせないこと。');
+    lines.push('- 納品前に静的構文チェックおよび最小スモークテストを通過させること。', '');
+  }
+  if (document.getElementById('c3').checked) {
+    lines.push('## 5. トリアージ秘書向け HANDOFF.md の出力');
+    lines.push('- 各機能ディレクトリの直下に30行以内の `HANDOFF.md` を作成し、(1) 実装サマリー、(2) 変更ファイル一覧、(3) ローカル実機で最終確認すべき項目を明記すること。');
+  }
+  document.getElementById('mdOut').textContent = lines.join('\n');
+}
+
+function copyPre(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✅ コピーしました！';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+calc();
+genMd();
+</script>
+</body>
+</html>
