@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini「聞く(Chat)」vs「まかせる(Task)」10秒診断 ＆ 実践レシピメーカー</title>
+<style>
+  :root {
+    --bg: #0b1026;
+    --bg2: #151c3d;
+    --card: #1a234a;
+    --card-hover: #212c5c;
+    --border: rgba(139, 163, 255, 0.24);
+    --text: #f3f6ff;
+    --muted: #aab6e0;
+    --accent: #7aa2ff;
+    --accent2: #c084fc;
+    --gold: #fcd34d;
+    --green: #34d399;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1f2b6c 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    padding-bottom: 64px;
+  }
+  .container { max-width: 1020px; margin: 0 auto; padding: 28px 18px; }
+  .hero {
+    text-align: center;
+    padding: 30px 22px;
+    background: linear-gradient(135deg, rgba(59,82,186,0.38), rgba(109,40,217,0.28));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    margin-bottom: 26px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    background: rgba(252, 211, 77, 0.12);
+    border: 1px solid rgba(252, 211, 77, 0.35);
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .hero h1 { font-size: clamp(21px, 3.3vw, 31px); font-weight: 800; margin-bottom: 10px; }
+  .hero p { color: var(--muted); font-size: 14.5px; max-width: 720px; margin: 0 auto 18px; }
+  .pill-demo {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(11, 16, 38, 0.72);
+    border: 1.5px solid rgba(165, 180, 252, 0.45);
+    border-radius: 999px;
+    padding: 5px;
+    gap: 4px;
+    box-shadow: 0 0 24px rgba(122, 162, 255, 0.35);
+  }
+  .pill-demo button {
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 24px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+  .pill-demo button.active {
+    background: #ffffff;
+    color: #131a3a;
+    box-shadow: 0 4px 14px rgba(255,255,255,0.35);
+  }
+  .mode-banner {
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: #dbe6ff;
+    background: rgba(15, 23, 56, 0.65);
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #3b5bdb, #7048e8);
+    color: #fff;
+    border-color: rgba(255,255,255,0.35);
+    box-shadow: 0 8px 20px rgba(76, 110, 245, 0.35);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 { font-size: 18.5px; margin-bottom: 8px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 11px;
+    margin-bottom: 18px;
+  }
+  .scenario-item {
+    text-align: left;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: rgba(11, 16, 38, 0.55);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: all 0.16s;
+  }
+  .scenario-item:hover { background: var(--card-hover); border-color: var(--accent); }
+  .scenario-item.selected {
+    background: rgba(122, 162, 255, 0.18);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+  .scenario-item span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+
+  .verdict-box {
+    background: rgba(11, 16, 38, 0.78);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .verdict-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .tag-task { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid var(--green); }
+  .tag-chat { background: rgba(122, 162, 255, 0.18); color: var(--accent); border: 1px solid var(--accent); }
+  .tag-research { background: rgba(192, 132, 252, 0.18); color: var(--accent2); border: 1px solid var(--accent2); }
+  .tag-live { background: rgba(251, 146, 60, 0.18); color: var(--orange); border: 1px solid var(--orange); }
+
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(11, 16, 38, 0.55);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #0b1026; border-color: var(--accent); }
+
+  .customizer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 15px;
+    background: rgba(11, 16, 38, 0.6);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #101736;
+    color: var(--text);
+    font-size: 13.5px;
+  }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .recipe-card {
+    background: rgba(11, 16, 38, 0.62);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .recipe-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11.5px; }
+  .cat-pill { padding: 3px 9px; border-radius: 999px; background: rgba(122, 162, 255, 0.16); color: var(--accent); font-weight: 700; }
+  .time-pill { color: var(--gold); font-weight: 700; }
+  .recipe-card h3 { font-size: 15px; margin-bottom: 8px; }
+  .prompt-preview {
+    font-size: 12.5px;
+    color: #d6e0ff;
+    background: #0b1026;
+    border: 1px solid rgba(139, 163, 255, 0.18);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+  .copy-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #4c6ef5, #7950f2);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .copy-btn:hover { opacity: 0.92; }
+  .copy-btn.copied { background: var(--green); color: #082016; }
+
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  .compare-table th, .compare-table td {
+    border: 1px solid var(--border);
+    padding: 11px 12px;
+    text-align: left;
+  }
+  .compare-table th { background: rgba(122, 162, 255, 0.12); color: var(--gold); }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="badge">GEMINI &amp; ANTIGRAVITY ADVENT CALENDAR 2026</div>
+    <h1>「聞く（Chat）」から、「まかせる（Task）」へ 体験ラボ</h1>
+    <p>電車広告で話題の <strong>Gemini の Task</strong>。「結局なにを頼めばいいの？」を10秒で仕分けして、そのままアプリに貼れる「おまかせプロンプト」を作れる無料ツールです。</p>
+    <div class="pill-demo" role="group" aria-label="Chat Task デモ切替">
+      <button id="demoChatBtn" onclick="setHeroMode('chat')">Chat</button>
+      <button id="demoTaskBtn" class="active" onclick="setHeroMode('task')">Task</button>
+    </div>
+    <div>
+      <span class="mode-banner" id="heroModeDesc">✦ Task（まかせる）：画面を閉じても（寝ていても）裏の自分専用クラウドPCが動き続け、パワポ・Excel・比較表や毎朝の要約を完成させて通知！</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('recipes', this)">📋 寝てる間に終わる！Task実践レシピ12選</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">🧭 これってChat？Task？10秒仕分け診断</button>
+    <button class="tab-btn" onclick="switchTab('matrix', this)">📊 4モード使い分け早見表</button>
+  </div>
+
+  <!-- TAB 1: RECIPES -->
+  <div id="tab-recipes" class="panel active">
+    <div class="card">
+      <h2>自分の条件を入れて「おまかせプロンプト」をワンクリックコピー</h2>
+      <p class="sub">下の入力欄を変えると、12個のレシピすべてのプロンプト文がリアルタイムであなた専用に書き換わります。</p>
+
+      <div class="customizer">
+        <div class="field">
+          <label>あなたのテーマ・対象（自由変更OK）</label>
+          <input type="text" id="inpTopic" value="2027年春の社内AI活用提案" oninput="renderRecipes()">
+        </div>
+        <div class="field">
+          <label>希望する納品スタイル</label>
+          <select id="inpOutput" onchange="renderRecipes()">
+            <option value="PowerPointスライド（.pptx）">PowerPointスライド（.pptx）</option>
+            <option value="グラフ付きExcelブック（.xlsx）">グラフ付きExcelブック（.xlsx）</option>
+            <option value="見やすい比較表＋おすすめTOP3">見やすい比較表＋おすすめTOP3</option>
+            <option value="複数枚の図解画像＋ZIP一括まとめ">複数枚の図解画像＋ZIP一括まとめ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>条件・こだわり（予算やトーン）</label>
+          <input type="text" id="inpRule" value="専門用語を減らし初心者にもわかる日本語で" oninput="renderRecipes()">
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="chip active" onclick="setCat('all', this)">すべて（12選）</button>
+        <button class="chip" onclick="setCat('file', this)">📁 資料・ファイル丸投げ（3）</button>
+        <button class="chip" onclick="setCat('mail', this)">📩 サブスク・メール整理（3）</button>
+        <button class="chip" onclick="setCat('routine', this)">⏰ 毎日・毎週の自動ルーチン（3）</button>
+        <button class="chip" onclick="setCat('life', this)">🧳 買い物・旅行・暮らし（3）</button>
+      </div>
+
+      <div id="recipeGrid" class="recipe-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: QUIZ -->
+  <div id="tab-quiz" class="panel">
+    <div class="card">
+      <h2>やりたいことをタップ！「聞く（Chat）」と「まかせる（Task）」どっちが正解？</h2>
+      <p class="sub">10秒で終わる質問に Task を使うと逆に待たされます。やりたいことをクリックして最適なボタンを確認しましょう。</p>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+      <div class="verdict-box" id="verdictBox"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MATRIX -->
+  <div id="tab-matrix" class="panel">
+    <div class="card">
+      <h2>Gemini アプリ 4つのモード早見表（2026年12月 日本対応版）</h2>
+      <p class="sub">電車広告の「Chat / Task」に加えて、スマホ音声の「Live」と専門調査の「Deep Research」を押さえると完璧です。</p>
+      <div style="overflow-x:auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>モード名</th>
+              <th>一言でいうと</th>
+              <th>画面を閉じて寝れる？</th>
+              <th>得意な頼み方</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chat（聞く）</strong></td>
+              <td>その場で10秒の相談相手</td>
+              <td>✕（その場で即答）</td>
+              <td>文章の推敲、翻訳、アイデア壁打ち、ちょっとした疑問</td>
+            </tr>
+            <tr>
+              <td><strong>Task（まかせる）</strong></td>
+              <td>裏で働く自分専用クラウドPC</td>
+              <td><strong>◎（完了時に通知＆定期実行も可）</strong></td>
+              <td>パワポ(.pptx)・Excel(.xlsx)作成、重複サブスク洗い出し、毎朝の予定＆メール要約</td>
+            </tr>
+            <tr>
+              <td><strong>Deep Research</strong></td>
+              <td>何十サイトも読む専門調査員</td>
+              <td>○（数分〜10分で長文レポート）</td>
+              <td>市場調査、技術トレンド比較、出典リンク付きの徹底調査レポート</td>
+            </tr>
+            <tr>
+              <td><strong>次世代 Gemini Live</strong></td>
+              <td>喋りながら裏でも動く音声秘書</td>
+              <td><strong>◎（通話終了後も裏でDoc作成継続）</strong></td>
+              <td>歩きながらカメラや画面を見せて「あとでGoogleドキュメントにまとめておいて」</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Gemini &amp; Antigravity Advent Calendar 2026 Companion Tool • 外部通信ゼロ（入力内容はブラウザ外へ送信されません）
+  </div>
+</div>
+
+<script>
+const RECIPES = [
+  {
+    cat: 'file', catLabel: '📁 ファイル丸投げ', time: '目安 5〜10分（寝てOK）',
+    title: '① メモやURLから会議用パワポ10枚を丸ごと生成',
+    tpl: (t, o, r) => `「${t}」について、Web上の最新事例も調べた上で10枚構成のプレゼン資料を作成し、最後にダウンロード可能な PowerPointファイル（.pptx）として出力してください。\n・各スライドに図解イラストや比較表を入れること\n・条件：${r}`
+  },
+  {
+    cat: 'file', catLabel: '📁 ファイル丸投げ', time: '目安 4〜8分（移動中OK）',
+    title: '② 明細CSVや数値メモからグラフ付きExcel作成',
+    tpl: (t, o, r) => `添付したデータ（または以下のメモ）を集計し、「月別推移シート」「カテゴリ別構成比グラフ」「改善ポイント3点」をまとめた Excelファイル（.xlsx）を作成して納品してください。\n・対象テーマ：${t}\n・条件：${r}`
+  },
+  {
+    cat: 'file', catLabel: '📁 ファイル丸投げ', time: '目安 6〜12分（寝てOK）',
+    title: '③ SNS・社内報用の統一デザイン図解5枚＋ZIP納品',
+    tpl: (t, o, r) => `「${t}」の要点を初心者向けに解説する正方形の図解カードを5枚シリーズで画像生成し、01〜05の連番ファイル名を付けて1つの .zip ファイルにまとめて出力してください。\n・デザインのトーン：${r}`
+  },
+  {
+    cat: 'mail', catLabel: '📩 サブスク・メール整理', time: '公式サジェスト定番！',
+    title: '④ Gmailから「重複・放置している有料サブスク」洗い出し',
+    tpl: (t, o, r) => `過去6ヶ月分のGmailから、定期課金・サブスクリプション・月額/年額更新の領収書メールを探し出し、「サービス名・金額・更新周期・重複や見直し候補」の一覧表を作成してください。\n・出力形式：${o}`
+  },
+  {
+    cat: 'mail', catLabel: '📩 サブスク・メール整理', time: '目安 3〜6分',
+    title: '⑤ 学校・イベント案内から家族の予定候補だけ抽出',
+    tpl: (t, o, r) => `Gmail内の学校・習い事・イベント関連の案内メール（または添付プリント画像）を確認し、今後1ヶ月で対応や参加が必要な日程・持ち物・締切を時系列リストに整理してください。\n・補足条件：${r}`
+  },
+  {
+    cat: 'mail', catLabel: '📩 サブスク・メール整理', time: '目安 3〜5分',
+    title: '⑥ 溜まったメールから「今週返信すべきToDo」棚卸し',
+    tpl: (t, o, r) => `直近7日間の受信メールを確認し、単なるメルマガや通知を除いて「私が返信または作業をする必要がある連絡」だけを優先度順にリストアップし、それぞれの返信下書き案も添えてください。`
+  },
+  {
+    cat: 'routine', catLabel: '⏰ 定期ルーチン', time: '毎朝 自動実行',
+    title: '⑦ 毎朝7:30の「予定・重要メール・ニュース」自動ブリーフ',
+    tpl: (t, o, r) => `毎朝7時30分に次のタスクを実行してください：\n1. 今日のGoogleカレンダーの予定と注意点を整理\n2. 昨日から届いた重要メールの要約\n3. 「${t}」に関する最新ニュースを3本ピックアップ\n3分で読める朝刊ブリーフィング形式で通知してください。`
+  },
+  {
+    cat: 'routine', catLabel: '⏰ 定期ルーチン', time: '公式サジェスト定番！',
+    title: '⑧ 毎日10分の「自分専用・語学＆資格ミニテスト」配信',
+    tpl: (t, o, r) => `毎日朝8時に、実務で使えるビジネス英語（または「${t}」の重要知識）の5問ミニクイズと1分解説を作成して届けてください。前回の苦手分野を少しずつ復習できる構成にし、${r}でお願いします。`
+  },
+  {
+    cat: 'routine', catLabel: '⏰ 定期ルーチン', time: '毎週金曜 自動実行',
+    title: '⑨ 毎週金曜夕方の「やり残し棚卸し＆来週の準備」',
+    tpl: (t, o, r) => `毎週金曜日の17時に、今週のカレンダーとメールのやり取りを振り返り、「来週に持ち越している宿題・返信漏れ候補」と「月曜朝イチにやるべき3つのタスク」を整理して通知してください。`
+  },
+  {
+    cat: 'life', catLabel: '🧳 買い物・旅行・暮らし', time: '目安 5〜8分（寝てOK）',
+    title: '⑩ 乗り換え・ホテル3候補比較・雨天案つき旅行しおり',
+    tpl: (t, o, r) => `今度の週末1泊2日の旅行プラン（テーマ：${t}）を計画してください。\n・行き帰りの移動スケジュール案\n・立地とコスパが良い宿泊先3候補の比較表\n・雨が降った場合の代替ルートと持ち物チェックリスト\nをまとめ、最後に ${o} 形式で仕上げてください。`
+  },
+  {
+    cat: 'life', catLabel: '🧳 買い物・旅行・暮らし', time: '目安 5〜9分',
+    title: '⑪ 家電・ガジェット買い替え「5機種スペック＆弱点比較」',
+    tpl: (t, o, r) => `買い替え検討中のジャンル（${t}）について、現行の有力モデル5機種を調査し、「実売価格帯・サイズ・強み・口コミで指摘されやすい弱点・どんな人に向くか」を比較表にまとめてください。\n・重視する条件：${r}`
+  },
+  {
+    cat: 'life', catLabel: '🧳 買い物・旅行・暮らし', time: '目安 3〜5分',
+    title: '⑫ 平日5日分の時短献立＋スーパー売り場順の買い物リスト',
+    tpl: (t, o, r) => `大人2人分の平日5日間（月〜金）の夕食献立（各20分以内で作れるもの）を計画し、週末に1回でまとめ買いできるよう「野菜・肉魚・日配品・調味料」のスーパー売り場順に整理した買い物リストを作成してください。\n・希望条件：${r}`
+  }
+];
+
+const SCENARIOS = [
+  {
+    q: '取引先に送るお詫びメールの敬語を10秒で直したい',
+    hint: 'その場ですぐ1通の文章を整えたいとき',
+    mode: 'Chat（聞く）がおすすめ！', tagClass: 'tag-chat',
+    why: '単発の文章添削や敬語チェックは Chat なら数秒で返ってきます。Task にするとクラウドPCの起動が入るぶん少し待ち時間が増えるため、Chat が快適です。'
+  },
+  {
+    q: '企画メモを渡して、寝ている間に10枚のパワポ(.pptx)を作っておいてほしい',
+    hint: '構成→図解作成→ファイル出力まで丸投げ',
+    mode: 'Task（まかせる）が大正解！', tagClass: 'tag-task',
+    why: 'まさに電車広告の「その間、寝れる。」の王道！裏側のクラウド仮想PCで調査・図解生成・PowerPoint組み立てまで自動実行し、完成ファイルを納品してくれます。'
+  },
+  {
+    q: 'Gmailに埋もれた「解約し忘れている月額サブスク」を全部洗い出したい',
+    hint: '複数メールを横断検索して一覧表に整理',
+    mode: 'Task（まかせる）が大正解！', tagClass: 'tag-task',
+    why: 'アプリの Task 画面でも公式サジェストに入っている鉄板用途です。何十通もの領収書メールを裏で横断チェックして重複や固定費リストを作ってくれます。'
+  },
+  {
+    q: '毎朝7時半に「今日の予定・重要メール・業界ニュース」を自動で届けてほしい',
+    hint: '1回設定して毎日裏で動かしたい',
+    mode: 'Task（まかせる）が大正解！', tagClass: 'tag-task',
+    why: 'Task は単発の作業だけでなく「毎朝・毎週」の定期ルーチン（スケジュール実行）も得意です。起きたら朝刊ブリーフィングが届いている体験が作れます。'
+  },
+  {
+    q: '英単語や短いフレーズの意味をサクッと知りたい',
+    hint: '1問1答のスピード重視',
+    mode: 'Chat（聞く）がおすすめ！', tagClass: 'tag-chat',
+    why: '辞書代わりやちょっとした疑問は「聞く（Chat）」が一番速くてシンプルです。逆に「毎朝8時に英単語テストを出して」なら Task の出番になります。'
+  },
+  {
+    q: '歩きながらスマホのカメラでホワイトボードを見せて議事録Docを作らせたい',
+    hint: '音声＋カメラ共有→通話終了後も裏で作業',
+    mode: '次世代 Gemini Live がおすすめ！', tagClass: 'tag-live',
+    why: '2026年12月に日本でも無料開放された次世代 Gemini Live なら、カメラで見せて口頭で頼んだあとスマホをロックしても、裏で Google ドキュメント作成を完了してくれます。'
+  },
+  {
+    q: '公開されている論文や公的統計を50サイト以上読み込んで出典付き長文レポートが欲しい',
+    hint: 'Web文献の徹底調査に特化',
+    mode: 'Deep Research がおすすめ！', tagClass: 'tag-research',
+    why: 'Web上の大量の一次情報・出典リンクを網羅した長文調査レポートが目的のときは Deep Research、その調査結果から「パワポやExcelファイル」まで作らせたいときは Task が便利です。'
+  },
+  {
+    q: '家電5機種のスペックと弱点を調べてExcel比較表(.xlsx)にしておいてほしい',
+    hint: '複数ステップの比較＋ファイル出力',
+    mode: 'Task（まかせる）が大正解！', tagClass: 'tag-task',
+    why: '複数機種のスペック調査→表の設計→Excelファイル生成まで複数ステップをまたぐ作業なので、Task に投げて別作業をして待つのが一番効率的です。'
+  }
+];
+
+let currentCat = 'all';
+
+function setHeroMode(mode) {
+  document.getElementById('demoChatBtn').classList.toggle('active', mode === 'chat');
+  document.getElementById('demoTaskBtn').classList.toggle('active', mode === 'task');
+  const desc = document.getElementById('heroModeDesc');
+  if (mode === 'chat') {
+    desc.textContent = '💬 Chat（聞く）：画面を開いたまま数秒で返事をもらうモード。ちょっとした質問・翻訳・文章添削・壁打ちに最適！';
+  } else {
+    desc.textContent = '✦ Task（まかせる）：画面を閉じても（寝ていても）裏の自分専用クラウドPCが動き続け、パワポ・Excel・比較表や毎朝の要約を完成させて通知！';
+  }
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderRecipes();
+}
+
+function renderRecipes() {
+  const topic = document.getElementById('inpTopic').value.trim() || '来期の企画提案';
+  const out = document.getElementById('inpOutput').value;
+  const rule = document.getElementById('inpRule').value.trim() || 'わかりやすく整理';
+  const grid = document.getElementById('recipeGrid');
+  grid.innerHTML = '';
+
+  RECIPES.filter(r => currentCat === 'all' || r.cat === currentCat).forEach((r, idx) => {
+    const promptText = r.tpl(topic, out, rule);
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML = `
+      <div>
+        <div class="recipe-meta">
+          <span class="cat-pill">${r.catLabel}</span>
+          <span class="time-pill">${r.time}</span>
+        </div>
+        <h3>${r.title}</h3>
+        <div class="prompt-preview"></div>
+      </div>
+      <button class="copy-btn" type="button">📋 このTaskプロンプトをコピー</button>
+    `;
+    card.querySelector('.prompt-preview').textContent = promptText;
+    const btn = card.querySelector('.copy-btn');
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(promptText).then(() => {
+        btn.textContent = '✅ コピーしました！Geminiの「Task」に貼り付けよう';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '📋 このTaskプロンプトをコピー';
+          btn.classList.remove('copied');
+        }, 2200);
+      });
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderQuiz() {
+  const grid = document.getElementById('scenarioGrid');
+  grid.innerHTML = '';
+  SCENARIOS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'scenario-item' + (i === 1 ? ' selected' : '');
+    btn.innerHTML = `${s.q}<span>${s.hint}</span>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.scenario-item').forEach(el => el.classList.remove('selected'));
+      btn.classList.add('selected');
+      showVerdict(s);
+    });
+    grid.appendChild(btn);
+  });
+  showVerdict(SCENARIOS[1]);
+}
+
+function showVerdict(s) {
+  const box = document.getElementById('verdictBox');
+  box.innerHTML = `
+    <div class="verdict-tag ${s.tagClass}">${s.mode}</div>
+    <h3 style="font-size:17px; margin-bottom:6px;">「${s.q}」</h3>
+    <p style="font-size:14px; color:#dce5ff;">${s.why}</p>
+  `;
+}
+
+renderRecipes();
+renderQuiz();
+</script>
+</body>
+</html>
