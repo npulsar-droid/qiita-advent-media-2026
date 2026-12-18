@@ -1,0 +1,118 @@
+{
+  "anims": [
+    {
+      "key": "vortex_spin",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "vortex_spin__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f010",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f011",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f012",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f013",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f014",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f015",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f016",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f017",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f018",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f019",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f020",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f021",
+          "frame": "__BASE"
+        },
+        {
+          "key": "vortex_spin__f022",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    128,
+    128
+  ],
+  "contentBox": [
+    22,
+    43,
+    106,
+    124
+  ],
+  "origin": [
+    0.5,
+    0.9688
+  ]
+}

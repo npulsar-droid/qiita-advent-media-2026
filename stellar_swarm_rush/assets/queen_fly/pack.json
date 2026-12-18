@@ -1,0 +1,46 @@
+{
+  "queen_fly": {
+    "files": [
+      {
+        "type": "image",
+        "key": "queen_fly__f000",
+        "url": "assets/queen_fly/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f001",
+        "url": "assets/queen_fly/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f002",
+        "url": "assets/queen_fly/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f003",
+        "url": "assets/queen_fly/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f004",
+        "url": "assets/queen_fly/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f005",
+        "url": "assets/queen_fly/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_fly__f006",
+        "url": "assets/queen_fly/frame_006.png"
+      },
+      {
+        "type": "animation",
+        "key": "queen_fly__anims",
+        "url": "assets/queen_fly/animation.json"
+      }
+    ]
+  }
+}

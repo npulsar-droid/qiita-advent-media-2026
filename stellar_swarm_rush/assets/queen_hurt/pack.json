@@ -1,0 +1,66 @@
+{
+  "queen_hurt": {
+    "files": [
+      {
+        "type": "image",
+        "key": "queen_hurt__f000",
+        "url": "assets/queen_hurt/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f001",
+        "url": "assets/queen_hurt/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f002",
+        "url": "assets/queen_hurt/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f003",
+        "url": "assets/queen_hurt/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f004",
+        "url": "assets/queen_hurt/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f005",
+        "url": "assets/queen_hurt/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f006",
+        "url": "assets/queen_hurt/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f007",
+        "url": "assets/queen_hurt/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f008",
+        "url": "assets/queen_hurt/frame_008.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f009",
+        "url": "assets/queen_hurt/frame_009.png"
+      },
+      {
+        "type": "image",
+        "key": "queen_hurt__f010",
+        "url": "assets/queen_hurt/frame_010.png"
+      },
+      {
+        "type": "animation",
+        "key": "queen_hurt__anims",
+        "url": "assets/queen_hurt/animation.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "anims": [
+    {
+      "key": "queen_hurt",
+      "type": "frame",
+      "frameRate": 24,
+      "repeat": 0,
+      "frames": [
+        {
+          "key": "queen_hurt__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "queen_hurt__f010",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    128,
+    128
+  ],
+  "contentBox": [
+    15,
+    40,
+    113,
+    124
+  ],
+  "origin": [
+    0.5,
+    0.9688
+  ]
+}

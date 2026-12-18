@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready">
+  <title>Advent Calendar Rush 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+  <style>
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('assets/fonts/Silkscreen-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font-display: 'Silkscreen', monospace;
+      --font-body: 'VarelaRound', system-ui, sans-serif;
+      --gold: #ffd166;
+      --gold-bright: #fff1a8;
+      --amber: #f4a261;
+      --crimson: #e63946;
+      --crimson-dark: #9e1b2a;
+      --indigo-panel: rgba(18, 22, 52, 0.86);
+      --indigo-border: rgba(255, 209, 102, 0.55);
+      --mint: #7ef2d4;
+      --purple: #c77dff;
+      --cream: #fff8e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0d1230;
+      font-family: var(--font-body);
+      color: var(--cream);
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    #game-container canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* HUD Overlay Layer */
+    #hud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    #hud-layer.hidden {
+      display: none;
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hud-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .hud-left-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 0;
+    }
+
+    .hud-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: var(--indigo-panel);
+      border: 2px solid var(--indigo-border);
+      border-radius: 12px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: #c5cbe8;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .hud-value {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    .hud-timer.urgent .hud-value {
+      color: #ff6b6b;
+      animation: pulseUrgent 0.6s infinite alternate;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .budget-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .budget-bar-bg {
+      width: 96px;
+      height: 12px;
+      background: rgba(10, 12, 28, 0.9);
+      border: 1.5px solid rgba(255, 209, 102, 0.5);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #52e5a8, #ffd166);
+      border-radius: 999px;
+      transition: width 0.1s linear, background 0.2s ease;
+    }
+
+    .budget-bar-fill.low {
+      background: linear-gradient(90deg, #e63946, #ff8a5b);
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #f4a261, #e63946);
+      border: 2px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: #fff;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .combo-badge.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: var(--indigo-panel);
+      border: 2px solid var(--indigo-border);
+      color: var(--gold-bright);
+      border-radius: 10px;
+      min-width: 40px;
+      min-height: 36px;
+      padding: 4px 10px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 25-Day Advent Calendar Strip */
+    .calendar-panel {
+      background: rgba(16, 20, 48, 0.84);
+      border: 2px solid rgba(255, 209, 102, 0.6);
+      border-radius: 12px;
+      padding: 5px 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calendar-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--gold);
+      white-space: nowrap;
+      line-height: 1.2;
+      text-align: center;
+      padding-right: 4px;
+      border-right: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    .calendar-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(25, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      max-height: 26px;
+      border-radius: 5px;
+      background: rgba(34, 42, 86, 0.9);
+      border: 1px solid rgba(160, 175, 230, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: rgba(210, 220, 255, 0.62);
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cal-day.day-25 {
+      border-color: rgba(255, 209, 102, 0.65);
+      color: var(--gold);
+    }
+
+    .cal-day.filled {
+      background: linear-gradient(145deg, #ffd166, #f4a261);
+      border-color: #fff6c9;
+      color: #3a1904;
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.75);
+    }
+
+    .cal-day.day-25.filled {
+      background: linear-gradient(145deg, #ff5964, #ffd166);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.95);
+    }
+
+    .cal-day.pop {
+      animation: dayPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes dayPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.45); }
+      100% { transform: scale(1); }
+    }
+
+    /* Bottom HUD Row */
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .powerup-tray {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .buff-pill {
+      background: var(--indigo-panel);
+      border: 2px solid var(--mint);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--mint);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .buff-pill.active {
+      display: inline-flex;
+    }
+
+    .buff-pill.shield-buff {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .swarm-action-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ffca57 0%, #e78a2e 100%);
+      border: 2.5px solid #fff4c2;
+      border-radius: 14px;
+      min-height: 48px;
+      min-width: 138px;
+      padding: 6px 14px;
+      color: #2e1504;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 209, 102, 0.35);
+      transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .swarm-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .swarm-action-btn.disabled {
+      opacity: 0.48;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+
+    .swarm-btn-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      line-height: 1.1;
+    }
+
+    .swarm-btn-sub {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    /* Modal Screens (Start / Victory / Game Over) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(16, 22, 54, 0.48) 0%, rgba(8, 11, 30, 0.78) 100%);
+      pointer-events: auto;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(560px, 94vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(24, 30, 68, 0.94) 0%, rgba(16, 20, 48, 0.96) 100%);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px 24px;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 209, 102, 0.22);
+    }
+
+    .modal-eyebrow {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--mint);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 4.4vw, 34px);
+      line-height: 1.18;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 0 #7a3e06, 0 5px 14px rgba(0, 0, 0, 0.7);
+      margin: 0 0 8px 0;
+    }
+
+    .modal-subtitle {
+      font-size: 15px;
+      line-height: 1.4;
+      color: #e4e9ff;
+      margin: 0 0 14px 0;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px 0;
+      text-align: left;
+    }
+
+    .legend-item {
+      background: rgba(12, 16, 38, 0.72);
+      border: 1.5px solid rgba(255, 209, 102, 0.28);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .legend-item img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #e8ecff;
+    }
+
+    .legend-text strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .controls-hint {
+      font-size: 13px;
+      color: #b8c6f2;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-bottom: 16px;
+    }
+
+    .primary-btn {
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: #2f1403;
+      background: linear-gradient(180deg, #ffe07d 0%, #f4a261 100%);
+      border: 3px solid #fff7d6;
+      border-radius: 14px;
+      padding: 12px 32px;
+      min-height: 50px;
+      min-width: 190px;
+      box-shadow: 0 5px 0 #9c4a0d, 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9c4a0d, 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 16px 0;
+    }
+
+    .stat-box {
+      background: rgba(12, 16, 38, 0.78);
+      border: 1.5px solid rgba(255, 209, 102, 0.35);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-box-label {
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: #b4bfe8;
+      margin-bottom: 4px;
+    }
+
+    .stat-box-val {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--gold-bright);
+    }
+
+    .rank-banner {
+      display: inline-block;
+      background: linear-gradient(135deg, #e63946, #f4a261);
+      border: 2px solid #fff3b0;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 12px;
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.5);
+    }
+
+    .best-line {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--mint);
+      margin-top: 10px;
+    }
+
+    /* Compact responsive adjustments for phones & editor pane */
+    @media (max-width: 860px) {
+      .calendar-grid {
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+        gap: 2px;
+      }
+      .cal-day {
+        max-height: 19px;
+        font-size: 9px;
+      }
+      .hud-pill {
+        padding: 4px 7px;
+        gap: 5px;
+      }
+      .hud-label {
+        font-size: 9.5px;
+      }
+      .hud-value {
+        font-size: 13px;
+      }
+      .budget-bar-bg {
+        width: 68px;
+        height: 10px;
+      }
+    }
+
+    @media (max-height: 450px) {
+      .modal-card {
+        padding: 12px 16px;
+      }
+      .legend-grid {
+        margin: 8px 0 10px 0;
+        gap: 6px;
+      }
+      .legend-item {
+        padding: 4px 7px;
+      }
+      .legend-item img {
+        width: 26px;
+        height: 26px;
+      }
+      .controls-hint {
+        margin-bottom: 10px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .primary-btn {
+        padding: 8px 24px;
+        min-height: 44px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Live Gameplay HUD -->
+  <div id="hud-layer" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stats-row">
+        <div class="hud-left-cluster">
+          <div class="hud-pill hud-timer" id="hud-timer-pill">
+            <span class="hud-label">DEC 25</span>
+            <span class="hud-value" id="hud-timer">75.0s</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">BUDGET</span>
+            <div class="budget-wrap">
+              <div class="budget-bar-bg">
+                <div class="budget-bar-fill" id="hud-budget-fill"></div>
+              </div>
+              <span class="hud-value" id="hud-budget-text">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <div class="combo-badge" id="hud-combo">x2 COMBO</div>
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+          <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle Sound">SFX ON</button>
+        </div>
+      </div>
+
+      <div class="calendar-panel" aria-label="Advent Calendar Progress">
+        <div class="calendar-tag">ADVENT<br><span id="hud-days-count">0/25</span></div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="powerup-tray">
+        <div class="buff-pill" id="buff-helium">HELIUM 2X · <span id="buff-helium-t">5.0s</span></div>
+        <div class="buff-pill shield-buff" id="buff-shield">HONEY SHIELD · <span id="buff-shield-t">6.0s</span></div>
+      </div>
+
+      <button class="swarm-action-btn" id="btn-swarm-shield" type="button">
+        <span class="swarm-btn-title">SWARM SHIELD</span>
+        <span class="swarm-btn-sub" id="swarm-btn-sub">BEES: 2 · [SPACE]</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-eyebrow">HOLIDAY ARCADE ACTION</div>
+      <h1 class="modal-title">ADVENT CALENDAR RUSH 2026</h1>
+      <p class="modal-subtitle">
+        Fly as the Golden Queen Bee with your helper swarm! Collect glowing Draft Stars to fill all 25 Advent Calendar days before Dec 25!
+      </p>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <img src="assets/sprites/draft_star.png" alt="Draft Star">
+          <div class="legend-text"><strong>Draft Star</strong>Unlocks the next calendar day &amp; builds combo!</div>
+        </div>
+        <div class="legend-item">
+          <img src="assets/sprites/helium_balloon.png" alt="Helium Balloon">
+          <div class="legend-text"><strong>Helium Balloon</strong>Speed boost + 2x score + -40% drain for 5s!</div>
+        </div>
+        <div class="legend-item">
+          <img src="assets/sprites/swarm_bell.png" alt="Swarm Bell">
+          <div class="legend-text"><strong>Swarm Bell</strong>Spawns 3 helper bees that auto-collect stars!</div>
+        </div>
+        <div class="legend-item">
+          <img src="assets/sprites/studio_vortex.png" alt="Obstacles">
+          <div class="legend-text"><strong>Dodge Hazards</strong>429 Walls stun &amp; cost time; Vortexes drain Budget!</div>
+        </div>
+      </div>
+
+      <div class="controls-hint" id="controls-hint">
+        Move: Mouse or WASD / Arrows · Swarm Shield: Space / Shift (clears vortexes!)
+      </div>
+
+      <button class="primary-btn" id="btn-start" type="button">PLAY</button>
+      <div class="best-line" id="start-best-line">BEST SCORE: 0</div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div id="end-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-eyebrow" id="end-eyebrow">FESTIVE VICTORY!</div>
+      <h2 class="modal-title" id="end-title">DEC 25 UNLOCKED!</h2>
+      <div class="rank-banner hidden" id="end-rank">RANK S · GOLDEN QUEEN</div>
+      <p class="modal-subtitle" id="end-subtitle">You filled all 25 days of the Advent Calendar in time!</p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-box-label">SCORE</div>
+          <div class="stat-box-val" id="end-score">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">DAYS</div>
+          <div class="stat-box-val" id="end-days">25/25</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">BEST</div>
+          <div class="stat-box-val" id="end-best">0</div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-replay" type="button">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
