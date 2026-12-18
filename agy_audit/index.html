@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agy-audit Web診断ラボ — Antigravity / Claude Code 会話ログ人間ドック</title>
+<style>
+  :root {
+    --bg: #080e1c;
+    --card: #121c34;
+    --card2: #182544;
+    --border: rgba(120, 162, 255, 0.24);
+    --text: #f0f5ff;
+    --muted: #9fb1d9;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #192a5e 0%, var(--bg) 58%);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 64px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 16px; }
+  .hero {
+    text-align: center; padding: 28px 20px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(59,130,246,0.28));
+    border: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--amber); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38);
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 29px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 760px; margin: 0 auto; }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab {
+    flex: 1; min-width: 240px; padding: 13px 16px; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #0d9488, #2563eb);
+    color: #fff; border-color: rgba(255,255,255,0.35);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .dropzone {
+    border: 2px dashed rgba(56,189,248,0.5); border-radius: 16px; padding: 22px;
+    text-align: center; background: rgba(8,14,28,0.62); cursor: pointer;
+    transition: all 0.18s; margin-bottom: 18px;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
+  .dropzone strong { color: var(--cyan); font-size: 15px; }
+  .dropzone p { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; margin-bottom: 18px; }
+  .kpi {
+    background: rgba(8,14,28,0.74); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 24px; font-weight: 800; }
+  .kpi-note { font-size: 11.8px; color: var(--muted); margin-top: 4px; }
+
+  .bar-row { margin-bottom: 11px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); border-radius: 999px; }
+
+  pre {
+    background: #060a14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; overflow-x: auto; font-size: 12.6px; color: #dbe7ff;
+    white-space: pre-wrap; margin-bottom: 10px;
+  }
+  .btn {
+    padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff;
+    font-weight: 700; font-size: 13px;
+  }
+  .btn-sec {
+    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn.copied { background: var(--emerald); color: #052014; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">AGY-AUDIT • ZERO-SERVER AI HUMAN DOCK</div>
+    <h1>AI会話ログ人間ドック <code>agy-audit</code> Web診断ラボ</h1>
+    <p>15日間・累計 <strong>5億1,524万トークン＆サブエージェント100体</strong> の実測通信簿を閲覧できるほか、手元の <code>transcript.jsonl</code> をドロップして<strong>外部送信ゼロ（ブラウザ内メモリ完結）</strong>で自分の「丸投げ度・増幅率」を1秒診断できます。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('dock', this)">🩺 実測5.15億トークン通信簿 ＆ ローカルJSONL診断</button>
+    <button class="tab" onclick="sw('prompts', this)">📋 無料Geminiに貼るだけ！思考の癖診断プロンプト3選</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="p-dock" class="panel active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2 id="reportTitle">実測プリセット：15日間長期ルート会話（@Pulsar-K 実測データ）</h2>
+          <p class="sub" style="margin-bottom:0;">生テキストは一切ネットワーク送信されません。自分の <code>transcript.jsonl</code> をドロップするとその場で自分の通信簿に切り替わります。</p>
+        </div>
+        <button class="btn-sec" type="button" onclick="loadPreset()">🔄 5.15億トークン実測プリセットに戻す</button>
+      </div>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInp').click()">
+        <input type="file" id="fileInp" accept=".jsonl,.json,.txt" style="display:none" onchange="handleFile(this.files[0])">
+        <strong>📂 ここに自分の transcript.jsonl（Antigravity / Claude Code）をドロップして1秒診断</strong>
+        <p>例：<code>~/.gemini/antigravity/brain/&lt;conversation-id&gt;/.system_generated/logs/transcript.jsonl</code>（完全ブラウザ内処理・外部通信ゼロ）</p>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card" style="background:rgba(8,14,28,0.58); margin-bottom:14px;">
+        <h3 style="font-size:15.5px; margin-bottom:12px;">🛠️ ツール呼び出し内訳ランキング（親セッション観測分）</h3>
+        <div id="toolBars"></div>
+      </div>
+
+      <button class="btn" type="button" onclick="shareSummary(this)">📋 自分のAI人間ドック結果テキストをコピー</button>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="p-prompts" class="panel">
+    <div class="card">
+      <h2>① 2026年AI会話ログ「ゴム印度＆思考の癖」セルフ診断プロンプト</h2>
+      <p class="sub">コード不要！最近のAIとのやり取り5〜10往復分を添えて、無料版 Gemini アプリや Gemini Notebook に貼るだけです。</p>
+      <pre id="pr1">あなたは優秀な思考コーチ兼データアナリストです。
+以下は、私が2026年にAIと交わしたやり取り（または作業メモ）の抜粋です。
+この内容から、私の「AIの使い方・思考の癖」を客観的かつ温かく診断してください。
+
+1. ゴム印承認（丸投げ）チェック：提案を精査せず短いOKや第1選択肢ばかり選んでいないか？
+2. 伝え方・問いかけ方の癖：前提を省きすぎている点や、逆に細かく手打ち修正している点は？
+3. うまくAIを活かせている私の強み（2つ以上）
+4. 明日から無理なく試せる「たった1つの改善アクション」
+
+最初に「私の2026年AIスタイルを一言キャッチコピー」で表現してから1〜4をまとめてください。
+
+--- ここに会話ログやメモの抜粋（固有名詞は伏せ字）を貼り付け ---</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr1', this)">📋 プロンプト①をコピー</button>
+    </div>
+
+    <div class="card">
+      <h2>② 「いつも同じ注意を手打ちしてる問題」をあぶり出すマイルール生成プロンプト</h2>
+      <p class="sub">出力された5行ルールを Gemini の「スキル」や Antigravity の <code>GEMINI.md</code> / <code>AGENTS.md</code> に入れるだけで毎回の手打ちが消えます。</p>
+      <pre id="pr2">以下の過去のやり取りから、私がAIに対して「何度も同じ修正依頼・注意・前提説明を繰り返しているパターン」を最大5つ抽出し、次回から手打ちをゼロにするための「私専用マイルール（5行以内・例外条件つき）」を作成してください。
+
+--- ここに過去のやり取りの抜粋を貼り付け ---</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr2', this)">📋 プロンプト②をコピー</button>
+    </div>
+
+    <div class="card">
+      <h2>③ 答えをすぐ言わず「鋭い問いを2つ返す」ソクラテス式壁打ちプロンプト</h2>
+      <p class="sub">第1選択肢バイアスを防ぎ、自分の頭を動かしながら企画や設計を深めたいときの鉄板ルールです。</p>
+      <pre id="pr3">今から【相談テーマ】について壁打ちをしてください。ただし私の思考力を鍛えるため次の4ルールを守ってください。
+1. いきなり完成案や正解を出さないこと。
+2. まず私の話の前提や盲点を突く「鋭い問い」を最大2つだけ返すこと。
+3. 私が答えたあとに初めてフィードバックと別視点を出すこと。
+4. 複数案を出すときは第1選択肢バイアスを防ぐため、あえておすすめ順をシャッフルして並べること。</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr3', this)">📋 プロンプト③をコピー</button>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 100% Client-Side Offline Processing</div>
+</div>
+
+<script>
+const PRESET = {
+  label: '実測プリセット：15日間長期ルート会話（@Pulsar-K 実測データ）',
+  humanTurns: 615,
+  medianChars: 48,
+  meanChars: 74.9,
+  shortPct: 1.0,
+  fastPct: 1.0,
+  plannerSteps: 1860,
+  toolCalls: 2183,
+  subagents: 100,
+  totalTokens: 515243836,
+  cacheHitPct: 93.9,
+  tools: [
+    ['run_command', 756],
+    ['read_file', 577],
+    ['edit_file', 289],
+    ['update_focus', 152],
+    ['update_steps', 107],
+    ['invoke_subagent', 97],
+    ['write_file', 87],
+    ['search_web', 86]
+  ]
+};
+
+let currentStats = PRESET;
+
+function sw(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function fmtTokens(n) {
+  if (n >= 1e8) return (n / 1e8).toFixed(2) + '億';
+  if (n >= 1e4) return Math.round(n / 1e4).toLocaleString() + '万';
+  return n.toLocaleString();
+}
+
+function render(s) {
+  currentStats = s;
+  document.getElementById('reportTitle').textContent = s.label;
+  const sar = s.humanTurns ? (s.toolCalls / s.humanTurns).toFixed(2) : '0.00';
+  const riskLabel = (s.shortPct < 10 && s.fastPct < 10) ? 'Low（最優良・自分の目で検品型）' : ((s.shortPct < 22) ? 'Watch（やや高速承認ぎみ）' : 'High（ゴム印注意！）');
+  const riskColor = riskLabel.startsWith('Low') ? 'var(--emerald)' : (riskLabel.startsWith('Watch') ? 'var(--amber)' : 'var(--rose)');
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">累計処理トークン総量</div>
+      <div class="kpi-val" style="color:var(--amber);">${fmtTokens(s.totalTokens)} tok</div>
+      <div class="kpi-note">Context Cache 読込ヒット率: <strong>${s.cacheHitPct}%</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">人間発話ターン数 ＆ 中央値</div>
+      <div class="kpi-val" style="color:var(--cyan);">${s.humanTurns} 回 <span style="font-size:15px;">（中央値 ${s.medianChars}字）</span></div>
+      <div class="kpi-note">平均 ${s.meanChars} 文字 ／ 1語丸投げ率 ${s.shortPct}%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">ゴム印承認リスク判定</div>
+      <div class="kpi-val" style="color:${riskColor}; font-size:19px;">${riskLabel}</div>
+      <div class="kpi-note">重作業後の30秒未満即承認率: ${s.fastPct}%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">裏側の自律稼働 ＆ 子エージェント</div>
+      <div class="kpi-val" style="color:var(--violet);">${s.toolCalls.toLocaleString()} tools / ${s.subagents} 体</div>
+      <div class="kpi-note">親単体増幅率 ${sar}x（${s.plannerSteps.toLocaleString()} 推論ステップ）</div>
+    </div>
+  `;
+
+  const bars = document.getElementById('toolBars');
+  bars.innerHTML = '';
+  const maxC = s.tools.length ? s.tools[0][1] : 1;
+  s.tools.slice(0, 8).forEach(([name, cnt]) => {
+    const pct = Math.max(3, Math.round((cnt / maxC) * 100));
+    const d = document.createElement('div');
+    d.className = 'bar-row';
+    d.innerHTML = `
+      <div class="bar-head"><code>${name}</code><strong>${cnt.toLocaleString()} 回</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    `;
+    bars.appendChild(d);
+  });
+}
+
+function loadPreset() { render(PRESET); }
+
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    const uuids = new Set();
+    const uuidRe = /conversationId[^0-9a-fA-F]{1,10}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
+    let m;
+    while ((m = uuidRe.exec(text)) !== null) uuids.add(m[1]);
+
+    const shortRe = /^(y|yes|ok|okay|lgtm|sure|go|1|a|はい|うん|おk|いいよ|お願い|お願いします|進めて|ぜひ|ぜひぜひ)[!！。.\sｗw]*$/i;
+    const lens = [];
+    let shortCnt = 0, fastCnt = 0, heavyFollow = 0, steps = 0, toolsTotal = 0, inTok = 0, cacheTok = 0;
+    const toolMap = {};
+    let prevTs = null, prevTools = 0;
+
+    text.split(/\r?\n/).forEach(line => {
+      if (!line.trim()) return;
+      let obj;
+      try { obj = JSON.parse(line); } catch { return; }
+      const tp = String(obj.type || obj.role || (obj.message && obj.message.role) || '').toUpperCase();
+      const tsRaw = obj.created_at || obj.timestamp || obj.createdAt;
+      const ts = tsRaw ? Date.parse(tsRaw) : null;
+
+      if (tp === 'USER_INPUT' || tp === 'USER' || tp === 'HUMAN') {
+        const rawC = typeof obj.content === 'string' ? obj.content : JSON.stringify(obj.content || obj.message || '');
+        if (rawC.includes('<SYSTEM_MESSAGE>') && !rawC.includes('<USER_REQUEST>')) return;
+        const um = rawC.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/);
+        const utxt = (um ? um[1] : rawC).trim();
+        if (!utxt) return;
+        lens.push(utxt.length);
+        if (utxt.length <= 20 && shortRe.test(utxt)) shortCnt++;
+        if (prevTs && ts && prevTools >= 3) {
+          heavyFollow++;
+          const sec = (ts - prevTs) / 1000;
+          if (sec >= 0 && sec < 30 && utxt.length <= 30) fastCnt++;
+        }
+        prevTs = null; prevTools = 0;
+      } else if (tp === 'PLANNER_RESPONSE' || tp === 'ASSISTANT' || tp === 'MODEL') {
+        steps++;
+        const tcs = Array.isArray(obj.tool_calls) ? obj.tool_calls : [];
+        toolsTotal += tcs.length;
+        tcs.forEach(tc => {
+          const nm = (tc && (tc.name || tc.tool_name)) || 'tool_call';
+          toolMap[nm] = (toolMap[nm] || 0) + 1;
+        });
+        inTok += Number(obj.input_tokens || 0);
+        cacheTok += Number(obj.cache_read_tokens || 0);
+        prevTs = ts;
+        prevTools += tcs.length;
+      }
+    });
+
+    lens.sort((a, b) => a - b);
+    const ht = lens.length;
+    const med = ht ? lens[Math.floor(ht / 2)] : 0;
+    const mean = ht ? Number((lens.reduce((a, b) => a + b, 0) / ht).toFixed(1)) : 0;
+    const totalTok = inTok + cacheTok;
+    const sortedTools = Object.entries(toolMap).sort((a, b) => b[1] - a[1]);
+
+    render({
+      label: `ローカル診断結果：${file.name}（外部送信ゼロ）`,
+      humanTurns: ht,
+      medianChars: med,
+      meanChars: mean,
+      shortPct: ht ? Number(((100 * shortCnt) / ht).toFixed(1)) : 0,
+      fastPct: heavyFollow ? Number(((100 * fastCnt) / heavyFollow).toFixed(1)) : 0,
+      plannerSteps: steps,
+      toolCalls: toolsTotal,
+      subagents: uuids.size,
+      totalTokens: totalTok,
+      cacheHitPct: totalTok ? Number(((100 * cacheTok) / totalTok).toFixed(1)) : 0,
+      tools: sortedTools.length ? sortedTools : [['(ツール記録なし)', 0]]
+    });
+  };
+  reader.readAsText(file);
+}
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+function shareSummary(btn) {
+  const s = currentStats;
+  const txt = `【AI会話ログ人間ドック agy-audit 診断結果】\n・累計処理トークン：${fmtTokens(s.totalTokens)}（キャッシュ率 ${s.cacheHitPct}%）\n・人間発話：${s.humanTurns}回（中央値 ${s.medianChars}文字／丸投げ率 ${s.shortPct}%）\n・裏側ツール実行：${s.toolCalls.toLocaleString()}回 ＋ 召喚サブエージェント ${s.subagents}体\nhttps://npulsar-droid.github.io/qiita-advent-media-2026/agy_audit/`;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✅ 診断サマリーをコピーしました！';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+function copyTxt(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✅ コピーしました！Geminiアプリに貼り付けよう';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+loadPreset();
+</script>
+</body>
+</html>
