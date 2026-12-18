@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スマホ顔 全二重AIロボット体験＆設計ラボ｜Gemini Live Duplex 1 × ESP32-S3</title>
+<style>
+  :root {
+    --bg: #0b1221;
+    --panel: #121d33;
+    --panel2: #182642;
+    --border: #283a5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --blue: #3b82f6;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #17284a 0%, var(--bg) 58%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 26px 16px 60px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+  }
+  h1 { margin: 10px 0 6px; font-size: clamp(21px, 3vw, 29px); }
+  .lead { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 860px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16.5px; }
+
+  /* Robot Stage */
+  .desk-stage {
+    position: relative;
+    height: 310px;
+    background: linear-gradient(180deg, #090f1d 0%, #13203a 74%, #2c241d 74%, #1e1813 100%);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .cliff-line {
+    position: absolute;
+    right: 22px;
+    bottom: 0;
+    height: 26%;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, var(--rose) 0 8px, transparent 8px 14px);
+  }
+  .cliff-label {
+    position: absolute;
+    right: 8px;
+    bottom: 58px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--rose);
+    background: rgba(15, 23, 42, 0.85);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(251, 113, 133, 0.5);
+  }
+  .speech-bubble {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    min-height: 44px;
+  }
+  .status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-right: 6px;
+    background: rgba(52, 211, 153, 0.2);
+    color: var(--emerald);
+  }
+
+  .robot-wrap {
+    position: absolute;
+    bottom: 54px;
+    left: 90px;
+    width: 180px;
+    height: 190px;
+    transition: left 0.12s linear, transform 0.25s ease;
+  }
+  /* Phone head */
+  .phone-head {
+    position: absolute;
+    left: 48px;
+    top: 6px;
+    width: 84px;
+    height: 126px;
+    background: #05070c;
+    border: 3px solid #cbd5e1;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 3;
+  }
+  .phone-cam {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1e293b;
+  }
+  .eye {
+    width: 21px;
+    height: 30px;
+    background: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 26px rgba(56,189,248,0.55);
+    transition: all 0.18s ease;
+  }
+  .eye.happy {
+    height: 14px;
+    border-radius: 16px 16px 4px 4px;
+    background: #7ef2d4;
+  }
+  .eye.alert {
+    background: var(--amber);
+    transform: scale(1.14);
+  }
+  .eye.danger {
+    background: var(--rose);
+    height: 10px;
+  }
+
+  /* Articulated blue arms */
+  .arm {
+    position: absolute;
+    top: 66px;
+    width: 48px;
+    height: 16px;
+    background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+    border: 1.5px solid #60a5fa;
+    border-radius: 8px;
+    z-index: 2;
+    transition: transform 0.25s ease;
+  }
+  .arm.left {
+    left: 4px;
+    transform-origin: right center;
+    transform: rotate(-18deg);
+  }
+  .arm.right {
+    right: 4px;
+    transform-origin: left center;
+    transform: rotate(18deg);
+  }
+  .gripper {
+    position: absolute;
+    top: -3px;
+    width: 12px;
+    height: 20px;
+    border: 3px solid #0f172a;
+    background: #334155;
+    border-radius: 4px;
+  }
+  .arm.left .gripper { left: -7px; }
+  .arm.right .gripper { right: -7px; }
+
+  /* XIAO base & wheels */
+  .xiao-base {
+    position: absolute;
+    left: 38px;
+    bottom: 20px;
+    width: 104px;
+    height: 36px;
+    background: linear-gradient(180deg, #0f172a, #064e3b);
+    border: 2px solid #2563eb;
+    border-radius: 9px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #a7f3d0;
+    letter-spacing: 0.04em;
+  }
+  .usb-cable {
+    position: absolute;
+    left: 87px;
+    top: 131px;
+    width: 6px;
+    height: 10px;
+    background: #f8fafc;
+    z-index: 2;
+  }
+  .wheel {
+    position: absolute;
+    bottom: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0f172a;
+    border: 4px solid #3b82f6;
+    z-index: 4;
+  }
+  .wheel.left { left: 36px; }
+  .wheel.right { right: 36px; }
+
+  .mode-row, .btn-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0e172a;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  .btn-barge {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .btn-go {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  .serial-log {
+    background: #060a14;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.8px;
+    height: 156px;
+    overflow-y: auto;
+    color: #cbd5e1;
+  }
+  .log-ts { color: #64748b; }
+  .log-json { color: var(--emerald); }
+  .log-warn { color: var(--rose); }
+
+  .bom-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .bom-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .bom-price { font-size: 18px; font-weight: 800; color: var(--emerald); }
+  .bom-title { font-size: 13.5px; font-weight: 700; margin: 3px 0; }
+  .bom-desc { font-size: 12px; color: var(--muted); }
+
+  pre {
+    margin: 0;
+    background: #070b15;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Physical AI Workbench / Gemini Live Duplex 1 × Seeed XIAO ESP32-S3</span>
+  <h1>スマホ顔 全二重AIロボット 割り込み制御シミュレーター ＆ 実装ラボ</h1>
+  <p class="lead">「ロボットが喋りながら前進している最中」に人間が声で割り込んだとき、従来の半二重AIと最新の全二重 Gemini Live Duplex 1 でどれほど安全性・応答速度が変わるかを体験できます。</p>
+
+  <div class="stage-grid">
+    <div class="card">
+      <h2>1. デスクトップ実機シミュレーター（スマホ頭部 ＋ XIAO 両腕ローバー）</h2>
+      <div class="desk-stage">
+        <div class="speech-bubble" id="speechBox">
+          <span class="status-pill" id="modePill">Live Duplex 1 (全二重)</span>
+          <span id="speechText">待機中：「前進シナリオ開始」を押してから、喋っている途中で「割り込み停止！」を押してみてください。</span>
+        </div>
+
+        <div class="robot-wrap" id="robotEl">
+          <div class="phone-head">
+            <div class="phone-cam"></div>
+            <div class="eye" id="eyeL"></div>
+            <div class="eye" id="eyeR"></div>
+          </div>
+          <div class="usb-cable"></div>
+          <div class="arm left" id="armL"><div class="gripper"></div></div>
+          <div class="arm right" id="armR"><div class="gripper"></div></div>
+          <div class="xiao-base">XIAO ESP32-S3</div>
+          <div class="wheel left"></div>
+          <div class="wheel right"></div>
+        </div>
+
+        <div class="cliff-line"></div>
+        <div class="cliff-label">机の端（落下ライン）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 通信モード切替 ＆ 割り込み（Barge-in）実験</h2>
+      <div class="mode-row" id="modeTabs">
+        <button class="btn active" data-mode="duplex">Gemini Live Duplex 1（全二重・180ms応答）</button>
+        <button class="btn" data-mode="half">従来の半二重（発話完了までマイク遮断）</button>
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn btn-go" id="btnStartRun">▶ 喋りながら前進シナリオ開始</button>
+        <button class="btn btn-barge" id="btnInterrupt">🛑 声で割り込み！「待って止まって右手振って！」</button>
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn" id="btnWave">👋 両腕バンザイ挨拶</button>
+        <button class="btn" id="btnDance">🎵 喜ぶ（目玉スマイル＋スイング）</button>
+        <button class="btn" id="btnReset">↺ 位置リセット</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">Android ➔ USB-C / BLE ➔ XIAO ESP32-S3 リアルタイム送信フレームログ：</div>
+      <div class="serial-log" id="serialLog"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>3. なぜ「余りAndroidスマホ」を顔にすると製作費が10分の1になるのか？（BOM比較）</h2>
+    <div class="bom-grid">
+      <div class="bom-item">
+        <div class="bom-price">¥0（手持ち流用）</div>
+        <div class="bom-title">余り Android スマホ（頭部）</div>
+        <div class="bom-desc">有機EL目玉ディスプレイ・広角カメラ・エコー除去マイク・スピーカー・バッテリー・Wi-Fi/5Gの「6役」を1台で代替（ラズパイ等で個別調達すると約4〜6万円相当）。</div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-price">約 ¥4,500〜¥6,500</div>
+        <div class="bom-title">Seeed XIAO Robot Kit (ESP32-S3 Plus)</div>
+        <div class="bom-desc">エンコーダ付きDCモータードライバ2系統＋PWMサーボ4系統＋6軸IMU（転倒検知）＋Wi-Fi/BLE 5.0をワンボード統合。</div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-price">約 ¥500〜¥1,200</div>
+        <div class="bom-title">3Dプリント外装 ＆ USB-C OTGケーブル</div>
+        <div class="bom-desc">スマホホルダー付き胴体と青色の両腕フレームを3Dプリント。USBシリアル（115200bps）またはBLEでスマホと直結。</div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-price">$0.105/分 または $0.023/分</div>
+        <div class="bom-title">Gemini Live Duplex 1 / Live 1</div>
+        <div class="bom-desc">英語全二重＋カメラ1FPS協調は <code>gemini-live-duplex-1</code>（$0.105/分）、日本語70言語＆低コスト常駐は <code>gemini-live-1</code> に同じ通信層で切替可能！</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h2 style="margin:0;">4. そのまま使える実装テンプレート（非同期ツール定義 ＆ ESP32-S3 JSON受信ファーム）</h2>
+      <button class="btn" id="copyCodeBtn" style="flex:0 0 auto;min-width:auto;padding:6px 14px;border-color:var(--cyan);color:var(--cyan);">コードをコピー</button>
+    </div>
+    <div class="mode-row" id="codeSwitch">
+      <button class="btn active" data-code="ts">① クラウド/スマホ側：Live API 非同期ロボットツール定義 (TypeScript)</button>
+      <button class="btn" data-code="ino">② マイコン側：XIAO ESP32-S3 シリアルJSON駆動スケッチ (Arduino C++)</button>
+    </div>
+    <pre id="codePre"></pre>
+  </div>
+</div>
+
+<script>
+const CODES = {
+  ts: `import { GoogleGenAI } from "@google/genai";
+
+// Live API / Live Interactions は v1beta を指定
+const ai = new GoogleGenAI({ httpOptions: { apiVersion: "v1beta" } });
+
+// 発話を止めずに車輪・両腕サーボを同時駆動するため behavior: "NON_BLOCKING" が鍵！
+export const robotTools = [
+  {
+    functionDeclarations: [
+      {
+        name: "control_robot_body",
+        description: "Drive XIAO ESP32-S3 wheels (-100..100), dual servo arms (0..180 deg), and phone OLED eye state.",
+        behavior: "NON_BLOCKING",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            leftWheel: { type: "INTEGER", description: "Left N20 motor speed (-100 to 100, 0 for immediate stop)" },
+            rightWheel: { type: "INTEGER", description: "Right N20 motor speed (-100 to 100, 0 for immediate stop)" },
+            leftArmDeg: { type: "INTEGER", description: "Left servo shoulder angle (0 to 180)" },
+            rightArmDeg: { type: "INTEGER", description: "Right servo shoulder angle (0 to 180)" },
+            eyeState: { type: "STRING", enum: ["normal", "happy", "alert"] }
+          },
+          required: ["leftWheel", "rightWheel", "leftArmDeg", "rightArmDeg", "eyeState"]
+        }
+      }
+    ]
+  }
+];`,
+  ino: `// Seeed Studio XIAO ESP32-S3 Plus Robot Kit - Minimal JSON Serial/BLE Executor
+#include <Arduino.h>
+#include <ESP32Servo.h>
+#include <ArduinoJson.h>
+
+Servo armLeft, armRight;
+const int PIN_SERVO_L = D0, PIN_SERVO_R = D1;
+const int PIN_M1_PWM = D2, PIN_M2_PWM = D3;
+
+void driveWheels(int l, int r) {
+  analogWrite(PIN_M1_PWM, map(constrain(abs(l), 0, 100), 0, 100, 0, 255));
+  analogWrite(PIN_M2_PWM, map(constrain(abs(r), 0, 100), 0, 100, 0, 255));
+}
+
+void setup() {
+  Serial.begin(115200); // Android Phone USB-C OTG Serial Bridge
+  armLeft.attach(PIN_SERVO_L);
+  armRight.attach(PIN_SERVO_R);
+  armLeft.write(90);
+  armRight.write(90);
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  String line = Serial.readStringUntil('\\n');
+  StaticJsonDocument<256> doc;
+  if (deserializeJson(doc, line) == DeserializationError::Ok) {
+    driveWheels(doc["lw"] | 0, doc["rw"] | 0);
+    armLeft.write(constrain(doc["la"] | 90, 10, 170));
+    armRight.write(constrain(doc["ra"] | 90, 10, 170));
+    Serial.println("{\\"ack\\":true}");
+  }
+}`
+};
+
+let mode = "duplex";
+let robotX = 90;
+let movingTimer = null;
+let speakingUntil = 0;
+let pendingHalfInterrupt = false;
+let activeCode = "ts";
+
+const robotEl = document.getElementById("robotEl");
+const armL = document.getElementById("armL");
+const armR = document.getElementById("armR");
+const eyeL = document.getElementById("eyeL");
+const eyeR = document.getElementById("eyeR");
+const speechText = document.getElementById("speechText");
+const modePill = document.getElementById("modePill");
+const serialLog = document.getElementById("serialLog");
+
+function beep(freq = 660, dur = 0.09) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.value = freq;
+    g.gain.value = 0.06;
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch (_) {}
+}
+
+function logFrame(msg, isWarn = false) {
+  const now = new Date().toTimeString().slice(0, 8);
+  const cls = isWarn ? "log-warn" : "log-json";
+  serialLog.innerHTML = `<div><span class="log-ts">[${now}]</span> <span class="${cls}">${msg}</span></div>` + serialLog.innerHTML;
+}
+
+function setEyes(state) {
+  eyeL.className = "eye " + (state || "");
+  eyeR.className = "eye " + (state || "");
+}
+
+function stopLoop() {
+  if (movingTimer) {
+    clearInterval(movingTimer);
+    movingTimer = null;
+  }
+}
+
+document.querySelectorAll("#modeTabs .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeTabs .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    modePill.textContent = mode === "duplex" ? "Live Duplex 1 (全二重)" : "従来型 半二重 (Half-Duplex)";
+    modePill.style.color = mode === "duplex" ? "var(--emerald)" : "var(--rose)";
+    resetRobot();
+  });
+});
+
+function resetRobot() {
+  stopLoop();
+  robotX = 70;
+  pendingHalfInterrupt = false;
+  robotEl.style.left = robotX + "px";
+  robotEl.style.transform = "rotate(0deg)";
+  armL.style.transform = "rotate(-18deg)";
+  armR.style.transform = "rotate(18deg)";
+  setEyes("");
+  speechText.textContent = "準備OK！「▶ 喋りながら前進シナリオ開始」を押した直後に「🛑 声で割り込み！」を押して比較してください。";
+}
+
+document.getElementById("btnStartRun").addEventListener("click", () => {
+  resetRobot();
+  beep(520, 0.1);
+  speakingUntil = Date.now() + 3400;
+  speechText.textContent = "ロボット発話中🎙️：「机の上をまっすぐ前進して端まで案内しますね！今日の天気は晴れていて散歩日和で……」";
+  logFrame('USB-TX -> {"lw":75,"rw":75,"la":75,"ra":105,"eye":"normal"}');
+
+  movingTimer = setInterval(() => {
+    robotX += 8;
+    robotEl.style.left = robotX + "px";
+
+    if (robotX >= 315) {
+      stopLoop();
+      setEyes("danger");
+      robotEl.style.transform = "rotate(24deg)";
+      beep(190, 0.28);
+      speechText.textContent = "⚠️ ガシャン！！発話が終わるまで「止まって！」を受け付けられず、机の端（落下ライン）に到達してしまいました！";
+      logFrame("IMU-ALERT !! Tilt > 35deg (Desk cliff reached before TTS turn ended!)", true);
+      return;
+    }
+
+    if (pendingHalfInterrupt && Date.now() >= speakingUntil) {
+      pendingHalfInterrupt = false;
+      stopLoop();
+      setEyes("alert");
+      armR.style.transform = "rotate(-58deg)";
+      speechText.textContent = "（3.4秒の発話完了後にようやく認識）：「あっ、止まります！」※手遅れ寸前";
+      logFrame('USB-TX (DELAYED 2.6s) -> {"lw":0,"rw":0,"ra":150}');
+    }
+  }, 110);
+});
+
+document.getElementById("btnInterrupt").addEventListener("click", () => {
+  if (!movingTimer) {
+    setEyes("happy");
+    armR.style.transform = "rotate(-65deg)";
+    beep(880, 0.12);
+    speechText.textContent = "「了解！その場でピタッと止まって右手を振りますね👋」";
+    logFrame('USB-TX (180ms) -> {"lw":0,"rw":0,"la":90,"ra":165,"eye":"happy"}');
+    return;
+  }
+
+  if (mode === "duplex") {
+    stopLoop();
+    setEyes("happy");
+    armR.style.transform = "rotate(-68deg)";
+    beep(920, 0.12);
+    speechText.textContent = "⚡ 全二重180ms即時反応！「あっ、危ない！すぐブレーキをかけて右手を振りますね👋」（発話中でも同時聴取＆NON_BLOCKING停止成功！）";
+    logFrame('DUPLEX BARGE-IN (180ms) -> {"lw":0,"rw":0,"la":90,"ra":168,"eye":"happy"}');
+  } else {
+    pendingHalfInterrupt = true;
+    beep(300, 0.1);
+    speechText.textContent = "⏳ 半二重ロック中：ロボット自身がまだ喋っている最中のため、人間の「止まって！」がキュー待ちになり前進が止まりません…！";
+    logFrame("HALF-DUPLEX BLOCKED: TTS stream active, mic input queued until turn_complete...", true);
+  }
+});
+
+document.getElementById("btnWave").addEventListener("click", () => {
+  stopLoop();
+  setEyes("happy");
+  armL.style.transform = "rotate(65deg)";
+  armR.style.transform = "rotate(-65deg)";
+  beep(780, 0.1);
+  speechText.textContent = "「ハロー！両腕のPWMサーボを同時に上げて挨拶します🙌」";
+  logFrame('USB-TX -> {"lw":0,"rw":0,"la":165,"ra":165,"eye":"happy"}');
+});
+
+document.getElementById("btnDance").addEventListener("click", () => {
+  stopLoop();
+  setEyes("happy");
+  beep(660, 0.08);
+  setTimeout(() => beep(880, 0.1), 100);
+  armL.style.transform = "rotate(55deg)";
+  armR.style.transform = "rotate(35deg)";
+  setTimeout(() => {
+    armL.style.transform = "rotate(-35deg)";
+    armR.style.transform = "rotate(-55deg)";
+  }, 260);
+  speechText.textContent = "「やったー！スマホ画面の目玉UIとサーボを同期させて喜びを表現中です✨」";
+  logFrame('USB-TX -> {"lw":25,"rw":-25,"la":145,"ra":45,"eye":"happy"}');
+});
+
+document.getElementById("btnReset").addEventListener("click", resetRobot);
+
+function renderCode() {
+  document.getElementById("codePre").textContent = CODES[activeCode];
+}
+document.querySelectorAll("#codeSwitch .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#codeSwitch .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeCode = btn.dataset.code;
+    renderCode();
+  });
+});
+document.getElementById("copyCodeBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(CODES[activeCode]);
+  const b = document.getElementById("copyCodeBtn");
+  b.textContent = "コピー完了！";
+  setTimeout(() => { b.textContent = "コードをコピー"; }, 1400);
+});
+
+logFrame('BOOT -> XIAO ESP32-S3 Plus ready (USB-CDC 115200bps / 6-axis IMU online)');
+renderCode();
+</script>
+</body>
+</html>
