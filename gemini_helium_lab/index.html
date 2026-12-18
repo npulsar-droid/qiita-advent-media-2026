@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Helium &amp; 元素4モデル / Orchestrator クォータ・コスト診断ラボ</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-2: #1a2642;
+    --border: #293a5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle at 15% 0%, #162647 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  h1 {
+    margin: 10px 0 6px;
+    font-size: clamp(22px, 3.2vw, 31px);
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 14.5px;
+  }
+  .elements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .el-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+  .el-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+  .el-card.active {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    background: var(--panel-2);
+  }
+  .el-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .el-num { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .el-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tag-new { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.45); }
+  .tag-std { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+  .tag-orch { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+  .el-sym {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 4px 0 2px;
+    letter-spacing: -0.02em;
+  }
+  .el-name { font-size: 14px; font-weight: 700; }
+  .el-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .detail-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .detail-title { font-size: 18px; font-weight: 800; }
+  .api-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    background: #090e1a;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--cyan);
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .spec-item {
+    background: rgba(11, 17, 32, 0.55);
+    border: 1px solid rgba(41, 58, 94, 0.7);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .spec-k { font-size: 11.5px; color: var(--muted); }
+  .spec-v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 18px;
+  }
+  @media (max-width: 820px) {
+    .sim-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+  }
+  .ctrl { margin-bottom: 15px; }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  .ctrl-val { font-weight: 800; color: var(--cyan); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+  }
+  .seg-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    flex: 1;
+    min-width: 68px;
+    padding: 7px 8px;
+    background: #0d1527;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--text);
+    border-color: var(--cyan);
+  }
+
+  .bar-row { margin-bottom: 14px; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 13px;
+    background: #0a1020;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(41, 58, 94, 0.7);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .bar-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .kpi {
+    background: #0b1222;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .kpi-v { font-size: 19px; font-weight: 800; color: var(--emerald); }
+  .kpi-l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .code-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  pre {
+    margin: 0;
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  .copy-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--cyan);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">2026.12.19 Launch Special / Interactive Lab</span>
+  <h1>Gemini Helium ＆ 元素4モデル＋Orchestrator 診断ラボ</h1>
+  <p class="lead">カードをクリックして各元素モデルの仕様・解放プランを確認し、下のシミュレーターで出力トークン40%超削減＆クォータ温存効果を計算できます。</p>
+
+  <div class="elements-grid" id="elGrid"></div>
+
+  <div class="detail-box" id="detailBox"></div>
+
+  <div class="sim-grid">
+    <div class="card">
+      <h2>1. ワークロード条件を調整</h2>
+
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>1セッションあたりの実行ターン数</span>
+          <span class="ctrl-val" id="turnsVal">40 ターン</span>
+        </div>
+        <input type="range" id="turnsInput" min="10" max="200" step="5" value="40">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>並列サブエージェント数（/swarm・子エージェント）</span>
+          <span class="ctrl-val" id="workersVal">3 体</span>
+        </div>
+        <input type="range" id="workersInput" min="1" max="10" step="1" value="3">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>プロンプトキャッシュヒット率（Antigravity実測目安: 90〜94%）</span>
+          <span class="ctrl-val" id="cacheVal">90 %</span>
+        </div>
+        <input type="range" id="cacheInput" min="0" max="95" step="5" value="90">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><span>思考レベル（Thinking Level）</span></div>
+        <div class="seg-row" id="thinkSeg">
+          <button class="seg-btn" data-lv="low">Low</button>
+          <button class="seg-btn active" data-lv="medium">Medium</button>
+          <button class="seg-btn" data-lv="high">High</button>
+          <button class="seg-btn" data-lv="xhigh">Extra High</button>
+        </div>
+      </div>
+
+      <div class="ctrl" style="margin-bottom:0;">
+        <div class="ctrl-top"><span>API 実行ティア（コスト試算用）</span></div>
+        <div class="seg-row" id="tierSeg">
+          <button class="seg-btn active" data-tier="std">Standard</button>
+          <button class="seg-btn" data-tier="flex">Flex / Batch (-50%)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. トークン消費・クォータ負荷・API換算コスト比較</h2>
+      <div id="barsArea"></div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-v" id="kpiOutSave">-42%</div>
+          <div class="kpi-l">Hydrogen比 出力トークン削減</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-v" id="kpiQuotaExtend">1.7x</div>
+          <div class="kpi-l">5時間クォータ持続目安</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-v" id="kpiOrchSave">-58%</div>
+          <div class="kpi-l">Neon単体比 Orchestrator節約</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h2 style="margin:0;">3. すぐ使える呼び出しレシピ（命名注意：API ID は &ldquo;4&rdquo; なしの gemini-helium）</h2>
+      <button class="copy-btn" id="copyBtn">コードをコピー</button>
+    </div>
+    <div class="code-tabs" id="codeTabs">
+      <button class="seg-btn active" data-tab="agy">Antigravity 運用レシピ</button>
+      <button class="seg-btn" data-tab="py">Python (google-genai)</button>
+      <button class="seg-btn" data-tab="ts">TypeScript (@google/genai)</button>
+    </div>
+    <pre id="codeView"></pre>
+  </div>
+</div>
+
+<script>
+const MODELS = [
+  {
+    key: "hydrogen",
+    num: "原子番号 1",
+    sym: "H",
+    color: "#94a3b8",
+    tag: "軽量ベース",
+    tagClass: "tag-std",
+    name: "Gemini 4 Hydrogen",
+    apiId: "gemini-4-hydrogen",
+    sub: "日常チャット・基本タスク",
+    context: "1,048,576 (同期出力 64K)",
+    pricing: "$1.50 / $7.50 (1M in/out)",
+    agyTier: "無料 (Free) / Plus を含む全プラン",
+    appTier: "無料 (自動選択) / Plus 以上",
+    thinking: "Low / Medium / High / Extra High",
+    bestFor: "単発の質問、Gemini Task の基本処理、軽快なテキスト整形"
+  },
+  {
+    key: "helium",
+    num: "原子番号 2",
+    sym: "He",
+    color: "#34d399",
+    tag: "12/19 NEW",
+    tagClass: "tag-new",
+    name: "Gemini Helium",
+    apiId: "gemini-helium（※4が付かない新命名）",
+    sub: "出力40%減・最大2倍速の新主力",
+    context: "1,048,576 (同期出力 最大128K / 背景1M)",
+    pricing: "$1.50 / $7.50 (Cache読込 95% OFF: $0.075)",
+    agyTier: "無料〜Pro / Ultra 全プラン順次解放",
+    appTier: "無料〜全プラン順次展開",
+    thinking: "minimal / low / medium / high / xhigh (AA v5.1: 55点)",
+    bestFor: "/swarm 並列ワーカー、反復コード編集・テスト実行、ロボティクス視覚制御"
+  },
+  {
+    key: "neon",
+    num: "原子番号 10",
+    sym: "Ne",
+    color: "#38bdf8",
+    tag: "主力推論",
+    tagClass: "tag-std",
+    name: "Gemini 4 Neon",
+    apiId: "gemini-4-neon",
+    sub: "深さ×効率の100万トークン主力",
+    context: "1,048,576 (同期出力 64K)",
+    pricing: "上位推論ティア（Pro/Ultra定額枠で本領発揮）",
+    agyTier: "有料 Google AI Pro / Ultra / Team",
+    appTier: "Google AI Pro / Ultra",
+    thinking: "Low / Medium / High / Extra High",
+    bestFor: "複数ファイルにまたがる機能設計、大量PDF・動画の横断統合"
+  },
+  {
+    key: "carbon",
+    num: "原子番号 6",
+    sym: "C",
+    color: "#a78bfa",
+    tag: "最上位推論",
+    tagClass: "tag-std",
+    name: "Gemini 4 Carbon",
+    apiId: "gemini-4-carbon",
+    sub: "難関設計・監査フロンティア",
+    context: "1,048,576",
+    pricing: "最上位フロンティアティア（AA v5.0: 59点）",
+    agyTier: "有料 Google AI Pro / Ultra 共有クォータ内",
+    appTier: "Google AI Ultra で明示選択",
+    thinking: "Low / Medium / High",
+    bestFor: "高難度アーキテクチャ設計、セキュリティ脆弱性監査、数理・科学検証"
+  },
+  {
+    key: "orchestrator",
+    num: "自動分業モード",
+    sym: "Ne+He",
+    color: "#fbbf24",
+    tag: "Pro/Ultra 本命",
+    tagClass: "tag-orch",
+    name: "Orchestrator",
+    apiId: "Orchestrator (Neon High / Carbon + Helium)",
+    sub: "頭脳(Neon)＋高速実行(Helium)",
+    context: "1,048,576 共有ステート引き継ぎ",
+    pricing: "計画のみ上位枠・実装周回をHeliumで大幅節約",
+    agyTier: "有料 Google AI Pro / Ultra / Team",
+    appTier: "Antigravity 専用オーケストレーション",
+    thinking: "Planner: High × Executor: Helium 自動切替",
+    bestFor: "設計品質を落とさずに5時間クォータを温存したい長時間開発・バグ改修"
+  }
+];
+
+const SNIPPETS = {
+  agy: `# Google Antigravity での黄金使い分けパターン（2026年12月19日〜）
+1. 普段の長時間開発（Pro / Ultra）:
+   モデル選択で「Orchestrator (Gemini Neon High)」を選択
+   -> 設計・方針決定は Neon High、ファイル探索・編集・テスト周回は Helium が省トークンで自動実行！
+
+2. /swarm や並列サブエージェントを大量に回すとき:
+   ワーカー側に「Gemini Helium (Medium または High)」を指定
+   -> Hydrogen 同等以上の精度で出力トークンが 40% 以上減り、並列時のクォータ消費が劇的に軽くなる
+
+3. ここ一番の難関バグ・セキュリティ監査だけ:
+   ピンポイントで「Gemini Carbon (High)」に切り替え`,
+  py: `from google import genai
+
+# 注意: Gemini Helium の API モデルIDは "4" が付かない "gemini-helium"
+client = genai.Client()
+
+resp = client.interactions.create(
+    model="gemini-helium",
+    input="リポジトリ内の認証ミドルウェアの境界値テストケースを洗い出して簡潔な表にしてください。",
+    generation_config={
+        "thinking_level": "high",  # minimal | low | medium | high | xhigh
+    },
+)
+print(resp.output_text)`,
+  ts: `import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({});
+
+// 注意: モデルIDは "gemini-helium"（1Mコンテキスト・出力トークン40%超削減）
+const resp = await ai.interactions.create({
+  model: "gemini-helium",
+  input: "並列ワーカー向けにタスクを3つの独立ステップへ分解してください。",
+  generation_config: {
+    thinking_level: "medium", // minimal | low | medium | high | xhigh
+  },
+});
+console.log(resp.output_text);`
+};
+
+let activeModel = "helium";
+let thinkLv = "medium";
+let apiTier = "std";
+let activeTab = "agy";
+
+function renderCards() {
+  const grid = document.getElementById("elGrid");
+  grid.innerHTML = MODELS.map(m => `
+    <div class="el-card ${m.key === activeModel ? "active" : ""}" data-key="${m.key}">
+      <div class="el-top">
+        <span class="el-num">${m.num}</span>
+        <span class="el-tag ${m.tagClass}">${m.tag}</span>
+      </div>
+      <div class="el-sym" style="color:${m.color}">${m.sym}</div>
+      <div class="el-name">${m.name}</div>
+      <div class="el-sub">${m.sub}</div>
+    </div>
+  `).join("");
+  grid.querySelectorAll(".el-card").forEach(el => {
+    el.addEventListener("click", () => {
+      activeModel = el.dataset.key;
+      renderCards();
+      renderDetail();
+    });
+  });
+}
+
+function renderDetail() {
+  const m = MODELS.find(x => x.key === activeModel);
+  document.getElementById("detailBox").innerHTML = `
+    <div class="detail-head">
+      <div class="detail-title" style="color:${m.color}">${m.name}</div>
+      <div class="api-pill">ID: ${m.apiId}</div>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-item"><div class="spec-k">コンテキスト上限</div><div class="spec-v">${m.context}</div></div>
+      <div class="spec-item"><div class="spec-k">Antigravity 解放プラン</div><div class="spec-v">${m.agyTier}</div></div>
+      <div class="spec-item"><div class="spec-k">Gemini アプリ解放プラン</div><div class="spec-v">${m.appTier}</div></div>
+      <div class="spec-item"><div class="spec-k">API 料金 / 特徴</div><div class="spec-v">${m.pricing}</div></div>
+      <div class="spec-item"><div class="spec-k">思考レベル（Thinking）</div><div class="spec-v">${m.thinking}</div></div>
+      <div class="spec-item"><div class="spec-k">一番ハマる使いどころ</div><div class="spec-v">${m.bestFor}</div></div>
+    </div>
+  `;
+}
+
+function updateSim() {
+  const turns = Number(document.getElementById("turnsInput").value);
+  const workers = Number(document.getElementById("workersInput").value);
+  const cachePct = Number(document.getElementById("cacheInput").value) / 100;
+
+  document.getElementById("turnsVal").textContent = `${turns} ターン`;
+  document.getElementById("workersVal").textContent = `${workers} 体`;
+  document.getElementById("cacheVal").textContent = `${Math.round(cachePct * 100)} %`;
+
+  const thinkMult = { low: 0.65, medium: 1.0, high: 1.55, xhigh: 2.35 }[thinkLv];
+  const tierMult = apiTier === "flex" ? 0.5 : 1.0;
+
+  const totalCalls = turns * workers;
+  const avgInputPerCallM = 0.045; // 45k input context per agent turn
+  const totalInM = totalCalls * avgInputPerCallM;
+  const uncachedInM = totalInM * (1 - cachePct);
+  const cachedInM = totalInM * cachePct;
+
+  // Baseline output+thinking tokens per call (Hydrogen = 2,200 tokens at medium)
+  const hOutM = totalCalls * (0.0022 * thinkMult);
+  // Helium uses ~42% fewer output/thinking tokens
+  const heOutM = hOutM * 0.58;
+
+  // API cost calculation ($1.50 in, $0.075 cached read, $7.50 out)
+  const hCost = ((uncachedInM * 1.50) + (cachedInM * 0.075) + (hOutM * 7.50)) * tierMult;
+  const heCost = ((uncachedInM * 1.50) + (cachedInM * 0.075) + (heOutM * 7.50)) * tierMult;
+  // Neon full run relative compute/cost index (~2.6x of Hydrogen)
+  const neonCost = hCost * 2.65;
+  // Orchestrator: 15% planner turns on Neon High + 85% executor turns on Helium
+  const orchCost = (neonCost * 0.16) + (heCost * 0.84);
+
+  const maxCost = Math.max(neonCost, 0.01);
+  const rows = [
+    {
+      label: "Gemini Helium（新登場・単体 / 並列ワーカー）",
+      cost: heCost,
+      outK: Math.round(heOutM * 1000),
+      color: "var(--emerald)",
+      note: "出力＋思考トークンを42%圧縮。並列 /swarm や日常実装で最速＆最省燃費"
+    },
+    {
+      label: "Orchestrator（Neon High 計画 16% ＋ Helium 実行 84%）",
+      cost: orchCost,
+      outK: Math.round((hOutM * 0.16 * 1.15 + heOutM * 0.84) * 1000),
+      color: "var(--amber)",
+      note: "設計精度は Neon High のまま、手足ループを Helium に逃がしてクォータ大幅温存"
+    },
+    {
+      label: "Gemini 4 Hydrogen（従来ワークホース）",
+      cost: hCost,
+      outK: Math.round(hOutM * 1000),
+      color: "#94a3b8",
+      note: "単価は同じでも出力トークン量が Helium より多いためクォータ消費が早い"
+    },
+    {
+      label: "Gemini 4 Neon（全ターン単体で回し続けた場合）",
+      cost: neonCost,
+      outK: Math.round(hOutM * 1.15 * 1000),
+      color: "var(--cyan)",
+      note: "推論は強力だが、単純なファイル探索やテスト周回まで全部任せるのは枠がもったいない"
+    }
+  ];
+
+  document.getElementById("barsArea").innerHTML = rows.map(r => {
+    const pct = Math.min(100, Math.max(6, (r.cost / maxCost) * 100)).toFixed(1);
+    const yen = Math.round(r.cost * 152);
+    return `
+      <div class="bar-row">
+        <div class="bar-head">
+          <strong>${r.label}</strong>
+          <span>出力計 ${r.outK.toLocaleString()}K tok ／ 目安 $${r.cost.toFixed(2)}（約${yen.toLocaleString()}円）</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%;background:${r.color}"></div>
+        </div>
+        <div class="bar-note">${r.note}</div>
+      </div>
+    `;
+  }).join("");
+
+  const quotaExtend = (hCost / Math.max(heCost, 0.0001)).toFixed(1);
+  const orchSavePct = Math.round((1 - orchCost / neonCost) * 100);
+  document.getElementById("kpiOutSave").textContent = "-42%";
+  document.getElementById("kpiQuotaExtend").textContent = `${quotaExtend}x`;
+  document.getElementById("kpiOrchSave").textContent = `-${orchSavePct}%`;
+}
+
+function renderCode() {
+  document.getElementById("codeView").textContent = SNIPPETS[activeTab];
+}
+
+["turnsInput", "workersInput", "cacheInput"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSim);
+});
+document.querySelectorAll("#thinkSeg .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#thinkSeg .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    thinkLv = btn.dataset.lv;
+    updateSim();
+  });
+});
+document.querySelectorAll("#tierSeg .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tierSeg .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    apiTier = btn.dataset.tier;
+    updateSim();
+  });
+});
+document.querySelectorAll("#codeTabs .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#codeTabs .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    renderCode();
+  });
+});
+document.getElementById("copyBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(SNIPPETS[activeTab]);
+  const b = document.getElementById("copyBtn");
+  b.textContent = "コピーしました！";
+  setTimeout(() => { b.textContent = "コードをコピー"; }, 1400);
+});
+
+renderCards();
+renderDetail();
+updateSim();
+renderCode();
+</script>
+</body>
+</html>
