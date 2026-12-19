@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Robotics Suite (v0.2.0) — 5 Plugins & 35 Skills Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --blue: #60a5fa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 56px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+    .goals {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .goals h2 { font-size: 14px; color: var(--cyan); margin-bottom: 10px; }
+    .btn-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+    .rec-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 12.5px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 12px;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .p-tag {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      align-self: flex-start;
+      font-weight: 600;
+    }
+    .p-sim { background: rgba(96, 165, 250, 0.18); color: var(--blue); }
+    .p-ctrl { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+    .p-hw { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .p-hri { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
+    .p-ov { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .s-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .s-desc { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">2026-12-19 Launch | Antigravity Robotics Suite v0.2.0</span>
+    <h1>新「Robotics 5大プラグイン」目的別ルーティング ＆ 全35スキル検索ラボ</h1>
+    <p class="sub">やりたい目的を選ぶと、公式ルーティング規約に基づいて「最小限入れるべきプラグインの組み合わせ」と関連スキルを自動抽出します。</p>
+
+    <div class="goals">
+      <h2>① やりたい目的から最適プラグインを診断：</h2>
+      <div class="btn-wrap">
+        <button id="g-all" class="active" onclick="selectGoal('all')">全5種・35スキル一覧</button>
+        <button id="g-zero" onclick="selectGoal('zero')">実機0円でMuJoCoシミュ＆強化学習</button>
+        <button id="g-arm" onclick="selectGoal('arm')">実機アーム (SO-101 / YAM / FR3) Sim2Real</button>
+        <button id="g-print" onclick="selectGoal('print')">3Dプリンタで自作グリッパ・治具設計</button>
+        <button id="g-hri" onclick="selectGoal('hri')">人間動画の動作模倣 (HRI) ＆ デモ共有</button>
+      </div>
+      <div class="rec-banner" id="rec-text"></div>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="q" placeholder="スキル名・ロボット名で絞り込み (例: SO-101, Blender, RL, RGB, CAD, safety...)" oninput="render()" />
+      <span class="count" id="count-label">35 / 35 skills</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const SKILLS = [
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'studio', goals: ['zero','arm'], desc: 'Python / C++ で非同期スレッド分離型の MuJoCo Studio ビューアとプラグインを構築' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-studio-sidecar', goals: ['zero','arm'], desc: 'studiod デーモンを起動し、Antigravity 右ペインへホットリロード対応 3D シミュを配信' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'spec_editing', goals: ['zero','arm','print'], desc: 'XML手書きゼロ！mujoco.MjSpec によるプロシージャル機体・カメラ・アクチュエータ生成' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'python', goals: ['zero','arm'], desc: 'import mujoco のライフサイクル、mj_step / mj_forward、名前ベース高速アクセス定石' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'gui', goals: ['zero'], desc: 'Dear ImGui / ImPlot を使ったカスタム操縦パネル・テレメトリUIの構築' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'rendering', goals: ['zero'], desc: 'mujoco.Renderer によるオフスクリーン画像描画とカメラパイプライン' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'blender-creation', goals: ['zero'], desc: 'ヘッドレス Blender (bpy) で物理較正済み PBR 3D MuJoCo アセット (.mjz/MJCF) を自動生成' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-audit', goals: ['zero','print'], desc: '7項目静的検査＋10シナリオ物理テストで 3D アセットのめり込み・慣性異常を監査＆修復' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-showcase-shot', goals: ['zero','hri'], desc: 'Filament PBR レンダラ (mjrf) で関節可動＆衝突メッシュ表示つき360度紹介動画 (.mp4) を撮影' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'task-studio', goals: ['zero','arm'], desc: '0-100% 達成度表示・3D許容誤差ボックス・衝突無しIKキーフレーム付きの宣言的タスク設計' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-playground', goals: ['zero','arm'], desc: 'MuJoCo Playground シミュから実機 SO-101 / YAM (＋G1 / WXAI) へのゼロショットコントローラ転送' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-playground-rl', goals: ['zero'], desc: 'PyTorch/Warp + RSL-RL による GPU 高速強化学習・視覚ドメインランダマイゼーション・TensorBoard診断' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sim2real-gauntlet', goals: ['arm'], desc: '外乱ティア T0〜T4 と .mcap ログ記録・安全性採点で実機投入前のコントローラを徹底検証' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sim2real-iteration', goals: ['arm'], desc: '失敗エピソードの決定論フォークと共通乱数比較・敵対的レビューによる Sim2Real 改善ループ' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sysid-excitation', goals: ['arm'], desc: '安全な励振軌道で実機テレメトリを計測し mujoco.sysid で物理パラメータを同定 (FR3/WXAI/YAM等)' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'accelerated', goals: ['zero'], desc: 'MJX (JAX GPU/TPU) と MJWarp (CUDA) による超並列バッチロールアウトシミュレーション' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'parity', goals: ['zero'], desc: 'CPU float64 MuJoCo と GPU float32 (MJWarp/MJX) 間の物理演算パリティ差分を段階診断' },
+
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'so101-bringup', goals: ['arm'], desc: '格安6軸アーム SO-101 の Feetech STS3215 検出・関節キャリブレーション・Hello World 動作試験' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'xlerobot-bringup', goals: ['arm'], desc: '双腕 SO-101 ＋ 2軸ヘッド ＋ 移動台車「XLeRobot」のデュアルバス検出・3段階較正・安全確認' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'i2rt-yam-bringup', goals: ['arm'], desc: 'I2RT YAM アームの CAN バス (socketcan / macOS gs_usb) 設定と初期スモークテスト' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'i2rt-yam-ik', goals: ['arm'], desc: 'Mink + DAQP を用いた I2RT YAM / YAM Pro アーム＋グリッパの高速 6自由度逆運動学ソルバ' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'fr3-duo-control', goals: ['arm'], desc: '双腕 Franka Research 3 (FR3 Duo) + Robotiq 2F-85 + ZED Mini / D405 の pylibfranka 制御' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'robot-repl', goals: ['arm'], desc: 'ライブカメラ確認・微動操作・終了時自動安全退避 (park-before-close) 付きの常駐 Python REPL' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'rgb-object-localization', goals: ['arm'], desc: '深度センサ不要！RGBカメラと gemini-4-hydrogen 等で把持対象の3D実寸座標と主軸姿勢を推定' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'visual-servoing', goals: ['arm'], desc: '手先カメラ (Eye-in-Hand) の IBVS 視覚サーボでサブミリ単位の精密把持アライメントを実行' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'motion-planning', goals: ['arm'], desc: '把持物体込みの6自由度衝突回避パス計画・クリアランス診断・カメラオーバーレイ検証' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'pick-and-place', goals: ['arm'], desc: '機種横断の把持・移動・回転・積み上げ・箱詰めヘルパーとグリッパ制御ガイド' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'workspace-calibration', goals: ['arm'], desc: '.robot_calibration.json によるセッション横断の机高さプローブ・手先カメラ・固定カメラPnP較正' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'charuco-calibration', goals: ['arm'], desc: '印刷した ChArUco ボード1枚で内部/外部パラメータ・机平面・通信遅延・関節オフセットを一括較正' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'iteration', goals: ['arm','zero'], desc: 'マニピュレーションを段階分割し、ロールアウト動画と解放後の静止状態まで確認する検証フロー' },
+
+      { p: 'hw', pName: 'Robotics Hardware Design', name: 'hardware-skill-codesign', goals: ['print'], desc: '3Dプリント治具・ハンド・卓上ロボを操作スキルと共同設計（BOM二重確認・テスター検査・IKEA風手順書）' },
+      { p: 'hw', pName: 'Robotics Hardware Design', name: 'printable-cad-to-mujoco', goals: ['print'], desc: 'build123d / STL パーツの FDM 造形性検査＋凹形状の凸包分解を行い物理対応 MJCF へ自動変換' },
+
+      { p: 'hri', pName: 'Human-Robot Interaction', name: 'gesture-refinement', goals: ['hri'], desc: '人間のジェスチャー動画を MuJoCo ロボットに模倣させ、Gemini 批評家スコアで表現力を反復改善' },
+
+      { p: 'ov', pName: 'Robotics Overview', name: 'robotics-overview', goals: ['zero','arm','print','hri'], desc: '目的に合わせた最小プラグイン選定ルーティングガイド（/robotics-overview 対応）' },
+      { p: 'ov', pName: 'Robotics Overview', name: 'share-example', goals: ['hri','zero','arm'], desc: '会話ログを匿名洗浄し、10MB以下の動画とコードを束ねて GitHub Discussions 共有用バンドルを生成' }
+    ];
+
+    const RECS = {
+      all: '💡 <strong>全5プラグイン（v0.2.0）＋ CAD and Simulation</strong>：従来の単一構成から目的別のモジュラー構成へ進化し、必要なスキルだけを軽量にマウントできます。',
+      zero: '🎯 <strong>推奨最小セット：<code>Robotics Simulation (MuJoCo)</code> 単体</strong>（17スキル）。実機ゼロで Studio 3D 物理シミュ・Blender 資産生成・GPU 強化学習まで完結します！',
+      arm: '🎯 <strong>推奨最小セット：<code>Robotics Simulation (MuJoCo)</code> ＋ <code>Robotics Planning & Control</code></strong>。強制安全ルール（physical_robot_safety.md）込みで SO-101 等の実機 Sim2Real を安全に回せます。',
+      print: '🎯 <strong>推奨最小セット：<code>CAD and Simulation</code> ＋ <code>Robotics Hardware Design</code>（＋ <code>Robotics Simulation</code>）</strong>。3Dプリント部品の造形チェックから凸包分解 MJCF 変換まで直結します。',
+      hri: '🎯 <strong>推奨最小セット：<code>Human-Robot Interaction</code> ＋ <code>Robotics Simulation (MuJoCo)</code> ＋ <code>Robotics Overview</code></strong>。動画からの身振り模倣と GitHub Discussions へのデモ公開に対応！'
+    };
+
+    let curGoal = 'all';
+    function selectGoal(g) {
+      curGoal = g;
+      ['all','zero','arm','print','hri'].forEach(k => document.getElementById('g-' + k).classList.toggle('active', k === g));
+      document.getElementById('rec-text').innerHTML = RECS[g];
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const filtered = SKILLS.filter(s => {
+        const matchGoal = curGoal === 'all' || s.goals.includes(curGoal);
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.pName.toLowerCase().includes(q);
+        return matchGoal && matchQ;
+      });
+      document.getElementById('count-label').textContent = `${filtered.length} / 35 skills`;
+      document.getElementById('grid').innerHTML = filtered.map(s => `
+        <div class="skill-card">
+          <span class="p-tag p-${s.p}">${s.pName}</span>
+          <div class="s-name">${s.name}</div>
+          <div class="s-desc">${s.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    selectGoal('all');
+  </script>
+</body>
+</html>
