@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Plugins 1.1 横断パッケージ生成＆hooks.json検証ビルダー</title>
+<style>
+  :root {
+    --bg: #0b1022;
+    --panel: #131b34;
+    --panel2: #192445;
+    --border: #2b3b68;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --violet: #a78bfa;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1d2654 0%, var(--bg) 58%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 26px 16px 60px; }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.45);
+  }
+  h1 { margin: 10px 0 6px; font-size: clamp(21px, 3vw, 29px); }
+  .lead { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 16.5px; }
+  label.lbl { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  input[type="text"], select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #090e1d; color: var(--text); font-size: 13px; margin-bottom: 12px;
+  }
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .chk-item {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    font-size: 12.5px; display: flex; align-items: center; gap: 7px; cursor: pointer;
+  }
+  .client-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cpill {
+    font-size: 11.5px; padding: 3px 9px; border-radius: 999px; font-weight: 700;
+    background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+  .cpill.base {
+    background: rgba(56, 189, 248, 0.14); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35);
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tab {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b1224;
+    color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .tab.active { background: rgba(167, 139, 250, 0.22); color: #fff; border-color: var(--violet); }
+  pre {
+    margin: 0; background: #070b17; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; overflow-x: auto; font-size: 12.2px; line-height: 1.55; color: #e2e8f0;
+    min-height: 290px;
+  }
+  .copy-btn {
+    padding: 6px 13px; border-radius: 8px; border: 1px solid var(--cyan);
+    background: rgba(56, 189, 248, 0.15); color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Agent Plugins 1.1 Open Standard (agent-plugins.org) / Interactive Builder</span>
+  <h1>Agent Plugins 1.1 横断パッケージ生成 ＆ ポータブル hooks.json ビルダー</h1>
+  <p class="lead">Google DeepMind（Antigravity）が参画した「Agent Plugins 1.1」仕様に準拠し、Antigravity・Codex・GitHub Copilot・Grok Build・Kiro を横断して動く plugin.json / hooks.json / SKILL.md をワンクリック生成します。</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. プラグイン仕様とポータブル Hook を選択</h2>
+
+      <label class="lbl">テンプレートプリセット</label>
+      <select id="presetSel">
+        <option value="md-guard">① 技術記事 Markdown 構文＆個人情報ガードレール</option>
+        <option value="secret-shield">② .env / APIキー誤書き込み事前ブロッカー</option>
+        <option value="fmt-lint">③ 保存時自動フォーマッタ ＋ テスト検証パッケージ</option>
+      </select>
+
+      <label class="lbl">プラグイン名（kebab-case）</label>
+      <input type="text" id="pkgName" value="markdown-privacy-guard">
+
+      <label class="lbl">有効化する Agent Plugins 1.1 コンポーネント</label>
+      <div class="chk-grid">
+        <label class="chk-item"><input type="checkbox" id="chkPre" checked> PreToolUse (事前ブロック)</label>
+        <label class="chk-item"><input type="checkbox" id="chkPost" checked> PostToolUse (事後Linter)</label>
+        <label class="chk-item"><input type="checkbox" id="chkSkill" checked> skills/&lt;name&gt;/SKILL.md</label>
+        <label class="chk-item"><input type="checkbox" id="chkMcp"> mcp.json (外部MCP同梱)</label>
+      </div>
+
+      <label class="lbl">監視するポータブル Tool Profile（クライアント間のツール名差異を吸収）</label>
+      <select id="profileSel">
+        <option value="file.modify">file.modify（全クライアントのファイル作成・編集ツールを抽象化）</option>
+        <option value="shell">shell（ターミナルコマンド実行前の安全検査）</option>
+        <option value="file.read">file.read（機密ファイル読み取り監査）</option>
+        <option value="mcp">mcp（外部MCPツール呼び出し監査）</option>
+      </select>
+
+      <div style="margin-top:8px;">
+        <div class="lbl">そのまま動作する対応クライアント互換性プレビュー：</div>
+        <div class="client-pills">
+          <span class="cpill">Google Antigravity (v1.1 Hooks対応)</span>
+          <span class="cpill">ChatGPT / Codex (v1.1 Hooks対応)</span>
+          <span class="cpill">GitHub Copilot (v1.1 Hooks対応)</span>
+          <span class="cpill">Grok Build (v1.1 Hooks対応)</span>
+          <span class="cpill">Kiro (v1.1 Hooks対応)</span>
+          <span class="cpill base">+ 他9クライアント (Skills / MCP 互換)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">2. 生成された Agent Plugins 1.1 ファイル一式</h2>
+        <button class="copy-btn" id="btnCopy">表示中のファイルをコピー</button>
+      </div>
+      <div class="tabs" id="fileTabs">
+        <button class="tab active" data-file="tree">フォルダ構造</button>
+        <button class="tab" data-file="plugin">plugin.json</button>
+        <button class="tab" data-file="hooks">hooks.json (v1.1新設)</button>
+        <button class="tab" data-file="script">scripts/guard.mjs</button>
+        <button class="tab" data-file="skill">SKILL.md</button>
+      </div>
+      <pre id="codeOut"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  "md-guard": {
+    name: "markdown-privacy-guard",
+    desc: "Enforces CommonMark bold/math hygiene and blocks accidental local path or secret leaks across AI coding agents.",
+    profile: "file.modify"
+  },
+  "secret-shield": {
+    name: "env-secret-shield",
+    desc: "Blocks shell or file operations that attempt to commit raw API keys, .env credentials, or private tokens.",
+    profile: "shell"
+  },
+  "fmt-lint": {
+    name: "polyglot-auto-formatter",
+    desc: "Runs fast syntax validation before edits and deterministic formatting after every agent file modification.",
+    profile: "file.modify"
+  }
+};
+
+let currentTab = "tree";
+
+document.getElementById("presetSel").addEventListener("change", (e) => {
+  const p = PRESETS[e.target.value];
+  document.getElementById("pkgName").value = p.name;
+  document.getElementById("profileSel").value = p.profile;
+  render();
+});
+
+["pkgName", "chkPre", "chkPost", "chkSkill", "chkMcp", "profileSel"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+
+document.querySelectorAll("#fileTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#fileTabs .tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.file;
+    render();
+  });
+});
+
+function buildFiles() {
+  const name = (document.getElementById("pkgName").value || "my-agent-plugin").trim();
+  const preset = PRESETS[document.getElementById("presetSel").value];
+  const pre = document.getElementById("chkPre").checked;
+  const post = document.getElementById("chkPost").checked;
+  const skill = document.getElementById("chkSkill").checked;
+  const mcp = document.getElementById("chkMcp").checked;
+  const profile = document.getElementById("profileSel").value;
+
+  const treeLines = [
+    `${name}/`,
+    `├── plugin.json                  # Agent Plugins 1.1 マニフェスト`
+  ];
+  if (pre || post) treeLines.push(`├── hooks.json                   # v1.1 新設: 5クライアント共通ポータブルHooks`);
+  if (mcp) treeLines.push(`├── mcp.json                     # ポータブルMCP設定 (Antigravity単体用は mcp_config.json も可)`);
+  if (pre || post) treeLines.push(`├── scripts/\n│   └── guard.mjs                # \${PLUGIN_ROOT} 相対で安全に呼ばれる検査スクリプト`);
+  if (skill) treeLines.push(`└── skills/\n    └── ${name}/\n        └── SKILL.md             # 14クライアント共通 Agent Skills 手順書`);
+
+  const pluginJson = JSON.stringify({
+    "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+    "name": name,
+    "version": "1.1.0",
+    "description": preset.desc
+  }, null, 2);
+
+  const hooksObj = {
+    "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+    "hooks": {}
+  };
+  if (pre) {
+    hooksObj.hooks.PreToolUse = [
+      {
+        "tool_profile": profile,
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/scripts/guard.mjs", "--phase=pre"]
+      }
+    ];
+  }
+  if (post) {
+    hooksObj.hooks.PostToolUse = [
+      {
+        "tool_profile": profile,
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/scripts/guard.mjs", "--phase=post"]
+      }
+    ];
+  }
+  const hooksJson = JSON.stringify(hooksObj, null, 2);
+
+  const scriptCode = `#!/usr/bin/env node
+// Portable Agent Plugins 1.1 Hook Script (\${PLUGIN_ROOT}/scripts/guard.mjs)
+import fs from "node:fs";
+
+const payload = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
+const text = JSON.stringify(payload);
+
+// 例: ローカル絶対パスや生の秘密鍵パターンが混入していたら事前ブロック
+const FORBIDDEN = [/\\/Users\\/[a-zA-Z0-9_-]+\\//, /AIza[0-9A-Za-z-_]{35}/, /ghp_[0-9A-Za-z]{36}/];
+for (const pat of FORBIDDEN) {
+  if (pat.test(text)) {
+    console.error(\`[Agent Plugin Guard] Blocked sensitive pattern: \${pat}\`);
+    process.exit(2); // 非ゼロ終了でクライアント横断で安全にブロック通知
+  }
+}
+process.exit(0);`;
+
+  const skillMd = `---
+name: ${name}
+description: ${preset.desc}
+---
+
+# ${name}
+
+1. Before finalizing any deliverable, verify that zero local home paths, project IDs, or unescaped math delimiters remain.
+2. Bundled portable hooks (\`hooks.json\`) automatically enforce \`${profile}\` checks across Antigravity, Codex, Copilot, Grok Build, and Kiro.`;
+
+  return {
+    tree: treeLines.join("\n"),
+    plugin: pluginJson,
+    hooks: hooksJson,
+    script: scriptCode,
+    skill: skillMd
+  };
+}
+
+function render() {
+  const files = buildFiles();
+  document.getElementById("codeOut").textContent = files[currentTab];
+}
+
+document.getElementById("btnCopy").addEventListener("click", () => {
+  const files = buildFiles();
+  navigator.clipboard.writeText(files[currentTab]);
+  const b = document.getElementById("btnCopy");
+  b.textContent = "コピー完了！";
+  setTimeout(() => { b.textContent = "表示中のファイルをコピー"; }, 1400);
+});
+
+render();
+</script>
+</body>
+</html>

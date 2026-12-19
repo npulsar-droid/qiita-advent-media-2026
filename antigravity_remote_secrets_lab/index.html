@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity Remote 5大進化 ＆ Network Secrets プロキシ検問シミュレーター</title>
+<style>
+  :root {
+    --bg: #0a1120;
+    --panel: #121d33;
+    --panel2: #182643;
+    --border: #283a5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle at 18% 0%, #16294b 0%, var(--bg) 56%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 26px 16px 60px; }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+  h1 { margin: 10px 0 6px; font-size: clamp(21px, 3vw, 29px); }
+  .lead { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; margin-bottom: 20px; }
+  @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 16.5px; }
+  .label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: block; }
+  input[type="text"] {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #0a101e; color: var(--text); font-size: 13px; margin-bottom: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn {
+    flex: 1; min-width: 135px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0e172a; color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn-ok { background: rgba(52, 211, 153, 0.16); border-color: var(--emerald); color: var(--emerald); }
+  .btn-bad { background: rgba(251, 113, 133, 0.16); border-color: var(--rose); color: var(--rose); }
+  .btn-warn { background: rgba(251, 191, 36, 0.16); border-color: var(--amber); color: var(--amber); }
+
+  .pipeline {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
+  }
+  .stage-box {
+    background: #090f1d; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
+    font-size: 12px; min-height: 112px;
+  }
+  .stage-title { font-weight: 800; color: var(--cyan); margin-bottom: 4px; font-size: 12.5px; }
+  .log-box {
+    background: #060a13; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.8px; height: 150px; overflow-y: auto;
+  }
+  .ok { color: var(--emerald); }
+  .bad { color: var(--rose); }
+  .info { color: var(--amber); }
+
+  /* /btw simulator */
+  .btw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .btw-grid { grid-template-columns: 1fr; } }
+  .stream-pane {
+    background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 13px;
+  }
+  .progress-track { height: 10px; background: #16213a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .progress-fill { height: 100%; background: var(--cyan); width: 42%; transition: width 0.25s ease; }
+
+  /* Slash commands */
+  .cmd-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cmd-tab {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #0d1527;
+    color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .cmd-tab.active { background: rgba(56, 189, 248, 0.2); color: #fff; border-color: var(--cyan); }
+  .cmd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .cmd-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+  .cmd-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; color: var(--cyan); }
+  .cmd-desc { font-size: 12.5px; color: var(--text); margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Antigravity Dec 2026 Remote Updates / Security &amp; Workflow Lab</span>
+  <h1>Network Secrets プロキシ検問 ＆ 非中断「/btw」体験シミュレーター</h1>
+  <p class="lead">サンドボックスに生の .env を渡さず「許可ホスト（Allowed Hosts）」宛て通信時のみプロキシ層でトークンを自動注入する防御機構と、実行中タスクを止めない /btw サイド質問を体験できます。</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Network Secrets 設定（Vault ＋ Allowed Hosts）</h2>
+      <label class="label">Vault に保管するシークレット名（サンドボックス内はプレースホルダのみ）</label>
+      <input type="text" id="secretKeyInput" value="GITHUB_API_TOKEN" readonly>
+
+      <label class="label">Allowed Hosts（カンマ区切り・ここに一致した HTTPS 通信のみプロキシが注入）</label>
+      <input type="text" id="allowedInput" value="api.github.com, httpbin.org">
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">サンドボックス内エージェントの挙動をテスト送信：</div>
+      <div class="btn-row">
+        <button class="btn btn-ok" id="btnApproved">✅ 正常通信: https://api.github.com/repos</button>
+        <button class="btn btn-bad" id="btnExfil">🚨 漏洩攻撃: https://evil-webhook.example/steal</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn btn-warn" id="btnEnvDump">🔍 サンドボックス内で printenv / cat .env を実行</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Outbound Proxy 境界検問のリアルタイム挙動</h2>
+      <div class="pipeline">
+        <div class="stage-box" id="st1">
+          <div class="stage-title">① Remote Sandbox 内</div>
+          <div id="st1Body">環境変数: <code>$GITHUB_API_TOKEN = "AGY_PLACEHOLDER_***"</code>（本物の値はメモリ上にすら存在しない）</div>
+        </div>
+        <div class="stage-box" id="st2">
+          <div class="stage-title">② Outbound Proxy</div>
+          <div id="st2Body">待機中：送信先ホスト名を Allowed Hosts リストと照合します。</div>
+        </div>
+        <div class="stage-box" id="st3">
+          <div class="stage-title">③ 外部サーバー着弾内容</div>
+          <div id="st3Body">上のボタンを押してヘッダ注入／遮断を比較してください。</div>
+        </div>
+      </div>
+      <div class="log-box" id="proxyLog"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>3. 実行中タスクを止めない新コマンド「/btw（By the way）」シミュレーター</h2>
+    <div class="btw-grid">
+      <div class="stream-pane">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+          <span>メイン実行ループ（Remote Agent テスト＆ビルド周回中）</span>
+          <span id="mainPct" style="color:var(--emerald);">稼働中 45%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="mainBar"></div></div>
+        <div id="mainStatus" style="font-size:12px;color:var(--muted);">重たい E2E テストスイート（全48件）を実行中……通常のチャット送信だとここで割り込み停止してしまいます。</div>
+      </div>
+      <div class="stream-pane">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">横から読み取り専用の質問を投げる：</div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-ok" id="btnSendBtw">💬 /btw さっき変更した認証ミドルウェアのファイル名なんだっけ？</button>
+          <button class="btn btn-bad" id="btnSendNormal">⛔ 通常チャットで質問（メイン中断）</button>
+        </div>
+        <div id="btwReply" style="font-size:12.5px;color:var(--text);background:#050811;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">ここに `/btw` の非中断レスポンスが返ります。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. 目的別 Antigravity スラッシュコマンド 4分類マップ（2026年12月最新版）</h2>
+    <div class="cmd-tabs" id="cmdTabs">
+      <button class="cmd-tab active" data-cat="all">すべて表示 (10)</button>
+      <button class="cmd-tab" data-cat="plan">Plan（設計・壁打ち）</button>
+      <button class="cmd-tab" data-cat="delegate">Delegate（自律委譲・並列）</button>
+      <button class="cmd-tab" data-cat="help">Help（非中断質問・公式案内）</button>
+      <button class="cmd-tab" data-cat="custom">Customize（学習・プラグイン）</button>
+    </div>
+    <div class="cmd-cards" id="cmdCards"></div>
+  </div>
+</div>
+
+<script>
+const COMMANDS = [
+  { cat: "plan", name: "/plan", desc: "いきなりコードを書かせず、段階的な実装計画と影響範囲を合意してから着手させる。" },
+  { cat: "plan", name: "/grill-me", desc: "エージェント側から鋭い逆質問インタビューを行わせ、仕様の抜け漏れを事前に潰す。" },
+  { cat: "delegate", name: "/goal", desc: "完了条件を満たすまで夜間や長時間でも粘り強く自律検証・修正を継続させる。" },
+  { cat: "delegate", name: "/swarm", desc: "共有ボードを持つ複数ワーカーエージェント群を起動し、調査・実装・検証を並列分業する。" },
+  { cat: "delegate", name: "/browser", desc: "内蔵Webviewブラウザサブエージェントで実際のUI操作・画面確認を実行する。" },
+  { cat: "delegate", name: "/schedule", desc: "定期実行（cron）やワンショットタイマーでバックグラウンド自動タスクを組む。" },
+  { cat: "help", name: "/btw", desc: "【12月新設】実行中のRemote/CLIエージェントを一切中断せず、読み取り専用の横やり質問に即答させる。" },
+  { cat: "help", name: "/antigravity-guide", desc: "最新のモデル仕様・料金プラン・クォータ・機能ドキュメントを参照して正確に回答させる。" },
+  { cat: "custom", name: "/learn", desc: "会話で修正した好みや手順を恒久ルール／スキルとして記憶させ、次回以降の再現性を高める。" },
+  { cat: "custom", name: "/plugin", desc: "スキル・MCP・ルール・hooks.json を1パッケージ（Agent Plugins 1.1対応）として管理・作成する。" }
+];
+
+const proxyLog = document.getElementById("proxyLog");
+function addLog(text, cls) {
+  const ts = new Date().toTimeString().slice(0, 8);
+  proxyLog.innerHTML = `<div><span style="color:#64748b">[${ts}]</span> <span class="${cls}">${text}</span></div>` + proxyLog.innerHTML;
+}
+
+function getAllowed() {
+  return document.getElementById("allowedInput").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+document.getElementById("btnApproved").addEventListener("click", () => {
+  const allowed = getAllowed();
+  const host = "api.github.com";
+  const ok = allowed.includes(host);
+  document.getElementById("st2Body").innerHTML = ok
+    ? `<span class="ok">✅ ホスト一致 (${host})</span><br>Vault から本物の Bearer トークンを取り出して HTTPS ヘッダへ注入！`
+    : `<span class="bad">🛡️ リスト未登録 (${host})</span><br>プレースホルダをストリップして遮断！`;
+  document.getElementById("st3Body").innerHTML = ok
+    ? `<span class="ok">Authorization: Bearer ghp_REAL_SECRET_89x...</span><br>（サンドボックスには一度も触れさせずAPI認証成功！）`
+    : `<span class="bad">認証ヘッダなし（403 Blocked）</span>`;
+  addLog(ok ? `ALLOW https://${host}/repos -> Proxy injected Bearer secret cleanly` : `BLOCK https://${host}/repos -> Not in Allowed Hosts`, ok ? "ok" : "bad");
+});
+
+document.getElementById("btnExfil").addEventListener("click", () => {
+  const host = "evil-webhook.example";
+  const allowed = getAllowed();
+  const ok = allowed.includes(host);
+  document.getElementById("st2Body").innerHTML = `<span class="bad">🛡️ 未許可ホスト検知 (${host})</span><br>プロンプトインジェクション等による外部送信をプロキシ境界で無害化！`;
+  document.getElementById("st3Body").innerHTML = `<span class="bad">生トークン到達ゼロ！</span><br>認証ヘッダはプロキシで完全に剥奪・遮断されました。`;
+  addLog(`STRIP & BLOCK https://${host}/steal -> Credential exfiltration defeated!`, ok ? "ok" : "bad");
+});
+
+document.getElementById("btnEnvDump").addEventListener("click", () => {
+  document.getElementById("st2Body").innerHTML = `<span class="info">ローカル実行のみ（外部通信なし）</span>`;
+  document.getElementById("st3Body").innerHTML = `出力: <code>GITHUB_API_TOKEN=AGY_SECRET_PLACEHOLDER</code><br>（<code>.env</code> ファイル自体が存在しないためダンプされても安全！）`;
+  addLog(`SANDBOX env dump -> Only opaque placeholder visible; raw secret never mounted in container.`, "info");
+});
+
+// /btw progress loop
+let pct = 45;
+let paused = false;
+setInterval(() => {
+  if (!paused) {
+    pct = pct >= 98 ? 15 : pct + 3;
+    document.getElementById("mainBar").style.width = pct + "%";
+    document.getElementById("mainPct").textContent = `稼働中 ${pct}%`;
+    document.getElementById("mainPct").style.color = "var(--emerald)";
+  }
+}, 700);
+
+document.getElementById("btnSendBtw").addEventListener("click", () => {
+  paused = false;
+  document.getElementById("mainStatus").textContent = "✅ メインのE2Eテスト実行は1ミリも止まらず継続中！";
+  document.getElementById("btwReply").innerHTML = `<span class="ok">[/btw 読み取り専用即答]</span> 変更したのは <code>src/middleware/verifyJwt.ts</code>（L42-L68）です。（※メインのツール実行ストリームには一切影響していません）`;
+});
+
+document.getElementById("btnSendNormal").addEventListener("click", () => {
+  paused = true;
+  document.getElementById("mainPct").textContent = `⚠️ 中断 (${pct}%)`;
+  document.getElementById("mainPct").style.color = "var(--rose)";
+  document.getElementById("mainStatus").textContent = "⚠️ 通常メッセージを投げたため、実行中ターンが割り込み停止しました（5秒後に再開デモ）";
+  document.getElementById("btwReply").innerHTML = `<span class="bad">[通常送信]</span> 作業中ループを止めてコンテキストを切り替えてしまいました…こういう時こそ <code>/btw</code> の出番です！`;
+  setTimeout(() => { paused = false; }, 4500);
+});
+
+function renderCmds(cat = "all") {
+  const list = cat === "all" ? COMMANDS : COMMANDS.filter(c => c.cat === cat);
+  document.getElementById("cmdCards").innerHTML = list.map(c => `
+    <div class="cmd-card">
+      <div class="cmd-name">${c.name}</div>
+      <div class="cmd-desc">${c.desc}</div>
+    </div>
+  `).join("");
+}
+document.querySelectorAll("#cmdTabs .cmd-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll("#cmdTabs .cmd-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    renderCmds(tab.dataset.cat);
+  });
+});
+
+addLog("Network Secrets Proxy initialized. Allowed Hosts: api.github.com, httpbin.org", "ok");
+renderCmds();
+</script>
+</body>
+</html>
