@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Robotics Suite (v0.2.0) — Interactive 5-Plugin & 35-Skill Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --blue: #60a5fa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 56px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .lang-link { color: var(--cyan); font-size: 12px; text-decoration: none; }
+    h1 { font-size: 23px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+    .goals {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .goals h2 { font-size: 13.5px; color: var(--cyan); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .btn-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+    .rec-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 13px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .p-tag {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      align-self: flex-start;
+      font-weight: 600;
+    }
+    .p-sim { background: rgba(96, 165, 250, 0.18); color: var(--blue); }
+    .p-ctrl { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+    .p-hw { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .p-hri { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
+    .p-ov { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .s-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .s-desc { font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-row">
+      <span class="badge">Dec 19, 2026 Launch | Antigravity Robotics Suite v0.2.0</span>
+      <a class="lang-link" href="./index.html">日本語版はこちら →</a>
+    </div>
+    <h1>Antigravity Robotics Suite — 5 Plugins & 35 Skills Routing Explorer</h1>
+    <p class="sub">Pick your workflow goal below to get the minimal recommended Marketplace plugin bundle and explore all 35 built-in robotics skills.</p>
+
+    <div class="goals">
+      <h2>1. Choose Your Robotics Goal</h2>
+      <div class="btn-wrap">
+        <button id="g-all" class="active" onclick="selectGoal('all')">All 5 Plugins (35 Skills)</button>
+        <button id="g-zero" onclick="selectGoal('zero')">$0 Hardware: MuJoCo Sim & GPU RL</button>
+        <button id="g-arm" onclick="selectGoal('arm')">Real Arm Sim-to-Real (SO-101 / YAM / FR3)</button>
+        <button id="g-print" onclick="selectGoal('print')">3D-Printed Grippers, Jigs & CAD-to-MJCF</button>
+        <button id="g-hri" onclick="selectGoal('hri')">Video Gesture Imitation (HRI) & Demo Sharing</button>
+      </div>
+      <div class="rec-banner" id="rec-text"></div>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="q" placeholder="Filter by skill, robot, or keyword (e.g. SO-101, Blender, RL, RGB, ChArUco, CAD...)" oninput="render()" />
+      <span class="count" id="count-label">35 / 35 skills</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const SKILLS = [
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'studio', goals: ['zero','arm'], desc: 'Build interactive MuJoCo Studio viewers and plugins in Python/C++ with decoupled sim & viewer threads.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-studio-sidecar', goals: ['zero','arm'], desc: 'Launch the studiod daemon to stream a live, hot-reloading 3D MuJoCo viewport into the Antigravity side pane.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'spec_editing', goals: ['zero','arm','print'], desc: 'Procedural zero-XML model authoring with mujoco.MjSpec: bodies, joints, sites, cameras, and actuators.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'python', goals: ['zero','arm'], desc: 'Core MuJoCo Python lifecycle (MjSpec, MjModel, MjData), mj_step / mj_forward, and named access patterns.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'gui', goals: ['zero'], desc: 'Dear ImGui and ImPlot custom control panels and real-time telemetry HUDs inside MuJoCo Studio.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'rendering', goals: ['zero'], desc: 'Offscreen rendering using mujoco.Renderer in Python and C/C++ camera pipelines.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'blender-creation', goals: ['zero'], desc: 'Create calibrated, articulated, PBR-textured 3D MuJoCo assets (.mjz / MJCF) from scratch via headless Blender.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-audit', goals: ['zero','print'], desc: '7-point static mesh/PBR hygiene check + 10-scenario physical test suite with Before-vs-After sheets.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-showcase-shot', goals: ['zero','hri'], desc: 'Render studio-lit 360-degree Filament PBR turntable videos (.mp4) sweeping joints and collision hulls.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'task-studio', goals: ['zero','arm'], desc: 'Declarative MuJoCo tasks with live 0-100% predicate progress, 3D tolerance ghosts, and collision-free IK.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-playground', goals: ['zero','arm'], desc: 'Zero-shot controller transfer across MuJoCo Playground sim and physical SO-101 / YAM (plus sim G1 & WXAI).' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'mujoco-playground-rl', goals: ['zero'], desc: 'GPU-accelerated locomotion, dexterous, and vision RL training with PyTorch/Warp, RSL-RL, and TensorBoard.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sim2real-gauntlet', goals: ['arm'], desc: 'Stress-test manipulation controllers across perturbation tiers T0-T4 with .mcap logging and safety grading.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sim2real-iteration', goals: ['arm'], desc: 'Deterministic episode forking, Common Random Numbers, and adversarial critic loops before real deployment.' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'sysid-excitation', goals: ['arm'], desc: 'Safe rest-to-rest SysID excitation trajectories and mujoco.sysid dynamics fitting (FR3, WXAI, YAM, custom).' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'accelerated', goals: ['zero'], desc: 'Massively parallel GPU/TPU batch rollouts using MJX (JAX) and MJWarp (CUDA).' },
+      { p: 'sim', pName: 'Robotics Simulation (MuJoCo)', name: 'parity', goals: ['zero'], desc: 'Stage-by-stage physics parity diagnostics between CPU float64 MuJoCo and GPU float32 MJWarp/MJX.' },
+
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'so101-bringup', goals: ['arm'], desc: 'Physical SO-101 6-DOF arm bring-up (Feetech STS3215 discovery, joint calibration, and Hello World wave).' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'xlerobot-bringup', goals: ['arm'], desc: 'Physical XLeRobot bring-up (dual SO-101 arms + optional 2-DOF head + mobile wheel base) & 3-step calibration.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'i2rt-yam-bringup', goals: ['arm'], desc: 'I2RT YAM SDK check, Linux socketcan / macOS gs_usb CAN bus bring-up, and wave.py smoke test.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'i2rt-yam-ik', goals: ['arm'], desc: 'Fast 6-DOF inverse kinematics for I2RT YAM / YAM Pro + gripper MJCF using Mink + DAQP.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'fr3-duo-control', goals: ['arm'], desc: 'Dual-arm Franka Research 3 (FR3 Duo) cell with Robotiq 2F-85, ZED Mini, and D405 via pylibfranka.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'robot-repl', goals: ['arm'], desc: 'Persistent live Python REPL daemon for perceive-nudge control, camera snaps, and park-before-close teardown.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'rgb-object-localization', goals: ['arm'], desc: 'Depth-sensor-free metric 3D object coordinates & orientation axes from RGB cameras using gemini-4-hydrogen.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'visual-servoing', goals: ['arm'], desc: 'Sub-millimeter closed-loop eye-in-hand gripper alignment using analytical ray or OpenCV feature IBVS.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'motion-planning', goals: ['arm'], desc: 'Collision-free 6-DOF grasped-object trajectories, clearance diagnostics, and camera overlay checks.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'pick-and-place', goals: ['arm'], desc: 'Cross-embodiment grasping, rotating, stacking, and binning helpers for simulated and physical arms.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'workspace-calibration', goals: ['arm'], desc: 'Cross-session .robot_calibration.json helpers for table-height probing, hand-eye checks, and fixed-cam PnP.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'charuco-calibration', goals: ['arm'], desc: 'Full workcell calibration (intrinsics, extrinsics, table plane, latency, joint offsets) from one ChArUco sheet.' },
+      { p: 'ctrl', pName: 'Robotics Planning & Control', name: 'iteration', goals: ['arm','zero'], desc: 'Staged execution and rollout-video debugging workflow verifying physical settle after gripper release.' },
+
+      { p: 'hw', pName: 'Robotics Hardware Design', name: 'hardware-skill-codesign', goals: ['print'], desc: 'Co-design 3D-printable robot tools/jigs with manipulation skills, BOM/multimeter gates, and IKEA-simple build packs.' },
+      { p: 'hw', pName: 'Robotics Hardware Design', name: 'printable-cad-to-mujoco', goals: ['print'], desc: 'Bridge build123d / STL parts to MuJoCo MJCF with FDM printability checks and concave convex-hull decomposition.' },
+
+      { p: 'hri', pName: 'Human-Robot Interaction', name: 'gesture-refinement', goals: ['hri'], desc: 'Make a MuJoCo robot imitate a human gesture video, iteratively scored and refined by a Gemini critic.' },
+
+      { p: 'ov', pName: 'Robotics Overview', name: 'robotics-overview', goals: ['zero','arm','print','hri'], desc: 'Suite overview and minimal-bundle routing guide across all Robotics plugins (/robotics-overview).' },
+      { p: 'ov', pName: 'Robotics Overview', name: 'share-example', goals: ['hri','zero','arm'], desc: 'Scrub PII from transcript.jsonl and bundle final files + <10MB videos for GitHub Discussions Show and tell.' }
+    ];
+
+    const RECS = {
+      all: '<strong>All 5 Modular Plugins (v0.2.0) + CAD and Simulation</strong>: Split from a monolithic bundle so your agent only mounts the domain skills and safety rules you actually need.',
+      zero: '<strong>Recommended Minimal Bundle: <code>Robotics Simulation (MuJoCo)</code> alone</strong> (17 skills + 2 Studio/Asset rules). Everything you need for 3D simulation, Blender assets, and GPU RL with $0 hardware!',
+      arm: '<strong>Recommended Minimal Bundle: <code>Robotics Simulation (MuJoCo)</code> + <code>Robotics Planning & Control</code></strong>. Includes mandatory physical robot safety rules (joint speed limits, heartbeat, drop-proof park).',
+      print: '<strong>Recommended Minimal Bundle: <code>CAD and Simulation</code> + <code>Robotics Hardware Design</code> (+ <code>Robotics Simulation</code>)</strong>. Automated FDM printability + concave collision hull generation.',
+      hri: '<strong>Recommended Minimal Bundle: <code>Human-Robot Interaction</code> + <code>Robotics Simulation (MuJoCo)</code> + <code>Robotics Overview</code></strong>. Video-to-robot gesture imitation + scrubbed demo bundling.'
+    };
+
+    let curGoal = 'all';
+    function selectGoal(g) {
+      curGoal = g;
+      ['all','zero','arm','print','hri'].forEach(k => document.getElementById('g-' + k).classList.toggle('active', k === g));
+      document.getElementById('rec-text').innerHTML = RECS[g];
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const filtered = SKILLS.filter(s => {
+        const matchGoal = curGoal === 'all' || s.goals.includes(curGoal);
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.pName.toLowerCase().includes(q);
+        return matchGoal && matchQ;
+      });
+      document.getElementById('count-label').textContent = `${filtered.length} / 35 skills`;
+      document.getElementById('grid').innerHTML = filtered.map(s => `
+        <div class="skill-card">
+          <span class="p-tag p-${s.p}">${s.pName}</span>
+          <div class="s-name">${s.name}</div>
+          <div class="s-desc">${s.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    selectGoal('all');
+  </script>
+</body>
+</html>
