@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No-Build Vanilla JS vs Heavy Bundler — AI Era Architecture Simulator</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl strong { color: #fff; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--cyan); }
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .col {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .col.heavy { border-top: 3px solid var(--rose); }
+    .col.vanilla { border-top: 3px solid var(--emerald); }
+    .col h2 { font-size: 15.5px; margin-bottom: 12px; }
+    .metric {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .metric:last-child { border-bottom: none; margin-bottom: 0; }
+    .m-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .track {
+      height: 10px;
+      background: #020617;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill-rose { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .fill-emerald { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); }
+    .proof {
+      margin-top: 18px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Zero-Dependency Proof: 1 HTML File / 0 npm packages</span>
+    <h1>AI駆動開発「重厚バンドラ vs ビルドなし Vanilla JS」故障点・トークン効率シミュレータ</h1>
+    <p class="sub">このページ自体も <code>npm install</code> ゼロ・ビルドゼロの単一 <code>index.html</code>（約6KB）だけで動いています。右クリック「ページのソースを表示」で中身のシンプルさを確認できます。</p>
+
+    <div class="presets">
+      <button onclick="setPreset(2, 18, 1)">例①：技術記事の付録Webシミュレータ</button>
+      <button onclick="setPreset(4, 12, 10)">例②：絶対に落とせない10時間生配信・イベント連動ツール</button>
+      <button onclick="setPreset(6, 24, 3)">例③：社内用ダッシュボード / Cloud Run 単機能ツール</button>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label><span>画面・機能コンポーネント数</span><strong id="v-comp">3 機能</strong></label>
+        <input type="range" id="s-comp" min="1" max="12" value="3" oninput="calc()" />
+      </div>
+      <div class="ctrl">
+        <label><span>放置後の再メンテ時期</span><strong id="v-months">12 ヶ月後</strong></label>
+        <input type="range" id="s-months" min="1" max="36" value="12" oninput="calc()" />
+      </div>
+      <div class="ctrl">
+        <label><span>AI改修イテレーション回数</span><strong id="v-iter">8 回</strong></label>
+        <input type="range" id="s-iter" min="1" max="30" value="8" oninput="calc()" />
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="col heavy">
+        <h2 style="color:var(--rose);">❌ 重厚フレームワーク＋ビルド構成</h2>
+        <div class="metric">
+          <div class="m-head"><span>初期セットアップ＆依存パッケージ数</span><strong id="h-pkgs">-</strong></div>
+          <div class="track"><div class="fill-rose" id="hb-pkgs"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>AIが毎回読む設定・分割ファイル総トークン</span><strong id="h-tok">-</strong></div>
+          <div class="track"><div class="fill-rose" id="hb-tok"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>バージョン非互換・ビルド停止リスク</span><strong id="h-risk">-</strong></div>
+          <div class="track"><div class="fill-rose" id="hb-risk"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>デプロイ完了までのリードタイム</span><strong id="h-time">-</strong></div>
+        </div>
+      </div>
+
+      <div class="col vanilla">
+        <h2 style="color:var(--emerald);">✅ ビルドなし・Vanilla JS（標準Web API）</h2>
+        <div class="metric">
+          <div class="m-head"><span>初期セットアップ＆外部依存パッケージ数</span><strong id="n-pkgs">0 個 (0 MB)</strong></div>
+          <div class="track"><div class="fill-emerald" style="width:3%;"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>AIが毎回読むファイル総トークン</span><strong id="n-tok">-</strong></div>
+          <div class="track"><div class="fill-emerald" id="nb-tok"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>ブラウザ後方互換による経年崩壊リスク</span><strong id="n-risk">ほぼ 0%（W3C標準）</strong></div>
+          <div class="track"><div class="fill-emerald" style="width:2%;"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-head"><span>Cloud Run (--no-build) / Pages 配備時間</span><strong id="n-time">約 3〜10 秒（ビルド待ちゼロ）</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof" id="verdict"></div>
+  </div>
+
+  <script>
+    function setPreset(comp, months, iter) {
+      document.getElementById('s-comp').value = comp;
+      document.getElementById('s-months').value = months;
+      document.getElementById('s-iter').value = iter;
+      calc();
+    }
+
+    function calc() {
+      const comp = parseInt(document.getElementById('s-comp').value, 10);
+      const months = parseInt(document.getElementById('s-months').value, 10);
+      const iter = parseInt(document.getElementById('s-iter').value, 10);
+
+      document.getElementById('v-comp').textContent = comp + ' 機能';
+      document.getElementById('v-months').textContent = months + ' ヶ月後';
+      document.getElementById('v-iter').textContent = iter + ' 回';
+
+      const heavyPkgs = 280 + comp * 35;
+      const heavyMb = Math.round(240 + comp * 22);
+      const heavyTok = (18000 + comp * 3200) * iter;
+      const vanillaTok = (2400 + comp * 1100) * iter;
+      const heavyRisk = Math.min(96, Math.round(18 + months * 2.3 + comp * 1.5));
+      const buildMin = Math.round(3 + iter * 1.2);
+
+      document.getElementById('h-pkgs').textContent = `${heavyPkgs} 個 (node_modules 約 ${heavyMb} MB)`;
+      document.getElementById('hb-pkgs').style.width = Math.min(100, heavyMb / 5.5) + '%';
+
+      document.getElementById('h-tok').textContent = `累計 ${(heavyTok / 1000).toFixed(0)}K tokens (${6 + comp * 2} ファイル横断)`;
+      document.getElementById('hb-tok').style.width = Math.min(100, heavyTok / 12000) + '%';
+
+      document.getElementById('n-tok').textContent = `累計 ${(vanillaTok / 1000).toFixed(0)}K tokens (1〜2 ファイル完結)`;
+      document.getElementById('nb-tok').style.width = Math.min(100, vanillaTok / 12000) + '%';
+
+      document.getElementById('h-risk').textContent = `${heavyRisk}%（Major更新・型ズレ・脆弱性警告）`;
+      document.getElementById('hb-risk').style.width = heavyRisk + '%';
+
+      document.getElementById('h-time').textContent = `計 約 ${buildMin} 分（環境構築＋毎回ビルド待ち）`;
+
+      const ratio = (heavyTok / vanillaTok).toFixed(1);
+      document.getElementById('verdict').innerHTML =
+        comp <= 8
+          ? `💡 <strong>判定：ビルドなし・Vanilla JS が圧倒的有利（コンテキスト消費 約 1/${ratio}）</strong><br/>この規模で重厚フレームワークを挟むと、本来やりたいロジックではなく「バンドラ設定とパッケージ整合」にAIの推論枠が奪われます。標準Web APIだけで組めば ${months} ヶ月後に開いても1秒でそのまま動きます。`
+          : `💡 <strong>判定：ハイブリッド分岐ライン（コンテキスト差 約 1/${ratio}）</strong><br/>10画面を超える大規模SPA・複数人チーム長期保守なら型付きフレームワークの出番ですが、プロトタイプ検証や単機能マイクロツールなら依然として No-Build 構成が最速で結果を出せます。`;
+    }
+
+    calc();
+  </script>
+</body>
+</html>
