@@ -102,7 +102,7 @@
   <div class="hero">
     <div class="badge">AGY-AUDIT • ZERO-SERVER AI HUMAN DOCK</div>
     <h1>AI会話ログ人間ドック <code>agy-audit</code> Web診断ラボ</h1>
-    <p>15日間・累計 <strong>5億1,524万トークン＆サブエージェント100体</strong> の実測通信簿を閲覧できるほか、手元の <code>transcript.jsonl</code> をドロップして<strong>外部送信ゼロ（ブラウザ内メモリ完結）</strong>で自分の「丸投げ度・増幅率」を1秒診断できます。</p>
+    <p>15日間・単一ルート会話だけで累計 <strong>5億1,524万トークン＆サブエージェント100体</strong>（裏で他セッション＆Claude Codeも同時並走！）の実測通信簿を閲覧できるほか、手元の <strong>Antigravity <code>transcript.jsonl</code></strong> や <strong>Claude Code <code>~/.claude/projects/.../*.jsonl</code>（複数ファイル同時ドロップ対応）</strong> を<strong>外部送信ゼロ（ブラウザ内メモリ完結）</strong>で1秒診断できます。</p>
   </div>
 
   <div class="tabs">
@@ -122,9 +122,9 @@
       </div>
 
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInp').click()">
-        <input type="file" id="fileInp" accept=".jsonl,.json,.txt" style="display:none" onchange="handleFile(this.files[0])">
-        <strong>📂 ここに自分の transcript.jsonl（Antigravity / Claude Code）をドロップして1秒診断</strong>
-        <p>例：<code>~/.gemini/antigravity/brain/&lt;conversation-id&gt;/.system_generated/logs/transcript.jsonl</code>（完全ブラウザ内処理・外部通信ゼロ）</p>
+        <input type="file" id="fileInp" accept=".jsonl,.json,.txt" multiple style="display:none" onchange="handleFiles(this.files)">
+        <strong>📂 ここに Antigravity または Claude Code の .jsonl（複数同時OK）をドロップして1秒診断</strong>
+        <p>Antigravity: <code>~/.gemini/antigravity/brain/&lt;id&gt;/.system_generated/logs/transcript.jsonl</code><br>Claude Code: <code>~/.claude/projects/&lt;project&gt;/*.jsonl</code>（複数選択ドロップで合算集計・外部通信ゼロ）</p>
       </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
@@ -269,68 +269,158 @@ function render(s) {
 
 function loadPreset() { render(PRESET); }
 
-function handleFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const text = String(reader.result || '');
+function extractClaudeUserText(mc) {
+  if (typeof mc === 'string') {
+    const cleaned = mc.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').trim();
+    if (!cleaned || cleaned.startsWith('<local-command-stdout>')) return '';
+    const cm = cleaned.match(/<command-args>([\s\S]*?)<\/command-args>/);
+    if (cleaned.includes('<command-name>') && (!cm || !cm[1].trim())) return '';
+    return cleaned;
+  }
+  if (Array.isArray(mc)) {
+    const hasToolResult = mc.some(b => b && b.type === 'tool_result');
+    const texts = mc
+      .filter(b => b && b.type === 'text' && typeof b.text === 'string')
+      .map(b => b.text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').trim())
+      .filter(t => t && !t.startsWith('[Request interrupted by user'));
+    if (hasToolResult && texts.length === 0) return '';
+    return texts.join('\n').trim();
+  }
+  return '';
+}
+
+function handleFiles(fileList) {
+  const files = Array.from(fileList || []).filter(Boolean);
+  if (!files.length) return;
+  Promise.all(files.map(f => f.text())).then(texts => {
     const uuids = new Set();
-    const uuidRe = /conversationId[^0-9a-fA-F]{1,10}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
-    let m;
-    while ((m = uuidRe.exec(text)) !== null) uuids.add(m[1]);
+    const claudeSubagents = new Set();
+    let claudeTaskCount = 0;
+    const seenToolIds = new Set();
+    const claudeMsgUsage = new Map();
+    let sawAgy = false, sawClaude = false;
 
     const shortRe = /^(y|yes|ok|okay|lgtm|sure|go|1|a|はい|うん|おk|いいよ|お願い|お願いします|進めて|ぜひ|ぜひぜひ)[!！。.\sｗw]*$/i;
+    const uuidRe = /conversationId[^0-9a-fA-F]{1,10}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
     const lens = [];
-    let shortCnt = 0, fastCnt = 0, heavyFollow = 0, steps = 0, toolsTotal = 0, inTok = 0, cacheTok = 0;
+    let shortCnt = 0, fastCnt = 0, heavyFollow = 0, agySteps = 0, toolsTotal = 0, agyInTok = 0, agyCacheTok = 0;
     const toolMap = {};
-    let prevTs = null, prevTools = 0;
 
-    text.split(/\r?\n/).forEach(line => {
-      if (!line.trim()) return;
-      let obj;
-      try { obj = JSON.parse(line); } catch { return; }
-      const tp = String(obj.type || obj.role || (obj.message && obj.message.role) || '').toUpperCase();
-      const tsRaw = obj.created_at || obj.timestamp || obj.createdAt;
-      const ts = tsRaw ? Date.parse(tsRaw) : null;
+    texts.forEach((text, fIdx) => {
+      let m;
+      uuidRe.lastIndex = 0;
+      while ((m = uuidRe.exec(text)) !== null) uuids.add(m[1]);
 
-      if (tp === 'USER_INPUT' || tp === 'USER' || tp === 'HUMAN') {
-        const rawC = typeof obj.content === 'string' ? obj.content : JSON.stringify(obj.content || obj.message || '');
-        if (rawC.includes('<SYSTEM_MESSAGE>') && !rawC.includes('<USER_REQUEST>')) return;
-        const um = rawC.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/);
-        const utxt = (um ? um[1] : rawC).trim();
-        if (!utxt) return;
-        lens.push(utxt.length);
-        if (utxt.length <= 20 && shortRe.test(utxt)) shortCnt++;
-        if (prevTs && ts && prevTools >= 3) {
-          heavyFollow++;
-          const sec = (ts - prevTs) / 1000;
-          if (sec >= 0 && sec < 30 && utxt.length <= 30) fastCnt++;
+      let prevTs = null, prevTools = 0;
+      text.split(/\r?\n/).forEach((line, lIdx) => {
+        if (!line.trim()) return;
+        let obj;
+        try { obj = JSON.parse(line); } catch { return; }
+        if (obj.isMeta === true) return;
+
+        const rawType = String(obj.type || '').toUpperCase();
+        if (rawType === 'SUMMARY' || rawType === 'FILE-HISTORY-SNAPSHOT' || rawType === 'PROGRESS' || rawType === 'QUEUE-OPERATION') return;
+
+        const isClaudeShape = Boolean(obj.message && typeof obj.message === 'object' && (obj.type === 'user' || obj.type === 'assistant' || obj.sessionId || obj.cwd));
+        const tp = String(obj.type || obj.role || (obj.message && obj.message.role) || '').toUpperCase();
+        const tsRaw = obj.created_at || obj.timestamp || obj.createdAt;
+        const ts = tsRaw ? Date.parse(tsRaw) : null;
+
+        if (isClaudeShape) {
+          sawClaude = true;
+          if (obj.agentId) claudeSubagents.add(String(obj.agentId));
+          const role = String((obj.message && obj.message.role) || tp).toUpperCase();
+          if (role === 'USER' || tp === 'USER') {
+            const utxt = extractClaudeUserText(obj.message.content);
+            if (!utxt) return;
+            lens.push(utxt.length);
+            if (utxt.length <= 20 && shortRe.test(utxt)) shortCnt++;
+            if (prevTs && ts && prevTools >= 3) {
+              heavyFollow++;
+              const sec = (ts - prevTs) / 1000;
+              if (sec >= 0 && sec < 30 && utxt.length <= 30) fastCnt++;
+            }
+            prevTs = null; prevTools = 0;
+          } else if (role === 'ASSISTANT' || tp === 'ASSISTANT') {
+            const msgId = String(obj.message.id || `f${fIdx}_l${lIdx}`);
+            const usage = obj.message.usage || {};
+            const uIn = Number(usage.input_tokens || 0) + Number(usage.cache_creation_input_tokens || 0);
+            const uCache = Number(usage.cache_read_input_tokens || 0);
+            const prevU = claudeMsgUsage.get(msgId) || { inTok: 0, cacheTok: 0 };
+            claudeMsgUsage.set(msgId, {
+              inTok: Math.max(prevU.inTok, uIn),
+              cacheTok: Math.max(prevU.cacheTok, uCache)
+            });
+
+            const blocks = Array.isArray(obj.message.content) ? obj.message.content : [];
+            let lineTools = 0;
+            blocks.forEach((b, bIdx) => {
+              if (!b || b.type !== 'tool_use') return;
+              const tid = String(b.id || `${msgId}_b${bIdx}`);
+              if (seenToolIds.has(tid)) return;
+              seenToolIds.add(tid);
+              const nm = String(b.name || 'tool_use');
+              toolMap[nm] = (toolMap[nm] || 0) + 1;
+              toolsTotal++;
+              lineTools++;
+              if (nm === 'Task' || nm === 'Agent' || nm === 'dispatch_agent') claudeTaskCount++;
+            });
+            prevTs = ts;
+            prevTools += lineTools;
+          }
+          return;
         }
-        prevTs = null; prevTools = 0;
-      } else if (tp === 'PLANNER_RESPONSE' || tp === 'ASSISTANT' || tp === 'MODEL') {
-        steps++;
-        const tcs = Array.isArray(obj.tool_calls) ? obj.tool_calls : [];
-        toolsTotal += tcs.length;
-        tcs.forEach(tc => {
-          const nm = (tc && (tc.name || tc.tool_name)) || 'tool_call';
-          toolMap[nm] = (toolMap[nm] || 0) + 1;
-        });
-        inTok += Number(obj.input_tokens || 0);
-        cacheTok += Number(obj.cache_read_tokens || 0);
-        prevTs = ts;
-        prevTools += tcs.length;
-      }
+
+        if (tp === 'USER_INPUT' || tp === 'USER' || tp === 'HUMAN') {
+          if (tp === 'USER_INPUT') sawAgy = true;
+          const rawC = typeof obj.content === 'string' ? obj.content : JSON.stringify(obj.content || '');
+          if (rawC.includes('<SYSTEM_MESSAGE>') && !rawC.includes('<USER_REQUEST>')) return;
+          const um = rawC.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/);
+          const utxt = (um ? um[1] : rawC).trim();
+          if (!utxt) return;
+          lens.push(utxt.length);
+          if (utxt.length <= 20 && shortRe.test(utxt)) shortCnt++;
+          if (prevTs && ts && prevTools >= 3) {
+            heavyFollow++;
+            const sec = (ts - prevTs) / 1000;
+            if (sec >= 0 && sec < 30 && utxt.length <= 30) fastCnt++;
+          }
+          prevTs = null; prevTools = 0;
+        } else if (tp === 'PLANNER_RESPONSE' || tp === 'ASSISTANT' || tp === 'MODEL') {
+          if (tp === 'PLANNER_RESPONSE') sawAgy = true;
+          agySteps++;
+          const tcs = Array.isArray(obj.tool_calls) ? obj.tool_calls : [];
+          toolsTotal += tcs.length;
+          tcs.forEach(tc => {
+            const nm = (tc && (tc.name || tc.tool_name)) || 'tool_call';
+            toolMap[nm] = (toolMap[nm] || 0) + 1;
+          });
+          agyInTok += Number(obj.input_tokens || 0);
+          agyCacheTok += Number(obj.cache_read_tokens || 0);
+          prevTs = ts;
+          prevTools += tcs.length;
+        }
+      });
     });
+
+    let claudeInTok = 0, claudeCacheTok = 0;
+    claudeMsgUsage.forEach(v => { claudeInTok += v.inTok; claudeCacheTok += v.cacheTok; });
 
     lens.sort((a, b) => a - b);
     const ht = lens.length;
     const med = ht ? lens[Math.floor(ht / 2)] : 0;
     const mean = ht ? Number((lens.reduce((a, b) => a + b, 0) / ht).toFixed(1)) : 0;
+    const inTok = agyInTok + claudeInTok;
+    const cacheTok = agyCacheTok + claudeCacheTok;
     const totalTok = inTok + cacheTok;
+    const steps = agySteps + claudeMsgUsage.size;
+    const subagents = uuids.size + Math.max(claudeSubagents.size, claudeTaskCount);
     const sortedTools = Object.entries(toolMap).sort((a, b) => b[1] - a[1]);
+    const kind = (sawAgy && sawClaude) ? 'Antigravity + Claude Code' : (sawClaude ? 'Claude Code' : 'Antigravity');
+    const nameDesc = files.length === 1 ? files[0].name : `${files.length}ファイル合算`;
 
     render({
-      label: `ローカル診断結果：${file.name}（外部送信ゼロ）`,
+      label: `ローカル診断結果 [${kind}]：${nameDesc}（外部送信ゼロ）`,
       humanTurns: ht,
       medianChars: med,
       meanChars: mean,
@@ -338,13 +428,12 @@ function handleFile(file) {
       fastPct: heavyFollow ? Number(((100 * fastCnt) / heavyFollow).toFixed(1)) : 0,
       plannerSteps: steps,
       toolCalls: toolsTotal,
-      subagents: uuids.size,
+      subagents: subagents,
       totalTokens: totalTok,
       cacheHitPct: totalTok ? Number(((100 * cacheTok) / totalTok).toFixed(1)) : 0,
       tools: sortedTools.length ? sortedTools : [['(ツール記録なし)', 0]]
     });
-  };
-  reader.readAsText(file);
+  });
 }
 
 const dz = document.getElementById('dropzone');
@@ -352,7 +441,7 @@ dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dra
 dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
 dz.addEventListener('drop', e => {
   e.preventDefault(); dz.classList.remove('drag');
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
 });
 
 function shareSummary(btn) {
