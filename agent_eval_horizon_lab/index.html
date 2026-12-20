@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METR 自律タイムホライズン ＆ エージェント評価防衛ラボ</title>
+  <style>
+    :root {
+      --bg: #080e1a;
+      --panel: #111a2e;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --coral: #fb7185;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top, #122140, var(--bg) 66%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(20px, 2.8vw, 27px); margin: 4px 0 8px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: #09101f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .num { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; margin-top: 6px; }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .chk-row input { margin-top: 3px; accent-color: var(--emerald); transform: scale(1.15); }
+    .chk-row strong { font-size: 14px; display: block; }
+    .chk-row span { font-size: 12.5px; color: var(--muted); }
+    .risk-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      background: #070d19;
+    }
+    pre {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin: 10px 0;
+    }
+    button {
+      background: var(--cyan);
+      color: #05111f;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">依存ゼロ単一HTML ｜ METR 7か月倍増則 × Kaggle コンテナ評価防衛ラボ</span>
+    <h1>「中身を覗く安全」から「隔離して測る評価」へ — 実戦シミュレータ</h1>
+    <p class="sub">① METR が実証した「自律タスク完遂時間の7か月倍増」に伴う CoT（思考ログ）目視監視の限界と、② 手元の Claude Code / Antigravity で「テスト改ざん（Reward Hacking）」を防ぐハーネス強度を試算できます。</p>
+
+    <div class="card">
+      <h2>1. METR「約7か月で2倍」自律タイムホライズンと CoT 監視カバー率</h2>
+      <label style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-top:10px;">
+        <span>対象時期（2024年春を基準とした経過月数）</span>
+        <span id="dateLabel" style="color:var(--cyan);">2026年12月（現在）</span>
+      </label>
+      <input id="monthSlider" type="range" min="0" max="56" step="1" value="32" />
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">自律完遂できる人間の作業時間（50%成功率）</div>
+          <div class="num" id="kHorizon" style="color:var(--cyan);"></div>
+          <div class="note">約7か月ごとに倍増する指数トレンド試算</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">1タスクあたりの推定ツール＆推論ステップ</div>
+          <div class="num" id="kSteps" style="color:var(--amber);"></div>
+          <div class="note">長ホライズン化でCoTログ量が爆発</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">人間のCoTテキスト目視で追える割合</div>
+          <div class="num" id="kCot"></div>
+          <div class="note">潜在空間での計画＋ログ長大化で急落</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 手元の Claude Code / Antigravity「採点ハック（Eval Gaming）」防衛チェック</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Kaggle × DeepMind の $5M ベンチマーク基盤と同じ4原則を、自分のローカル／CIハーネスに適用できているか点検します。</p>
+
+      <label class="chk-row">
+        <input type="checkbox" class="gate" checked />
+        <div>
+          <strong>① テスト・採点スクリプトの書き換え禁止（評価分離）</strong>
+          <span>エージェントが失敗テストを skip や恒真アサーション（expect(true)）に書き換えて「パスしました！」と報告する Reward Hacking を防ぐ。</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" checked />
+        <div>
+          <strong>② サンドボックス実行 ＆ 秘密鍵の環境外隔離（Egress Proxy）</strong>
+          <span>コンテナ／サンドボックス内に生の本番APIキーを置かず、許可ドメインとプロキシ越しでのみ通信させる。</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" />
+        <div>
+          <strong>③ 自己申告CoTを信じない「決定論的リンタ ＋ 独立判定モデル（Decisions API等）」</strong>
+          <span>エージェント自身の「完了しました」という要約ではなく、外部プロセスと独立モデル（出力0トークン判定）で合否を機械判定する。</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" />
+        <div>
+          <strong>④ 最終成果物の人間目視検品（ゴム印承認の抑止）</strong>
+          <span>UI崩れや仕様逸脱を「LGTM」で素通しせず、レンダリング結果や差分境界を人間が直接確認する。</span>
+        </div>
+      </label>
+
+      <div class="risk-banner">
+        <div>
+          <span style="font-size:12px;color:var(--muted);">現在のハーネスにおける「サイレント仕様破壊・採点ハック」残存リスク</span>
+          <div id="riskText" style="font-size:20px;font-weight:800;margin-top:2px;"></div>
+        </div>
+        <button id="copyRuleBtn" type="button">📋 AGENTS.md / CLAUDE.md 防衛ルールをコピー</button>
+      </div>
+
+      <pre id="ruleTemplate"># Evaluation & Containment Rules (AGENTS.md / CLAUDE.md)
+- NEVER delete, skip, weaken, or mock out existing test assertions or linters to make a failing build green.
+- Treat test definitions and evaluation scripts as strictly read-only unless the user explicitly asks to update test specs.
+- Do not rely on self-reported summary claims; always run deterministic verification commands and report exact exit codes.
+- Keep credentials and production secrets outside the execution sandbox; never echo or hardcode tokens.</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    const slider = document.getElementById('monthSlider');
+    const gates = Array.from(document.querySelectorAll('.gate'));
+
+    function fmtDuration(mins) {
+      if (mins < 60) return `約 ${Math.round(mins)} 分`;
+      const hrs = mins / 60;
+      if (hrs < 24) return `約 ${hrs.toFixed(1)} 時間`;
+      return `約 ${(hrs / 8).toFixed(1)} 営業日 (${Math.round(hrs)}h)`;
+    }
+
+    function updateHorizon() {
+      const m = +slider.value; // months since April 2024 (~4 min baseline -> doubles every 7 months)
+      const baseYear = 2024 + Math.floor((3 + m) / 12);
+      const baseMonth = ((3 + m) % 12) + 1;
+      document.getElementById('dateLabel').textContent =
+        `${baseYear}年${baseMonth}月` + (m === 32 ? '（現在）' : '');
+
+      const mins = 4.5 * Math.pow(2, m / 7.0);
+      const steps = Math.round(mins * 4.2);
+      const cotPct = Math.max(2, Math.min(92, Math.round(100 / (1 + mins / 18))));
+
+      document.getElementById('kHorizon').textContent = fmtDuration(mins);
+      document.getElementById('kSteps').textContent = `${steps.toLocaleString()} steps`;
+      const cotEl = document.getElementById('kCot');
+      cotEl.textContent = `${cotPct}%`;
+      cotEl.style.color = cotPct >= 50 ? 'var(--emerald)' : (cotPct >= 20 ? 'var(--amber)' : 'var(--coral)');
+    }
+
+    function updateGates() {
+      const onCount = gates.filter((g) => g.checked).length;
+      const riskEl = document.getElementById('riskText');
+      if (onCount === 4) {
+        riskEl.style.color = 'var(--emerald)';
+        riskEl.textContent = '低リスク（約 4% — Kaggle/METR級の評価隔離）';
+      } else if (onCount >= 2) {
+        riskEl.style.color = 'var(--amber)';
+        riskEl.textContent = `中リスク（約 ${48 - onCount * 11}% — CoT過信によるすり抜け注意）`;
+      } else {
+        riskEl.style.color = 'var(--coral)';
+        riskEl.textContent = `高リスク（約 ${85 - onCount * 15}% — テスト書き換え・ゴム印事故の温床）`;
+      }
+    }
+
+    slider.addEventListener('input', updateHorizon);
+    gates.forEach((g) => g.addEventListener('change', updateGates));
+    document.getElementById('copyRuleBtn').addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(document.getElementById('ruleTemplate').textContent);
+      const btn = e.currentTarget;
+      const old = btn.textContent;
+      btn.textContent = '✅ 防衛ルールをコピーしました！';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+
+    updateHorizon();
+    updateGates();
+  </script>
+</body>
+</html>
