@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agy-audit Web Lab — Offline Antigravity &amp; Claude Code Transcript Human Dock</title>
+<style>
+  :root {
+    --bg: #080e1c;
+    --card: #121c34;
+    --card2: #182544;
+    --border: rgba(120, 162, 255, 0.24);
+    --text: #f0f5ff;
+    --muted: #9fb1d9;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #192a5e 0%, var(--bg) 58%);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 64px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 16px; }
+  .top-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .lang-link { color: var(--muted); font-size: 12.5px; text-decoration: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 7px; }
+  .lang-link:hover { color: var(--cyan); border-color: var(--cyan); }
+  .hero {
+    text-align: center; padding: 28px 20px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(59,130,246,0.28));
+    border: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--amber); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38);
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 3vw, 29px); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 780px; margin: 0 auto; }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab {
+    flex: 1; min-width: 240px; padding: 13px 16px; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #0d9488, #2563eb);
+    color: #fff; border-color: rgba(255,255,255,0.35);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 18px; }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+  .dropzone {
+    border: 2px dashed rgba(56,189,248,0.5); border-radius: 16px; padding: 22px;
+    text-align: center; background: rgba(8,14,28,0.62); cursor: pointer;
+    transition: all 0.18s; margin-bottom: 18px;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
+  .dropzone strong { color: var(--cyan); font-size: 15px; }
+  .dropzone p { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; margin-bottom: 18px; }
+  .kpi {
+    background: rgba(8,14,28,0.74); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi-note { font-size: 11.8px; color: var(--muted); margin-top: 4px; }
+
+  .bar-row { margin-bottom: 11px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); border-radius: 999px; }
+
+  pre {
+    background: #060a14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; overflow-x: auto; font-size: 12.6px; color: #dbe7ff;
+    white-space: pre-wrap; margin-bottom: 10px;
+  }
+  .btn {
+    padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff;
+    font-weight: 700; font-size: 13px;
+  }
+  .btn-sec {
+    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn.copied { background: var(--emerald); color: #052014; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row"><a class="lang-link" href="./index.html">日本語版はこちら →</a></div>
+  <div class="hero">
+    <div class="badge">AGY-AUDIT • 100% CLIENT-SIDE OFFLINE TRANSCRIPT AUDITOR</div>
+    <h1>Agent Transcript Human Dock — <code>agy-audit</code> Web Lab</h1>
+    <p>Explore our empirical 15-day root session scorecard (<strong>515.24M tokens &amp; 100 spawned subagents</strong>), or drop your own local <code>transcript.jsonl</code> to audit your <strong>cache hit rate, rubber-stamp approval risk, and subagent amplification</strong> with zero network uploads.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('dock', this)">🩺 515M-Token Empirical Scorecard &amp; Local JSONL Drop-In</button>
+    <button class="tab" onclick="sw('prompts', this)">📋 3 Self-Audit &amp; Rule-Mining Prompts</button>
+  </div>
+
+  <div id="p-dock" class="panel active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2 id="reportTitle">Empirical Preset: 15-Day Root Session (@Pulsar-K Measured Data)</h2>
+          <p class="sub" style="margin-bottom:0;">100% in-browser <code>FileReader</code> processing—zero raw text ever leaves your machine.</p>
+        </div>
+        <button class="btn-sec" type="button" onclick="loadPreset()">🔄 Reset to 515M-Token Preset</button>
+      </div>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInp').click()">
+        <input type="file" id="fileInp" accept=".jsonl,.json,.txt" style="display:none" onchange="handleFile(this.files[0])">
+        <strong>📂 Drop your local transcript.jsonl here (Antigravity / Claude Code) for instant audit</strong>
+        <p>Example: <code>~/.gemini/antigravity/brain/&lt;conversation-id&gt;/.system_generated/logs/transcript.jsonl</code> (Zero server upload)</p>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card" style="background:rgba(8,14,28,0.58); margin-bottom:14px;">
+        <h3 style="font-size:15.5px; margin-bottom:12px;">🛠️ Top Tool Invocations (Observed in Root Session)</h3>
+        <div id="toolBars"></div>
+      </div>
+
+      <button class="btn" type="button" onclick="shareSummary(this)">📋 Copy My agy-audit Scorecard Summary</button>
+    </div>
+  </div>
+
+  <div id="p-prompts" class="panel">
+    <div class="card">
+      <h2>1. Rubber-Stamp &amp; Cognitive Habit Self-Audit Prompt</h2>
+      <p class="sub">Paste 5–10 recent agent turns into Gemini or any LLM to spot blind spots.</p>
+      <pre id="pr1">Act as a rigorous engineering coach and telemetry analyst.
+Below is an excerpt of my recent AI coding agent turns (with sensitive names redacted).
+Diagnose my human-in-the-loop collaboration habits:
+
+1. Rubber-Stamp Risk: Am I approving heavy edits with 1-word replies ("ok", "lgtm", option #1) without verifying edge cases?
+2. Instruction Clarity: Where am I omitting critical constraints or repeatedly hand-correcting the same mistake?
+3. Two Concrete Strengths in how I direct agents.
+4. One High-Leverage Habit to adopt tomorrow.
+
+--- Paste redacted conversation excerpt below ---</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr1', this)">📋 Copy Prompt #1</button>
+    </div>
+
+    <div class="card">
+      <h2>2. AGENTS.md / GEMINI.md Rule-Mining Prompt</h2>
+      <p class="sub">Turn repeated manual corrections into a concise 5-line invariant rule within the 20,000-token rule budget.</p>
+      <pre id="pr2">From the conversation excerpt below, extract up to 5 recurring manual corrections or constraints I had to type repeatedly, and compress them into a 5-line declarative rule block (with clear scope/exceptions) ready to paste into AGENTS.md or GEMINI.md.
+
+--- Paste conversation excerpt below ---</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr2', this)">📋 Copy Prompt #2</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Anti-First-Option-Bias Socratic Design Partner Prompt</h2>
+      <p class="sub">Prevent option-#1 anchoring when designing architectures with AI.</p>
+      <pre id="pr3">Help me design [TOPIC], following these 4 rules strictly:
+1. Do NOT output a finished solution yet.
+2. First ask me at most 2 sharp questions exposing hidden assumptions or failure modes in my request.
+3. Wait for my answers before proposing architectures.
+4. Randomize the order of candidate options so I do not reflexively rubber-stamp Option #1.</pre>
+      <button class="btn" type="button" onclick="copyTxt('pr3', this)">📋 Copy Prompt #3</button>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • 100% Client-Side Offline Processing</div>
+</div>
+
+<script>
+const PRESET = {
+  label: 'Empirical Preset: 15-Day Root Session (@Pulsar-K Measured Data)',
+  humanTurns: 615,
+  medianChars: 48,
+  meanChars: 74.9,
+  shortPct: 1.0,
+  fastPct: 1.0,
+  plannerSteps: 1860,
+  toolCalls: 2183,
+  subagents: 100,
+  totalTokens: 515243836,
+  cacheHitPct: 93.9,
+  tools: [
+    ['run_command', 756],
+    ['read_file', 577],
+    ['edit_file', 289],
+    ['update_focus', 152],
+    ['update_steps', 107],
+    ['invoke_subagent', 97],
+    ['write_file', 87],
+    ['search_web', 86]
+  ]
+};
+
+let currentStats = PRESET;
+
+function sw(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function fmtTokens(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+
+function render(s) {
+  currentStats = s;
+  document.getElementById('reportTitle').textContent = s.label;
+  const sar = s.humanTurns ? (s.toolCalls / s.humanTurns).toFixed(2) : '0.00';
+  const riskLabel = (s.shortPct < 10 && s.fastPct < 10) ? 'Low (Active Visual QA)' : ((s.shortPct < 22) ? 'Watch (Fast Approvals)' : 'High (Rubber-Stamp Alert)');
+  const riskColor = riskLabel.startsWith('Low') ? 'var(--emerald)' : (riskLabel.startsWith('Watch') ? 'var(--amber)' : 'var(--rose)');
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Cumulative Input Tokens</div>
+      <div class="kpi-val" style="color:var(--amber);">${fmtTokens(s.totalTokens)} tok</div>
+      <div class="kpi-note">Context Cache Read Hit Rate: <strong>${s.cacheHitPct}%</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Human Turns &amp; Median Length</div>
+      <div class="kpi-val" style="color:var(--cyan);">${s.humanTurns} <span style="font-size:14.5px;">(med ${s.medianChars} chars)</span></div>
+      <div class="kpi-note">Mean ${s.meanChars} chars / 1-word approval ${s.shortPct}%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Rubber-Stamp Risk Tier</div>
+      <div class="kpi-val" style="color:${riskColor}; font-size:18.5px;">${riskLabel}</div>
+      <div class="kpi-note">&lt;30s no-look approval after heavy work: ${s.fastPct}%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Root Tool Calls &amp; Subagents</div>
+      <div class="kpi-val" style="color:var(--violet);">${s.toolCalls.toLocaleString()} / ${s.subagents} agents</div>
+      <div class="kpi-note">Root amplification ${sar}x (${s.plannerSteps.toLocaleString()} planner steps)</div>
+    </div>
+  `;
+
+  const bars = document.getElementById('toolBars');
+  bars.innerHTML = '';
+  const maxC = s.tools.length ? s.tools[0][1] : 1;
+  s.tools.slice(0, 8).forEach(([name, cnt]) => {
+    const pct = Math.max(3, Math.round((cnt / maxC) * 100));
+    const d = document.createElement('div');
+    d.className = 'bar-row';
+    d.innerHTML = `
+      <div class="bar-head"><code>${name}</code><strong>${cnt.toLocaleString()} calls</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    `;
+    bars.appendChild(d);
+  });
+}
+
+function loadPreset() { render(PRESET); }
+
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    const uuids = new Set();
+    const uuidRe = /conversationId[^0-9a-fA-F]{1,10}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
+    let m;
+    while ((m = uuidRe.exec(text)) !== null) uuids.add(m[1]);
+
+    const shortRe = /^(y|yes|ok|okay|lgtm|sure|go|1|a|ship it|looks good|proceed)[!！。.\s]*$/i;
+    const lens = [];
+    let shortCnt = 0, fastCnt = 0, heavyFollow = 0, steps = 0, toolsTotal = 0, inTok = 0, cacheTok = 0;
+    const toolMap = {};
+    let prevTs = null, prevTools = 0;
+
+    text.split(/\r?\n/).forEach(line => {
+      if (!line.trim()) return;
+      let obj;
+      try { obj = JSON.parse(line); } catch { return; }
+      const tp = String(obj.type || obj.role || (obj.message && obj.message.role) || '').toUpperCase();
+      const tsRaw = obj.created_at || obj.timestamp || obj.createdAt;
+      const ts = tsRaw ? Date.parse(tsRaw) : null;
+
+      if (tp === 'USER_INPUT' || tp === 'USER' || tp === 'HUMAN') {
+        const rawC = typeof obj.content === 'string' ? obj.content : JSON.stringify(obj.content || obj.message || '');
+        if (rawC.includes('<SYSTEM_MESSAGE>') && !rawC.includes('<USER_REQUEST>')) return;
+        const um = rawC.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/);
+        const utxt = (um ? um[1] : rawC).trim();
+        if (!utxt) return;
+        lens.push(utxt.length);
+        if (utxt.length <= 20 && shortRe.test(utxt)) shortCnt++;
+        if (prevTs && ts && prevTools >= 3) {
+          heavyFollow++;
+          const sec = (ts - prevTs) / 1000;
+          if (sec >= 0 && sec < 30 && utxt.length <= 30) fastCnt++;
+        }
+        prevTs = null; prevTools = 0;
+      } else if (tp === 'PLANNER_RESPONSE' || tp === 'ASSISTANT' || tp === 'MODEL') {
+        steps++;
+        const tcs = Array.isArray(obj.tool_calls) ? obj.tool_calls : [];
+        toolsTotal += tcs.length;
+        tcs.forEach(tc => {
+          const nm = (tc && (tc.name || tc.tool_name)) || 'tool_call';
+          toolMap[nm] = (toolMap[nm] || 0) + 1;
+        });
+        inTok += Number(obj.input_tokens || 0);
+        cacheTok += Number(obj.cache_read_tokens || 0);
+        prevTs = ts;
+        prevTools += tcs.length;
+      }
+    });
+
+    lens.sort((a, b) => a - b);
+    const ht = lens.length;
+    const med = ht ? lens[Math.floor(ht / 2)] : 0;
+    const mean = ht ? Number((lens.reduce((a, b) => a + b, 0) / ht).toFixed(1)) : 0;
+    const totalTok = inTok + cacheTok;
+    const sortedTools = Object.entries(toolMap).sort((a, b) => b[1] - a[1]);
+
+    render({
+      label: `Local Audit Result: ${file.name} (Zero Network Upload)`,
+      humanTurns: ht,
+      medianChars: med,
+      meanChars: mean,
+      shortPct: ht ? Number(((100 * shortCnt) / ht).toFixed(1)) : 0,
+      fastPct: heavyFollow ? Number(((100 * fastCnt) / heavyFollow).toFixed(1)) : 0,
+      plannerSteps: steps,
+      toolCalls: toolsTotal,
+      subagents: uuids.size,
+      totalTokens: totalTok,
+      cacheHitPct: totalTok ? Number(((100 * cacheTok) / totalTok).toFixed(1)) : 0,
+      tools: sortedTools.length ? sortedTools : [['(no tool_calls found)', 0]]
+    });
+  };
+  reader.readAsText(file);
+}
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+function shareSummary(btn) {
+  const s = currentStats;
+  const txt = `[agy-audit Transcript Human Dock]\n• Total Input Tokens: ${fmtTokens(s.totalTokens)} (${s.cacheHitPct}% cache hit)\n• Human Turns: ${s.humanTurns} (median ${s.medianChars} chars / ${s.shortPct}% 1-word rubber-stamp)\n• Root Tool Calls: ${s.toolCalls.toLocaleString()} + ${s.subagents} spawned subagents\nhttps://npulsar-droid.github.io/qiita-advent-media-2026/agy_audit/en.html`;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✅ Copied Audit Summary!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+function copyTxt(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✅ Copied Prompt!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+loadPreset();
+</script>
+</body>
+</html>
