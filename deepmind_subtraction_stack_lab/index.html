@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google &amp; DeepMind「4層の引き算AI設計」比較シミュレータ</title>
+  <style>
+    :root {
+      --bg: #080e1a;
+      --panel: #111a2e;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --coral: #fb7185;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top, #10203d, var(--bg) 68%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(20px, 2.8vw, 27px); margin: 4px 0 8px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .num { font-size: 23px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .diff { font-size: 12px; margin-top: 2px; color: var(--emerald); font-weight: 600; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .sliders label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .sliders span { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .layer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .layer.sub-on {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.08);
+    }
+    .layer-info { flex: 1 1 520px; }
+    .layer-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .layer-desc { font-size: 13px; color: var(--muted); }
+    .toggle-btn {
+      min-width: 215px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+    .toggle-btn.on { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border-color: rgba(52, 211, 153, 0.55); }
+    .toggle-btn.off { background: rgba(251, 113, 133, 0.15); color: var(--coral); border-color: rgba(251, 113, 133, 0.48); }
+    .preset-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .preset {
+      background: #0b1324;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset:hover { border-color: var(--cyan); color: var(--cyan); }
+    .hub {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #060b14;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .hub a { color: var(--cyan); text-decoration: none; margin-right: 14px; display: inline-block; margin-top: 4px; }
+    .hub a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">依存ゼロ・ビルドゼロ単一HTML ｜ 12/21 Google DeepMind 東京WS 4層構造ラボ</span>
+    <h1>Google &amp; DeepMind「4層の引き算AI設計」シミュレータ</h1>
+    <p class="sub">各レイヤーを「従来の足し算スタック」と「Google本国流・引き算スタック」で切り替え、応答遅延・API判定コスト・保守ファイル数・単一障害点（SPOF）がどう変化するか体感できます。</p>
+
+    <div class="preset-row">
+      <button class="preset" id="allSub" type="button">✨ 全4層を「Google引き算スタック」にする</button>
+      <button class="preset" id="allLeg" type="button">🧱 全4層を「従来の足し算スタック」に戻す</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">エンドツーエンド応答・処理遅延</div>
+        <div class="num" id="kLatency"></div>
+        <div class="diff" id="dLatency"></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">月間API判定・推論コスト試算</div>
+        <div class="num" id="kCost"></div>
+        <div class="diff" id="dCost"></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">デプロイ＆ビルド所要時間</div>
+        <div class="num" id="kDeploy"></div>
+        <div class="diff" id="dDeploy"></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">中間変換SPOF（故障点）＆設定群</div>
+        <div class="num" id="kSpof"></div>
+        <div class="diff" id="dSpof"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sliders">
+        <div>
+          <label>1リクエストあたりの並列チェック・分類項目数 <span id="qVal">25 問</span></label>
+          <input id="qCount" type="range" min="1" max="500" value="25" />
+        </div>
+        <div>
+          <label>月間リクエスト数（各平均 2,000 入力トークン想定） <span id="reqVal">100,000 回</span></label>
+          <input id="reqCount" type="range" min="10000" max="1000000" step="10000" value="100000" />
+        </div>
+      </div>
+    </div>
+
+    <div id="layersContainer"></div>
+
+    <div class="hub">
+      <strong>🔗 関連する個別レイヤーの実機Webシミュレータ（すべて依存ゼロ・1ファイル Vanilla JS）：</strong><br />
+      <a href="../nobuild_vanilla_js_lab/" target="_blank" rel="noopener">① ビルドなし Vanilla JS 比較ラボ →</a>
+      <a href="../gemini_decision2/" target="_blank" rel="noopener">② Gemini Decision 2 並列判定ラボ →</a>
+      <a href="../phone_duplex_robot_lab/" target="_blank" rel="noopener">④ Live Duplex 1 全二重音声ロボラボ →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    const layers = [
+      {
+        id: 'ui',
+        name: '① UI・デプロイ層',
+        speaker: 'Cloud Run / Firebase AI Logic',
+        on: true,
+        legLabel: '🧱 従来：多層バンドラ + Dockerfile',
+        subLabel: '⚡ 引き算：Vanilla JS + Cloud Run (--no-build)',
+        legDesc: 'package.json・tsconfig・バンドラ・コンテナビルドの5段変換。依存1個の非互換でビルド停止。守るべき境界が設定の海に埋もれる。',
+        subDesc: 'App Check と IAM 境界だけ厳格に固め、フロントは10年互換の標準 Web API 直結。コンパイル 0ms・依存崩壊リスクゼロ。'
+      },
+      {
+        id: 'decision',
+        name: '② 判断・ルーティング層（生成しないAI）',
+        speaker: '12/21 Philipp Schmid 登壇',
+        on: true,
+        legLabel: '🧱 従来：生成LLMでJSON出力 + パース',
+        subLabel: '⚡ 引き算：Gemini Decisions API (出力0トークン)',
+        legDesc: 'Yes/Noや振り分けが欲しいだけなのに自己回帰デコードでJSON文字列を生成。質問数が増えるほど出力トークン課金と遅延が膨張。',
+        subDesc: 'デコード自体を引き算！単一フォワードパス 120〜170ms・出力 $0（共有入力 $0.10/1M）で noul / choice / score 最大1,000問を一括判定。'
+      },
+      {
+        id: 'agent',
+        name: '③ エージェント実行基盤層',
+        speaker: '12/21 Ivan Leo & Philipp Schmid 登壇',
+        on: true,
+        legLabel: '🧱 従来：自前ループサーバー + 秘密鍵同梱',
+        subLabel: '⚡ 引き算：Managed / Remote Agents (AGENTS.md)',
+        legDesc: 'ツール実行ループ・状態永続化・タイムアウト再試行用ワーカーを自前構築。サンドボックス内にAPIキーを置く漏洩リスクも発生。',
+        subDesc: 'Interactions API 1発で隔離Linux環境を起動。仕様は AGENTS.md / SKILL.md で宣言し、秘密鍵は Egress Proxy で環境外に完全分離。'
+      },
+      {
+        id: 'audio',
+        name: '④ 音声・マルチモーダル対話層',
+        speaker: '12/21 Thor Schaeff 登壇',
+        on: true,
+        legLabel: '🧱 従来：STT → テキストLLM → TTS 3段中継',
+        subLabel: '⚡ 引き算：Live API 全二重 / 生音声直結判定',
+        legDesc: '音声認識(STT)で文字起こししてからLLMへ渡し、さらに音声合成(TTS)へ中継。声のトーンが消え、発話中の割り込み停止も遅延。',
+        subDesc: '中間テキスト変換を引き算！生音声のまま Gemini Decision 2 で直接通話ルーティング、対話は Live Duplex 1 で 180ms 割り込み応答。'
+      }
+    ];
+
+    const container = document.getElementById('layersContainer');
+
+    function renderLayers() {
+      container.innerHTML = '';
+      layers.forEach((l) => {
+        const div = document.createElement('div');
+        div.className = 'layer' + (l.on ? ' sub-on' : '');
+        div.innerHTML = `
+          <div class="layer-info">
+            <div class="layer-title">${l.name} <span class="tag">${l.speaker}</span></div>
+            <div class="layer-desc">${l.on ? l.subDesc : l.legDesc}</div>
+          </div>
+          <button type="button" class="toggle-btn ${l.on ? 'on' : 'off'}">${l.on ? l.subLabel : l.legLabel}</button>
+        `;
+        div.querySelector('button').addEventListener('click', () => {
+          l.on = !l.on;
+          renderLayers();
+          calc();
+        });
+        container.appendChild(div);
+      });
+    }
+
+    function calc() {
+      const q = +document.getElementById('qCount').value;
+      const reqs = +document.getElementById('reqCount').value;
+      document.getElementById('qVal').textContent = `${q} 問`;
+      document.getElementById('reqVal').textContent = `${reqs.toLocaleString()} 回`;
+
+      const [ui, dec, agt, aud] = layers.map((l) => l.on);
+
+      // Latency model (ms) for voice/multimodal -> routing -> action
+      const decLat = dec ? Math.round(135 + q * 0.08) : Math.round(780 + q * 26);
+      const audLat = aud ? 180 : 920;
+      const agtLat = agt ? 90 : 340;
+      const baseLat = Math.round(920 + (780 + q * 26) + 340);
+      const curLat = decLat + audLat + agtLat;
+
+      // Monthly cost model (USD): shared 2,000 input tok + q criteria tok
+      const inM = (reqs * (2000 + q * 18)) / 1e6;
+      const outM = (reqs * (40 + q * 24)) / 1e6;
+      const legApiCost = inM * 0.50 + outM * 3.00 + (aud ? 0 : (reqs * 0.004)) + (agt ? 0 : 65);
+      const curApiCost =
+        (dec ? inM * 0.10 : inM * 0.50 + outM * 3.00) +
+        (aud ? (reqs * 0.0008) : (reqs * 0.004)) +
+        (agt ? 12 : 65);
+
+      const deploySec = (ui ? 3 : 68) + (agt ? 2 : 55);
+      const spof = (ui ? 1 : 5) + (dec ? 1 : 3) + (agt ? 1 : 4) + (aud ? 1 : 3);
+
+      document.getElementById('kLatency').textContent = `${curLat.toLocaleString()} ms`;
+      document.getElementById('dLatency').textContent =
+        curLat < baseLat ? `従来比 -${Math.round((1 - curLat / baseLat) * 100)}% 高速化` : '全層が従来構成';
+
+      document.getElementById('kCost').textContent = `$${curApiCost.toFixed(1)} / 月`;
+      document.getElementById('dCost').textContent =
+        curApiCost < legApiCost ? `従来 ($${legApiCost.toFixed(0)}) 比 -${Math.round((1 - curApiCost / legApiCost) * 100)}% 圧縮` : 'JSON出力＋STT中継課金が発生';
+
+      document.getElementById('kDeploy').textContent = `${deploySec} 秒`;
+      document.getElementById('dDeploy').textContent =
+        ui ? 'ビルド工程 0ms（--no-build 直結）' : 'バンドラ＋コンテナビルド待ち';
+
+      document.getElementById('kSpof').textContent = `${spof} 箇所`;
+      document.getElementById('dSpof').textContent =
+        spof <= 6 ? '仕様・安全境界のみに最小化' : '最大15箇所の中間変換レイヤー';
+    }
+
+    document.getElementById('qCount').addEventListener('input', calc);
+    document.getElementById('reqCount').addEventListener('input', calc);
+    document.getElementById('allSub').addEventListener('click', () => { layers.forEach((l) => (l.on = true)); renderLayers(); calc(); });
+    document.getElementById('allLeg').addEventListener('click', () => { layers.forEach((l) => (l.on = false)); renderLayers(); calc(); });
+
+    renderLayers();
+    calc();
+  </script>
+</body>
+</html>
