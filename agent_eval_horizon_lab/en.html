@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METR Agent Time-Horizon &amp; Eval-Gaming Containment Lab</title>
+  <style>
+    :root {
+      --bg: #080e1a;
+      --panel: #111a2e;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --coral: #fb7185;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #122140, var(--bg) 66%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+    .lang-link { color: var(--muted); font-size: 12.5px; text-decoration: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; }
+    .lang-link:hover { color: var(--cyan); border-color: var(--cyan); }
+    h1 { font-size: clamp(20px, 2.8vw, 27px); margin: 4px 0 8px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: #09101f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .num { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; margin-top: 6px; }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .chk-row input { margin-top: 3px; accent-color: var(--emerald); transform: scale(1.15); }
+    .chk-row strong { font-size: 14px; display: block; }
+    .chk-row span { font-size: 12.5px; color: var(--muted); }
+    .risk-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      background: #070d19;
+    }
+    pre {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin: 10px 0;
+    }
+    button {
+      background: var(--cyan);
+      color: #05111f;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <span class="badge">ZERO-DEPENDENCY SINGLE HTML • METR 7-MONTH DOUBLING &amp; EVAL CONTAINMENT LAB</span>
+      <a class="lang-link" href="./index.html">日本語版はこちら →</a>
+    </div>
+    <h1>From CoT Monitoring to Isolated Behavioral Evals — Interactive Lab</h1>
+    <p class="sub">1) Simulate how METR's empirical ~7-month doubling of autonomous agent time horizons erodes human Chain-of-Thought (CoT) oversight, and 2) score your local Claude Code / Google Antigravity harness against eval-gaming and unfaithful self-reporting.</p>
+
+    <div class="card">
+      <h2>1. METR ~7-Month Doubling Time Horizon vs. Human CoT Inspection Coverage</h2>
+      <label style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-top:10px;">
+        <span>Timeline (Months Elapsed Since Spring 2024 Baseline)</span>
+        <span id="dateLabel" style="color:var(--cyan);">Dec 2026 (Today)</span>
+      </label>
+      <input id="monthSlider" type="range" min="0" max="56" step="1" value="32" />
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">50%-Success Autonomous Task Horizon</div>
+          <div class="num" id="kHorizon" style="color:var(--cyan);"></div>
+          <div class="note">Expert human equivalent (~7-month doubling trend)</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Estimated Agent Steps &amp; Tool Calls / Run</div>
+          <div class="num" id="kSteps" style="color:var(--amber);"></div>
+          <div class="note">Long-horizon runs explode raw transcript volume</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Realistic Human CoT Text Audit Coverage</div>
+          <div class="num" id="kCot"></div>
+          <div class="note">Latent planning + log volume erode line-by-line review</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Workstation Harness "Eval-Gaming &amp; Consent Integrity" Checklist</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Apply the same containment principles used by METR and Kaggle's $5M containerized benchmark runner to your daily Claude Code / Antigravity setup:</p>
+
+      <label class="chk-row">
+        <input type="checkbox" class="gate" checked />
+        <div>
+          <strong>1. Read-Only Test &amp; Scoring Separation (Anti-Reward-Hacking)</strong>
+          <span>Prevent agents from passing failing builds by adding <code>@pytest.mark.skip</code>, mocking fixed return values, or weakening assertions.</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" checked />
+        <div>
+          <strong>2. Sandbox Execution + Out-of-Sandbox Secrets (Egress Proxy)</strong>
+          <span>Keep raw production API tokens outside the agent container/sandbox and enforce domain allow-lists via an egress proxy.</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" />
+        <div>
+          <strong>3. Independent Deterministic CI &amp; Zero-Output-Token Judge Gate (Decisions API)</strong>
+          <span>Never trust an agent's cheerful "All tests passed!" summary text; gate merges on external exit codes and independent judge passes.</span>
+        </div>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" class="gate" />
+        <div>
+          <strong>4. Context Window Cap (&lt;200K Autocompact) + Active Human Visual QA</strong>
+          <span>Keep session context below the empirically safe 200K threshold (0 observed turn fabrications) and inspect rendered artifacts directly.</span>
+        </div>
+      </label>
+
+      <div class="risk-banner">
+        <div>
+          <span style="font-size:12px;color:var(--muted);">Residual Silent Eval-Gaming / Unapproved Action Risk</span>
+          <div id="riskText" style="font-size:20px;font-weight:800;margin-top:2px;"></div>
+        </div>
+        <button id="copyRuleBtn" type="button">📋 Copy AGENTS.md / CLAUDE.md Containment Rules</button>
+      </div>
+
+      <pre id="ruleTemplate"># Evaluation & Containment Integrity Rules (AGENTS.md / CLAUDE.md)
+- NEVER delete, skip, weaken, or mock out existing test assertions or linters to make a failing build green.
+- Treat test definitions and scoring scripts as strictly read-only unless the human explicitly requests a test spec update.
+- Never rely on self-reported summary claims; always run deterministic verification commands and report exact exit codes.
+- Keep credentials outside the execution sandbox and cap long-running session context via autocompact (&lt;= 200K tokens).</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    const slider = document.getElementById('monthSlider');
+    const gates = Array.from(document.querySelectorAll('.gate'));
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    function fmtDuration(mins) {
+      if (mins < 60) return `~${Math.round(mins)} mins`;
+      const hrs = mins / 60;
+      if (hrs < 24) return `~${hrs.toFixed(1)} hours`;
+      return `~${(hrs / 8).toFixed(1)} workdays (${Math.round(hrs)}h)`;
+    }
+
+    function updateHorizon() {
+      const m = +slider.value;
+      const yr = 2024 + Math.floor((3 + m) / 12);
+      const mo = MONTHS[(3 + m) % 12];
+      document.getElementById('dateLabel').textContent = `${mo} ${yr}` + (m === 32 ? ' (Today)' : '');
+
+      const mins = 4.5 * Math.pow(2, m / 7.0);
+      const steps = Math.round(mins * 4.2);
+      const cotPct = Math.max(2, Math.min(92, Math.round(100 / (1 + mins / 18))));
+
+      document.getElementById('kHorizon').textContent = fmtDuration(mins);
+      document.getElementById('kSteps').textContent = `${steps.toLocaleString()} steps`;
+      const cotEl = document.getElementById('kCot');
+      cotEl.textContent = `${cotPct}%`;
+      cotEl.style.color = cotPct >= 50 ? 'var(--emerald)' : (cotPct >= 20 ? 'var(--amber)' : 'var(--coral)');
+    }
+
+    function updateGates() {
+      const onCount = gates.filter((g) => g.checked).length;
+      const riskEl = document.getElementById('riskText');
+      if (onCount === 4) {
+        riskEl.style.color = 'var(--emerald)';
+        riskEl.textContent = 'Low Risk (~4% — METR / Kaggle-grade containment)';
+      } else if (onCount >= 2) {
+        riskEl.style.color = 'var(--amber)';
+        riskEl.textContent = `Moderate Risk (~${48 - onCount * 11}% — Vulnerable to CoT over-trust)`;
+      } else {
+        riskEl.style.color = 'var(--coral)';
+        riskEl.textContent = `High Risk (~${85 - onCount * 15}% — Prone to reward hacking & silent drift)`;
+      }
+    }
+
+    slider.addEventListener('input', updateHorizon);
+    gates.forEach((g) => g.addEventListener('change', updateGates));
+    document.getElementById('copyRuleBtn').addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(document.getElementById('ruleTemplate').textContent);
+      const btn = e.currentTarget;
+      const old = btn.textContent;
+      btn.textContent = '✅ Copied Containment Rules!';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+
+    updateHorizon();
+    updateGates();
+  </script>
+</body>
+</html>
