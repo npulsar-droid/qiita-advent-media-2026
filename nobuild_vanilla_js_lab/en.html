@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Build Vanilla JS vs. Heavy Toolchain Simulator (Single 10KB File)</title>
+  <style>
+    :root {
+      --bg: #080e1a;
+      --panel: #111a2e;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --coral: #fb7185;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0f1b33, var(--bg) 65%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .lang-link { color: var(--muted); font-size: 13px; text-decoration: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; }
+    .lang-link:hover { color: var(--cyan); border-color: var(--cyan); }
+    h1 { font-size: clamp(20px, 3vw, 28px); margin: 6px 0 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card.heavy { border-color: rgba(251, 113, 133, 0.45); }
+    .card.zero { border-color: rgba(52, 211, 153, 0.55); box-shadow: 0 0 24px rgba(52, 211, 153, 0.08); }
+    .ctrl { margin-bottom: 14px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .ctrl span.val { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+    .metric:last-child { border-bottom: none; }
+    .metric strong { font-variant-numeric: tabular-nums; }
+    .verdict {
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .verdict h2 { margin: 0 0 6px; font-size: 16px; }
+    .verdict p { margin: 0; font-size: 14px; color: var(--muted); }
+    .prompt-box {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--cyan);
+      color: #06101e;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <span class="badge">ZERO-DEPENDENCY • 0ms BUILD • SINGLE ~10KB HTML FILE</span>
+      <a class="lang-link" href="./index.html">日本語版はこちら →</a>
+    </div>
+    <h1>Zero-Build Vanilla JS vs. Heavy Toolchain Simulator</h1>
+    <p class="sub">Inspect this page's source: zero <code>node_modules</code>, zero bundlers, zero external CDNs. Drag the sliders below to simulate AI coding agent token burn, build tax, and 12-month maintenance risk.</p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="grid" style="margin-bottom:0;">
+        <div class="ctrl">
+          <label>Human Developers on Project <span class="val" id="teamVal">1 (Solo + AI)</span></label>
+          <input id="team" type="range" min="1" max="15" value="1" />
+        </div>
+        <div class="ctrl">
+          <label>Distinct App Screens / Routes <span class="val" id="screensVal">2 screens</span></label>
+          <input id="screens" type="range" min="1" max="40" value="2" />
+        </div>
+        <div class="ctrl">
+          <label>AI Agent Edit Iterations <span class="val" id="turnsVal">25 turns</span></label>
+          <input id="turns" type="range" min="5" max="100" step="5" value="25" />
+        </div>
+        <div class="ctrl">
+          <label>Time Before Next Minor Edit <span class="val" id="monthsVal">9 months</span></label>
+          <input id="months" type="range" min="1" max="24" value="9" />
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdictBox">
+      <h2 id="verdictTitle"></h2>
+      <p id="verdictDesc"></p>
+    </div>
+
+    <div class="grid">
+      <div class="card heavy">
+        <h3 style="margin:0 0 10px;color:var(--coral);font-size:16px;">1. Multi-Layer Toolchain Stack</h3>
+        <div class="metric"><span>Disk &amp; Install Footprint</span><strong id="hDisk"></strong></div>
+        <div class="metric"><span>Files Touched per AI Feature Turn</span><strong id="hFiles"></strong></div>
+        <div class="metric"><span>Cumulative LLM Context Burn</span><strong id="hTokens"></strong></div>
+        <div class="metric"><span>Build + Container Deploy Cycle</span><strong id="hDeploy"></strong></div>
+        <div class="metric"><span><code>npm run build</code> Rot Risk</span><strong id="hRot" style="color:var(--coral)"></strong></div>
+      </div>
+
+      <div class="card zero">
+        <h3 style="margin:0 0 10px;color:var(--emerald);font-size:16px;">2. Zero-Build Vanilla JS + Cloud Run <code>--no-build</code></h3>
+        <div class="metric"><span>Disk &amp; Install Footprint</span><strong id="zDisk"></strong></div>
+        <div class="metric"><span>Files Touched per AI Feature Turn</span><strong id="zFiles"></strong></div>
+        <div class="metric"><span>Cumulative LLM Context Burn</span><strong id="zTokens"></strong></div>
+        <div class="metric"><span>Direct Deploy Cycle (0ms Compile)</span><strong id="zDeploy"></strong></div>
+        <div class="metric"><span>W3C Backward-Compat Break Risk</span><strong id="zRot" style="color:var(--emerald)"></strong></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <span id="promptText">Enforce our specification and security guardrails strictly, and implement the frontend as a zero-build, zero-dependency standard HTML5 / Modern CSS / Vanilla ES Module app.</span>
+      <button id="copyBtn" type="button">Copy Agent Prompt</button>
+    </div>
+  </div>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const inputs = ['team', 'screens', 'turns', 'months'].map($);
+
+    function update() {
+      const team = +$('team').value;
+      const screens = +$('screens').value;
+      const turns = +$('turns').value;
+      const months = +$('months').value;
+
+      $('teamVal').textContent = team === 1 ? '1 (Solo + AI)' : `${team} devs`;
+      $('screensVal').textContent = `${screens} screen${screens > 1 ? 's' : ''}`;
+      $('turnsVal').textContent = `${turns} turns`;
+      $('monthsVal').textContent = `${months} month${months > 1 ? 's' : ''}`;
+
+      const hFiles = Math.min(35, 7 + Math.ceil(screens * 1.4));
+      const zFiles = screens <= 3 ? 1 : Math.min(12, Math.ceil(screens * 0.45));
+
+      const hTokK = Math.round(turns * (28 + hFiles * 2.4));
+      const zTokK = Math.round(turns * (6 + zFiles * 2.1));
+
+      const hRotPct = Math.min(94, Math.round(12 + months * 3.4));
+      const zRotPct = Math.min(4, Math.max(1, Math.round(months * 0.1)));
+
+      $('hDisk').textContent = `${380 + screens * 8} MB (450+ pkgs)`;
+      $('zDisk').textContent = `${10 + screens * 5} KB (0 pkgs)`;
+      $('hFiles').textContent = `${hFiles} files + configs`;
+      $('zFiles').textContent = `${zFiles} file${zFiles > 1 ? 's' : ''} (100% visible)`;
+      $('hTokens').textContent = `~${(hTokK / 1000).toFixed(2)}M tokens`;
+      $('zTokens').textContent = `~${(zTokK / 1000).toFixed(2)}M tokens`;
+      $('hDeploy').textContent = `${55 + screens * 2}s (Bundler + Image)`;
+      $('zDeploy').textContent = `~3s (Direct --no-build)`;
+      $('hRot').textContent = `${hRotPct}% peer/config break chance`;
+      $('zRot').textContent = `<${zRotPct}% (10+ yr W3C stability)`;
+
+      const box = $('verdictBox');
+      if (team >= 5 || screens >= 15) {
+        box.style.borderColor = 'var(--amber)';
+        $('verdictTitle').style.color = 'var(--amber)';
+        $('verdictTitle').textContent = 'Recommended Here: TypeScript + Structured Framework (Next.js / Angular)';
+        $('verdictDesc').textContent = `With ${team} developers and ${screens} screens, strict compile-time type contracts and routing conventions outweigh the bundler and dependency maintenance tax.`;
+      } else {
+        box.style.borderColor = 'var(--emerald)';
+        $('verdictTitle').style.color = 'var(--emerald)';
+        $('verdictTitle').textContent = 'Recommended Here: Zero-Build Vanilla JS + Cloud Run (--no-build) / Firebase AI Logic';
+        $('verdictDesc').textContent = `At ${team === 1 ? 'Solo + AI' : team + ' devs'} and ${screens} screen${screens > 1 ? 's' : ''}, cutting the bundler saves ~${Math.max(10, Math.round((1 - zTokK / hTokK) * 100))}% context token burn, eliminates dependency rot over ${months} months, and ships working software on the first LLM pass.`;
+      }
+    }
+
+    inputs.forEach((el) => el.addEventListener('input', update));
+    $('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('promptText').textContent);
+      $('copyBtn').textContent = 'Copied!';
+      setTimeout(() => { $('copyBtn').textContent = 'Copy Agent Prompt'; }, 1600);
+    });
+    update();
+  </script>
+</body>
+</html>
