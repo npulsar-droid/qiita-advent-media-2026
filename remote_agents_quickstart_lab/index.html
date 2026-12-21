@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity Remote Agents 導入 & AGENTS.md 防衛契約生成ラボ</title>
+<style>
+  :root {
+    --bg: #070e1d;
+    --bg-2: #0b1630;
+    --card: rgba(16, 28, 54, 0.92);
+    --card-2: rgba(10, 19, 39, 0.9);
+    --border: rgba(56, 189, 248, 0.28);
+    --text: #e6f0ff;
+    --muted: #93a8cc;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle at 18% 0%, #122852 0%, var(--bg) 52%, #050a14 100%);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    color: var(--cyan); background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.38);
+  }
+  .lang-link {
+    color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(56,189,248,0.08);
+  }
+  .lang-link:hover { background: rgba(56,189,248,0.2); }
+  header h1 {
+    font-size: clamp(22px, 3.2vw, 34px); line-height: 1.25; margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #fbbf24 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p { color: var(--muted); font-size: 14px; max-width: 820px; margin-bottom: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 20px; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  }
+  .card h2 {
+    font-size: 18px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; color: #f8fbff;
+  }
+  .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  label.fld { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  select, input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: var(--card-2); border: 1px solid rgba(147,168,204,0.3);
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--cyan); }
+  .result-box {
+    background: var(--card-2); border: 1px solid rgba(52,211,153,0.38); border-radius: 12px;
+    padding: 16px; margin-top: 14px;
+  }
+  .result-box.warn { border-color: rgba(251,191,36,0.5); }
+  .result-box.no { border-color: rgba(251,113,133,0.5); }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .ok { background: rgba(52,211,153,0.18); color: var(--emerald); }
+  .warn-pill { background: rgba(251,191,36,0.18); color: var(--amber); }
+  .no-pill { background: rgba(251,113,133,0.18); color: var(--rose); }
+  .code-wrap { position: relative; margin-top: 10px; }
+  pre {
+    background: #050a15; border: 1px solid rgba(147,168,204,0.22); border-radius: 10px;
+    padding: 14px 14px 14px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.55;
+    color: #dbeafe; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border);
+    background: rgba(56,189,248,0.16); color: #e0f2fe; transition: 0.15s;
+  }
+  .btn:hover { background: rgba(56,189,248,0.3); }
+  .btn.copied { background: rgba(52,211,153,0.24); border-color: var(--emerald); color: var(--emerald); }
+  .checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px; font-size: 13px;
+    background: var(--card-2); padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(147,168,204,0.18); cursor: pointer;
+  }
+  .chk input { margin-top: 3px; accent-color: var(--cyan); }
+  .lanes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .lane-btn {
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid rgba(147,168,204,0.3); background: var(--card-2); color: var(--muted);
+    cursor: pointer;
+  }
+  .lane-btn.active { background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff; }
+  .agent-card {
+    background: var(--card-2); border: 1px solid rgba(147,168,204,0.22); border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .agent-card .meta {
+    display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px;
+  }
+  .agent-card .title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; margin-bottom: 3px; }
+  .agent-card .desc { font-size: 12px; color: var(--muted); }
+  .ui-card {
+    background: var(--card-2); border: 1px solid rgba(167,139,250,0.3); border-radius: 12px;
+    padding: 14px;
+  }
+  .ui-card h3 { font-size: 14px; color: var(--violet); margin-bottom: 4px; }
+  .ui-card p { font-size: 12.5px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  footer a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="badge">2026.12.21 • 外部通信ゼロ / Zero-Build Vanilla JS</span>
+    <a class="lang-link" href="./en.html">English Version →</a>
+  </div>
+  <header>
+    <h1>Antigravity Remote Agents 導入 &amp; AGENTS.md 防衛契約生成ラボ</h1>
+    <p>全個人プラン（Free / Plus / Proトライアル / Ultra）へ開放された Hosted Remote Agents を、初期バグや <code>main</code> 汚染から守りながら安全に起動・回収するためのオフライン実戦ツールキットです。</p>
+  </header>
+
+  <section class="card">
+    <h2>① プラン別・入口別 利用資格 &amp; 起動コマンドチェッカー</h2>
+    <p class="sub">ご自身のアカウント区分と利用クライアントを選ぶと、利用可否・最小バージョン要件・すぐ使える起動コマンドを表示します。</p>
+    <div class="grid-2">
+      <div>
+        <label class="fld" for="planSel">アカウントプラン</label>
+        <select id="planSel">
+          <option value="free">Free（無料個人アカウント）</option>
+          <option value="plus">Google AI Plus</option>
+          <option value="pro">Google AI Pro（トライアル含む）</option>
+          <option value="ultra" selected>Google AI Ultra</option>
+          <option value="workspace">Workspace Team / PAYG（業務）</option>
+          <option value="enterprise">Gemini Enterprise / 単独Team無料トライアル</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld" for="surfSel">起動クライアント</label>
+        <select id="surfSel">
+          <option value="web">Web ブラウザ（導入不要）</option>
+          <option value="app">Antigravity App（デスクトップ）</option>
+          <option value="cli" selected>Antigravity CLI（agy）</option>
+        </select>
+      </div>
+    </div>
+    <div id="eligBox" class="result-box"></div>
+  </section>
+
+  <section class="card">
+    <h2>② 実戦バグ回避 <code>AGENTS.md</code> 納品契約 &amp; <code>--no-checkout</code> 回収ジェネレーター</h2>
+    <p class="sub">チェック項目とリポジトリ名を選ぶだけで、クラウド隔離実行の3大トラブル（<code>main</code> 汚染・プレビュー依存混入・対話ハング）を防ぐルールと安全な回収コマンドを生成します。</p>
+    <div class="grid-2">
+      <div>
+        <div class="checks" id="ruleChecks">
+          <label class="chk"><input type="checkbox" data-rule="branch" checked> <span><strong>ブランチ隔離・冪等性</strong>（<code>draft/*</code> / <code>feat/*</code> のみ、<code>main</code> 直 push 禁止）</span></label>
+          <label class="chk"><input type="checkbox" data-rule="cdn" checked> <span><strong>クラウド専用プレビュー依存禁止</strong>（内部スクリプト・未固定外部CDN排除）</span></label>
+          <label class="chk"><input type="checkbox" data-rule="noninteractive" checked> <span><strong>非対話 CLI 徹底</strong>（<code>--non-interactive</code> / <code>--quiet</code> でハング防止）</span></label>
+          <label class="chk"><input type="checkbox" data-rule="secrets" checked> <span><strong>シークレット・EXIF ゼロ</strong>（APIキー・個人パス・メタデータ排除）</span></label>
+          <label class="chk"><input type="checkbox" data-rule="handoff" checked> <span><strong>30行以内 HANDOFF.md 添付</strong>（変更一覧と目視確認ポイントを要約）</span></label>
+        </div>
+        <label class="fld" for="repoInp">GitHub リポジトリ（例: <code>your-org/your-repo</code>）</label>
+        <input id="repoInp" type="text" value="your-org/your-repo" placeholder="org/repo">
+        <div style="margin-top:10px;">
+          <label class="fld" for="branchInp">抽出対象ブランチ / フォルダ（任意）</label>
+          <input id="branchInp" type="text" value="draft/my-feature" placeholder="draft/my-feature">
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label class="fld" style="margin:0;">生成された <code>AGENTS.md</code></label>
+          <button class="btn" id="copyAgents" type="button">📋 AGENTS.md をコピー</button>
+        </div>
+        <div class="code-wrap"><pre id="agentsOut"></pre></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <label class="fld" style="margin:0;">安全な <code>--no-checkout</code> 回収コマンド</label>
+          <button class="btn" id="copyGit" type="button">📋 Gitコマンドをコピー</button>
+        </div>
+        <div class="code-wrap"><pre id="gitOut"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ CLI <code>agy agentview</code>（v1.6.0+）6レーン・トリアージ &amp; UI 刷新プレビュー</h2>
+    <p class="sub">複数エージェントを同時管理する 6 つの自動分類レーンを切り替え体験できます。下に同日整理された App UI 刷新4ポイントもまとめました。</p>
+    <div class="lanes" id="laneBar"></div>
+    <div class="grid-3" id="laneCards"></div>
+    <h3 style="font-size:15px; margin:20px 0 10px; color:#f1f5f9;">同日公開：Antigravity App UI Quality-of-Life 刷新（4要点）</h3>
+    <div class="grid-2">
+      <div class="ui-card">
+        <h3>1. 静かで広いレイアウト</h3>
+        <p>視覚ノイズを抑えた余白重視のキャンバスで、長時間の並列作業や差分読解でも疲れにくい設計に進化。</p>
+      </div>
+      <div class="ui-card">
+        <h3>2. Floating Composer（フローティング入力欄）</h3>
+        <p>サイドパネルを最大化してコードやプレビューを表示中でも、画面を切り替えずにライブ状態を見ながら追撃指示を送信可能。</p>
+      </div>
+      <div class="ui-card">
+        <h3>3. Browser Element Picker（要素ピッカー）</h3>
+        <p>内蔵ブラウザ上の UI 要素を直接クリックし、<code>Add to Chat</code> で DOM 文脈ごとチャットへ即座に添付して修正依頼。</p>
+      </div>
+      <div class="ui-card">
+        <h3>4. パネル間の会話ドラッグ移動</h3>
+        <p>並列で走らせている複数スレッドを、確認したいパネルへドラッグ＆ドロップするだけで即座に再配置。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Part of <a href="https://qiita.com/advent-calendar/2026/gemini-antigravity" target="_blank" rel="noopener noreferrer">Gemini &amp; Antigravity Advent Calendar 2026</a> • 公式一次情報: <a href="https://antigravity.google/docs/changelog" target="_blank" rel="noopener noreferrer">antigravity.google/docs/changelog</a> / <a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">cli/reference</a>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const planMeta = {
+    free: { label: 'Free（無料個人プラン）', ok: true, pill: 'ok', status: '利用可能（展開中）', note: '2026年12月21日より無料プランにも開放されました。初期不安定対策としてまずテスト用リポジトリ＋draft/*ブランチ隔離から試すのが安全です。' },
+    plus: { label: 'Google AI Plus', ok: true, pill: 'ok', status: '利用可能（展開中）', note: '全個人プラン開放の対象です。PCを閉じたままクラウド上の /swarm やブラウザ自動化を実行できます。' },
+    pro: { label: 'Google AI Pro（トライアル含む）', ok: true, pill: 'ok', status: '利用可能（展開中）', note: 'Pro トライアルユーザーも含めて Remote Agents が利用可能になりました。' },
+    ultra: { label: 'Google AI Ultra', ok: true, pill: 'ok', status: '利用可能', note: '最優先・フル機能で利用可能です。昼クラウド並列＋夜ローカル回収のハイブリッド運用に最適です。' },
+    workspace: { label: 'Workspace Team / PAYG（業務）', ok: 'warn', pill: 'warn-pill', status: '管理者設定が必要', note: '対象の Gemini Team プラン・Google Workspace PAYG では、管理者が Gemini 管理コンソールで「Hosted remote agents」を有効化する必要があります（既定はオフ）。' },
+    enterprise: { label: 'Gemini Enterprise / 単独Team無料トライアル', ok: false, pill: 'no-pill', status: '対象外', note: '公式ドキュメント上、単独の Gemini Team 無料トライアルおよび Gemini Enterprise アカウントでは Hosted remote agents は利用できません。' }
+  };
+
+  const surfMeta = {
+    web: { label: 'Web ブラウザ（最小バージョン要件なし）', cmd: 'https://antigravity.google', tip: 'ローカルへのアプリ導入ゼロ。スマホや外出先のブラウザから直接セッションを起動・承認できます。' },
+    app: { label: 'Antigravity App（v2.40.0 以降）', cmd: '# Settings → Application → Remote Agents / クラウドセッションを作成 (v2.40.0+)', tip: 'PCをスリープ・シャットダウンしてもクラウド側で処理が継続します。' },
+    cli: { label: 'Antigravity CLI（v1.5.28 以降 / agentview は v1.6.0+）', cmd: 'agy --remote-agent\n# 並列スプリット管理UIを開く場合 (CLI v1.6.0+):\nagy agentview', tip: 'agy --remote-agent で直接クラウド実行を起動。agy agentview は共有 agy server 上で複数セッションを自動分類します。' }
+  };
+
+  function copyText(text, btn) {
+    const done = () => {
+      const orig = btn.textContent;
+      btn.textContent = '✅ コピー完了';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else { fallbackCopy(text, done); }
+  }
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); cb();
+  }
+
+  function renderElig() {
+    const p = planMeta[document.getElementById('planSel').value];
+    const s = surfMeta[document.getElementById('surfSel').value];
+    const box = document.getElementById('eligBox');
+    box.className = 'result-box' + (p.ok === 'warn' ? ' warn' : p.ok === false ? ' no' : '');
+    box.innerHTML = '';
+    const pill = document.createElement('span');
+    pill.className = 'status-pill ' + p.pill;
+    pill.textContent = p.status + ' — ' + p.label;
+    const desc = document.createElement('p');
+    desc.style.fontSize = '13.5px';
+    desc.style.marginBottom = '8px';
+    desc.textContent = p.note + ' / ' + s.label + '：' + s.tip;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;';
+    const lbl = document.createElement('span');
+    lbl.style.cssText = 'font-size:12px;color:#93a8cc;font-weight:600;';
+    lbl.textContent = '起動コマンド / URL';
+    const btn = document.createElement('button');
+    btn.className = 'btn'; btn.type = 'button'; btn.textContent = '📋 コピー';
+    btn.onclick = () => copyText(s.cmd, btn);
+    row.append(lbl, btn);
+    const pre = document.createElement('pre');
+    pre.style.marginTop = '8px';
+    pre.textContent = s.cmd;
+    box.append(pill, desc, row, pre);
+  }
+
+  const ruleText = {
+    branch: ['ブランチ隔離と冪等性（初期不安定対策）', '- 作業は必ず新規ブランチ `draft/<topic-slug>` または `feat/<topic-slug>` 上で行い、`main` へ直接コミット・push しないこと。\n- タスクは再実行しても壊れない単位に分割し、中間成果物をこまめにコミットすること。'],
+    cdn: ['クラウド専用プレビュー依存・未固定外部CDNの禁止', '- クラウド環境専用のプレビュー補助スクリプトや未固定の外部CDN参照を成果物 HTML に残さないこと。\n- 静的ページ・ツールは標準 HTML / CSS / Vanilla JS のインライン完結を原則とする。'],
+    noninteractive: ['非対話実行の徹底', '- すべての CLI 実行に `--non-interactive` / `--quiet` 等を付与し、標準入力待ちで停止しないこと。'],
+    secrets: ['シークレット・個人情報ゼロ', '- APIキー、アカウントID、個人パス、画像EXIFメタデータを一切コミットしないこと。'],
+    handoff: ['回収用ハンドオフ要約（30行以内）', '- 変更ディレクトリ直下に `README.md` または `HANDOFF.md` を置き、変更ファイル一覧とローカルで目視確認すべき項目を30行以内で記載すること。']
+  };
+
+  function renderContract() {
+    const chks = Array.from(document.querySelectorAll('#ruleChecks input[type="checkbox"]:checked'));
+    const lines = ['# AGENTS.md — Hosted Remote Agents Delivery Contract', ''];
+    if (chks.length === 0) {
+      lines.push('# 最低限1つ以上のガードレール項目を選択してください。');
+    } else {
+      chks.forEach((c, idx) => {
+        const [title, body] = ruleText[c.dataset.rule];
+        lines.push(`${idx + 1}. ${title}\n   ${body.replace(/\n/g, '\n   ')}`);
+      });
+    }
+    document.getElementById('agentsOut').textContent = lines.join('\n');
+
+    const rawRepo = (document.getElementById('repoInp').value.trim() || 'your-org/your-repo').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+    const br = document.getElementById('branchInp').value.trim() || 'draft/my-feature';
+    const dir = br.split('/').pop() || 'my-feature';
+    const gitCmd = [
+      `# 1. 作業ツリーを展開せずGitオブジェクトだけ高速取得`,
+      `git clone --no-checkout https://github.com/${rawRepo}.git /tmp/remote_inbox`,
+      ``,
+      `# 2. 更新日時が新しい順にリモートブランチ一覧を確認`,
+      `git -C /tmp/remote_inbox for-each-ref --sort=-committerdate \\`,
+      `  --format='%(committerdate:iso8601) | %(refname:short) | %(subject)' refs/remotes/origin/`,
+      ``,
+      `# 3. 採用したいディレクトリだけピンポイント抽出して目視確認`,
+      `mkdir -p /tmp/inbox_review`,
+      `git -C /tmp/remote_inbox archive origin/${br} ${dir} | tar -x -C /tmp/inbox_review`
+    ].join('\n');
+    document.getElementById('gitOut').textContent = gitCmd;
+  }
+
+  const lanes = [
+    { key: 'All', label: 'All (すべて)' },
+    { key: 'Pinned', label: '📌 Pinned' },
+    { key: 'Needs you', label: '🟠 Needs you' },
+    { key: 'Working', label: '🔵 Working' },
+    { key: 'Unread', label: '🟢 Unread' },
+    { key: 'Recent', label: '⚪ Recent' },
+    { key: 'Older', label: '📁 Older' }
+  ];
+  const samples = [
+    { lane: 'Pinned', color: '#fbbf24', title: 'Release Audit Harness', desc: '長期運用中のメイン監査スレッド（固定表示）。' },
+    { lane: 'Needs you', color: '#fb923c', title: 'PR #42 Deploy Approval', desc: '外部 push 前の人間承認待ち。ここだけ見れば詰まりを即解消。' },
+    { lane: 'Working', color: '#38bdf8', title: 'Remote: /swarm Docs Lint', desc: 'クラウド隔離環境で3並列のリンク検証を実行中。' },
+    { lane: 'Unread', color: '#34d399', title: 'draft/zero-build-lab', desc: '生成＆構文チェック完了。差分と表示の目視QA待ち。' },
+    { lane: 'Recent', color: '#94a3b8', title: 'CSS Theme Contrast Fix', desc: '先ほどマージ完了した直近タスク。' },
+    { lane: 'Older', color: '#64748b', title: 'Dec-14 Telemetry Setup', desc: 'アーカイブ直前の過去セッション履歴。' }
+  ];
+
+  let activeLane = 'All';
+  function renderLanes() {
+    const bar = document.getElementById('laneBar');
+    const grid = document.getElementById('laneCards');
+    bar.innerHTML = ''; grid.innerHTML = '';
+    lanes.forEach(l => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lane-btn' + (activeLane === l.key ? ' active' : '');
+      b.textContent = l.label;
+      b.onclick = () => { activeLane = l.key; renderLanes(); };
+      bar.appendChild(b);
+    });
+    samples.filter(s => activeLane === 'All' || s.lane === activeLane).forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'agent-card';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.style.color = s.color;
+      meta.textContent = s.lane;
+      const t = document.createElement('div');
+      t.className = 'title';
+      t.textContent = s.title;
+      const d = document.createElement('div');
+      d.className = 'desc';
+      d.textContent = s.desc;
+      card.append(meta, t, d);
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('planSel').onchange = renderElig;
+  document.getElementById('surfSel').onchange = renderElig;
+  document.getElementById('ruleChecks').onchange = renderContract;
+  document.getElementById('repoInp').oninput = renderContract;
+  document.getElementById('branchInp').oninput = renderContract;
+  document.getElementById('copyAgents').onclick = function() { copyText(document.getElementById('agentsOut').textContent, this); };
+  document.getElementById('copyGit').onclick = function() { copyText(document.getElementById('gitOut').textContent, this); };
+
+  renderElig();
+  renderContract();
+  renderLanes();
+})();
+</script>
+</body>
+</html>

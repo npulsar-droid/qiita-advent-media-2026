@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity Remote Agents Quickstart &amp; AGENTS.md Guardrail Lab</title>
+<style>
+  :root {
+    --bg: #070e1d;
+    --card: rgba(16, 28, 54, 0.92);
+    --card-2: rgba(10, 19, 39, 0.9);
+    --border: rgba(56, 189, 248, 0.28);
+    --text: #e6f0ff;
+    --muted: #93a8cc;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #122852 0%, var(--bg) 52%, #050a14 100%);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    color: var(--cyan); background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.38);
+  }
+  .lang-link {
+    color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(56,189,248,0.08);
+  }
+  .lang-link:hover { background: rgba(56,189,248,0.2); }
+  header h1 {
+    font-size: clamp(22px, 3.2vw, 34px); line-height: 1.25; margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #fbbf24 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p { color: var(--muted); font-size: 14px; max-width: 820px; margin-bottom: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 20px; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 6px; color: #f8fbff; }
+  .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  label.fld { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  select, input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: var(--card-2); border: 1px solid rgba(147,168,204,0.3);
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--cyan); }
+  .result-box {
+    background: var(--card-2); border: 1px solid rgba(52,211,153,0.38); border-radius: 12px;
+    padding: 16px; margin-top: 14px;
+  }
+  .result-box.warn { border-color: rgba(251,191,36,0.5); }
+  .result-box.no { border-color: rgba(251,113,133,0.5); }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .ok { background: rgba(52,211,153,0.18); color: var(--emerald); }
+  .warn-pill { background: rgba(251,191,36,0.18); color: var(--amber); }
+  .no-pill { background: rgba(251,113,133,0.18); color: var(--rose); }
+  .code-wrap { position: relative; margin-top: 10px; }
+  pre {
+    background: #050a15; border: 1px solid rgba(147,168,204,0.22); border-radius: 10px;
+    padding: 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.55;
+    color: #dbeafe; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border);
+    background: rgba(56,189,248,0.16); color: #e0f2fe; transition: 0.15s;
+  }
+  .btn:hover { background: rgba(56,189,248,0.3); }
+  .btn.copied { background: rgba(52,211,153,0.24); border-color: var(--emerald); color: var(--emerald); }
+  .checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px; font-size: 13px;
+    background: var(--card-2); padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(147,168,204,0.18); cursor: pointer;
+  }
+  .chk input { margin-top: 3px; accent-color: var(--cyan); }
+  .lanes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .lane-btn {
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid rgba(147,168,204,0.3); background: var(--card-2); color: var(--muted);
+    cursor: pointer;
+  }
+  .lane-btn.active { background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff; }
+  .agent-card {
+    background: var(--card-2); border: 1px solid rgba(147,168,204,0.22); border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .agent-card .meta { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .agent-card .title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; margin-bottom: 3px; }
+  .agent-card .desc { font-size: 12px; color: var(--muted); }
+  .ui-card {
+    background: var(--card-2); border: 1px solid rgba(167,139,250,0.3); border-radius: 12px;
+    padding: 14px;
+  }
+  .ui-card h3 { font-size: 14px; color: var(--violet); margin-bottom: 4px; }
+  .ui-card p { font-size: 12.5px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  footer a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="badge">DEC 21, 2026 • ZERO SERVER UPLOADS / ZERO-BUILD VANILLA JS</span>
+    <a class="lang-link" href="./index.html">日本語版 →</a>
+  </div>
+  <header>
+    <h1>Antigravity Remote Agents Quickstart &amp; AGENTS.md Guardrail Lab</h1>
+    <p>Hosted Remote Agents just rolled out across all personal plans (Free, Plus, Pro Trial, Ultra). Check eligibility, generate an anti-flaky <code>AGENTS.md</code> delivery contract, build a safe <code>--no-checkout</code> Git triage snippet, and preview the 6 CLI <code>agy agentview</code> lanes offline.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Plan &amp; Surface Eligibility Checker</h2>
+    <p class="sub">Pick your account tier and client surface to see verified eligibility, minimum version requirements, and your ready-to-copy launch command.</p>
+    <div class="grid-2">
+      <div>
+        <label class="fld" for="planSel">Account Tier</label>
+        <select id="planSel">
+          <option value="free">Free (Personal)</option>
+          <option value="plus">Google AI Plus</option>
+          <option value="pro">Google AI Pro (incl. Pro Trial)</option>
+          <option value="ultra" selected>Google AI Ultra</option>
+          <option value="workspace">Workspace Team / PAYG (Work)</option>
+          <option value="enterprise">Gemini Enterprise / Standalone Team Free Trial</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld" for="surfSel">Client Surface</label>
+        <select id="surfSel">
+          <option value="web">Web Browser (No Install)</option>
+          <option value="app">Antigravity App (Desktop)</option>
+          <option value="cli" selected>Antigravity CLI (agy)</option>
+        </select>
+      </div>
+    </div>
+    <div id="eligBox" class="result-box"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Anti-Flaky <code>AGENTS.md</code> Contract &amp; <code>--no-checkout</code> Triage Generator</h2>
+    <p class="sub">Guard against early-rollout bugs: prevent dirty <code>main</code> pushes, cloud preview CDN leaks, and hanging stdin prompts—then inspect remote branches cleanly in <code>/tmp</code>.</p>
+    <div class="grid-2">
+      <div>
+        <div class="checks" id="ruleChecks">
+          <label class="chk"><input type="checkbox" data-rule="branch" checked> <span><strong>Branch Isolation &amp; Idempotency</strong> (<code>draft/*</code> / <code>feat/*</code> only, no direct <code>main</code> push)</span></label>
+          <label class="chk"><input type="checkbox" data-rule="cdn" checked> <span><strong>Block Cloud Preview Scripts / Unpinned CDNs</strong> (inline zero-build HTML/CSS/JS)</span></label>
+          <label class="chk"><input type="checkbox" data-rule="noninteractive" checked> <span><strong>Strictly Non-Interactive CLI</strong> (<code>--non-interactive</code> / <code>--quiet</code>)</span></label>
+          <label class="chk"><input type="checkbox" data-rule="secrets" checked> <span><strong>Zero Secrets or EXIF Metadata</strong> (no keys, local paths, or account IDs)</span></label>
+          <label class="chk"><input type="checkbox" data-rule="handoff" checked> <span><strong>30-Line HANDOFF.md</strong> (changed files + local visual QA checklist)</span></label>
+        </div>
+        <label class="fld" for="repoInp">GitHub Repository (e.g. <code>your-org/your-repo</code>)</label>
+        <input id="repoInp" type="text" value="your-org/your-repo" placeholder="org/repo">
+        <div style="margin-top:10px;">
+          <label class="fld" for="branchInp">Target Branch / Directory</label>
+          <input id="branchInp" type="text" value="draft/my-feature" placeholder="draft/my-feature">
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label class="fld" style="margin:0;">Generated <code>AGENTS.md</code></label>
+          <button class="btn" id="copyAgents" type="button">📋 Copy AGENTS.md</button>
+        </div>
+        <div class="code-wrap"><pre id="agentsOut"></pre></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <label class="fld" style="margin:0;">Safe <code>--no-checkout</code> Inspection Commands</label>
+          <button class="btn" id="copyGit" type="button">📋 Copy Git Snippet</button>
+        </div>
+        <div class="code-wrap"><pre id="gitOut"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. CLI <code>agy agentview</code> (v1.6.0+) 6-Lane Triage &amp; UI Refresh Preview</h2>
+    <p class="sub">Filter the 6 automatic triage buckets in <code>agy agentview</code>, and scan the 4 same-day Antigravity App UI quality-of-life highlights.</p>
+    <div class="lanes" id="laneBar"></div>
+    <div class="grid-3" id="laneCards"></div>
+    <h3 style="font-size:15px; margin:20px 0 10px; color:#f1f5f9;">Same-Day Antigravity App UI Refresh (4 Highlights)</h3>
+    <div class="grid-2">
+      <div class="ui-card">
+        <h3>1. Calmer, More Spacious Layout</h3>
+        <p>Reduced visual noise with extra breathing room for long parallel coding and diff-review sessions.</p>
+      </div>
+      <div class="ui-card">
+        <h3>2. Floating Composer</h3>
+        <p>Send follow-up prompts and watch live agent status directly inside maximized side panels without switching views.</p>
+      </div>
+      <div class="ui-card">
+        <h3>3. Browser Element Picker</h3>
+        <p>Click any DOM node inside the built-in browser and pass structured context straight to chat via <code>Add to Chat</code>.</p>
+      </div>
+      <div class="ui-card">
+        <h3>4. Drag Conversations Across Panels</h3>
+        <p>Spatially reorganize parallel threads by dragging active conversations between split panels.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Part of <a href="https://qiita.com/advent-calendar/2026/gemini-antigravity" target="_blank" rel="noopener noreferrer">Gemini &amp; Antigravity Advent Calendar 2026</a> • Official Docs: <a href="https://antigravity.google/docs/changelog" target="_blank" rel="noopener noreferrer">antigravity.google/docs/changelog</a> / <a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">cli/reference</a>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const planMeta = {
+    free: { label: 'Free (Personal)', ok: true, pill: 'ok', status: 'Eligible (Rolling Out)', note: 'Opened to free personal accounts on Dec 21, 2026. Start on a test repo with draft/* branch isolation to guard against early rollout bugs.' },
+    plus: { label: 'Google AI Plus', ok: true, pill: 'ok', status: 'Eligible (Rolling Out)', note: 'Included in the all-personal-plans rollout. Run /swarm and browser automation in the cloud with your laptop closed.' },
+    pro: { label: 'Google AI Pro (incl. Pro Trial)', ok: true, pill: 'ok', status: 'Eligible (Rolling Out)', note: 'Both paid Pro and Pro Trial accounts now have Hosted Remote Agents access.' },
+    ultra: { label: 'Google AI Ultra', ok: true, pill: 'ok', status: 'Eligible', note: 'Full access—ideal for daytime cloud batches paired with fast evening local triage.' },
+    workspace: { label: 'Workspace Team / PAYG (Work)', ok: 'warn', pill: 'warn-pill', status: 'Admin Opt-In Required', note: 'Your Workspace admin must enable "Hosted remote agents" in the Gemini Admin Console (disabled by default).' },
+    enterprise: { label: 'Gemini Enterprise / Standalone Team Free Trial', ok: false, pill: 'no-pill', status: 'Not Eligible', note: 'Official docs exclude standalone Gemini Team free trials and Gemini Enterprise accounts from Hosted remote agents.' }
+  };
+
+  const surfMeta = {
+    web: { label: 'Web Browser (no minimum version)', cmd: 'https://antigravity.google', tip: 'Zero local install—launch and supervise cloud sessions from desktop or mobile browsers.' },
+    app: { label: 'Antigravity App (v2.40.0+)', cmd: '# Open Settings → Application → Launch a cloud / remote agent session (v2.40.0+)', tip: 'Tasks stay alive in Google-managed cloud sandboxes even when your laptop sleeps.' },
+    cli: { label: 'Antigravity CLI (v1.5.28+ / v1.6.0+ for agentview)', cmd: 'agy --remote-agent\n# Open split-pane multi-agent triage UI (CLI v1.6.0+):\nagy agentview', tip: 'Start remote cloud runs with agy --remote-agent and supervise parallel sessions via agy agentview over shared agy server.' }
+  };
+
+  function copyText(text, btn) {
+    const done = () => {
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else { fallbackCopy(text, done); }
+  }
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); cb();
+  }
+
+  function renderElig() {
+    const p = planMeta[document.getElementById('planSel').value];
+    const s = surfMeta[document.getElementById('surfSel').value];
+    const box = document.getElementById('eligBox');
+    box.className = 'result-box' + (p.ok === 'warn' ? ' warn' : p.ok === false ? ' no' : '');
+    box.innerHTML = '';
+    const pill = document.createElement('span');
+    pill.className = 'status-pill ' + p.pill;
+    pill.textContent = p.status + ' — ' + p.label;
+    const desc = document.createElement('p');
+    desc.style.fontSize = '13.5px';
+    desc.style.marginBottom = '8px';
+    desc.textContent = p.note + ' / ' + s.label + ': ' + s.tip;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;';
+    const lbl = document.createElement('span');
+    lbl.style.cssText = 'font-size:12px;color:#93a8cc;font-weight:600;';
+    lbl.textContent = 'Launch Command / URL';
+    const btn = document.createElement('button');
+    btn.className = 'btn'; btn.type = 'button'; btn.textContent = '📋 Copy';
+    btn.onclick = () => copyText(s.cmd, btn);
+    row.append(lbl, btn);
+    const pre = document.createElement('pre');
+    pre.style.marginTop = '8px';
+    pre.textContent = s.cmd;
+    box.append(pill, desc, row, pre);
+  }
+
+  const ruleText = {
+    branch: ['Strict Branch Isolation & Idempotency', '- Always work on a dedicated `draft/<topic-slug>` or `feat/<topic-slug>` branch. Never commit or push directly to `main`.\n- Keep commits incremental and idempotent so interrupted cloud runs can resume cleanly.'],
+    cdn: ['Zero Cloud Preview Scripts or Unpinned External CDNs', '- Never leave cloud-sandbox preview helper scripts or unpinned third-party CDN tags in deliverable HTML files.\n- Prefer self-contained, zero-build HTML / CSS / Vanilla JS for standalone web tools.'],
+    noninteractive: ['Strictly Non-Interactive CLI Execution', '- Pass `--non-interactive` / `--quiet` to all CLI commands so background tasks never block on stdin.'],
+    secrets: ['Zero Secrets or Metadata Leaks', '- Never commit API keys, personal paths, account IDs, or unstripped image EXIF metadata.'],
+    handoff: ['30-Line Handoff Summary', '- Include a concise `HANDOFF.md` or `README.md` (<= 30 lines) in the target folder listing changed files and items needing local visual QA.']
+  };
+
+  function renderContract() {
+    const chks = Array.from(document.querySelectorAll('#ruleChecks input[type="checkbox"]:checked'));
+    const lines = ['# AGENTS.md — Hosted Remote Agents Delivery Contract', ''];
+    if (chks.length === 0) {
+      lines.push('# Select at least one guardrail rule.');
+    } else {
+      chks.forEach((c, idx) => {
+        const [title, body] = ruleText[c.dataset.rule];
+        lines.push(`${idx + 1}. ${title}\n   ${body.replace(/\n/g, '\n   ')}`);
+      });
+    }
+    document.getElementById('agentsOut').textContent = lines.join('\n');
+
+    const rawRepo = (document.getElementById('repoInp').value.trim() || 'your-org/your-repo').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+    const br = document.getElementById('branchInp').value.trim() || 'draft/my-feature';
+    const dir = br.split('/').pop() || 'my-feature';
+    const gitCmd = [
+      `# 1. Fetch remote Git objects into /tmp without touching your working tree`,
+      `git clone --no-checkout https://github.com/${rawRepo}.git /tmp/remote_inbox`,
+      ``,
+      `# 2. List all remote branches sorted by newest commit`,
+      `git -C /tmp/remote_inbox for-each-ref --sort=-committerdate \\`,
+      `  --format='%(committerdate:iso8601) | %(refname:short) | %(subject)' refs/remotes/origin/`,
+      ``,
+      `# 3. Extract only the directory you want to review`,
+      `mkdir -p /tmp/inbox_review`,
+      `git -C /tmp/remote_inbox archive origin/${br} ${dir} | tar -x -C /tmp/inbox_review`
+    ].join('\n');
+    document.getElementById('gitOut').textContent = gitCmd;
+  }
+
+  const lanes = [
+    { key: 'All', label: 'All' },
+    { key: 'Pinned', label: '📌 Pinned' },
+    { key: 'Needs you', label: '🟠 Needs you' },
+    { key: 'Working', label: '🔵 Working' },
+    { key: 'Unread', label: '🟢 Unread' },
+    { key: 'Recent', label: '⚪ Recent' },
+    { key: 'Older', label: '📁 Older' }
+  ];
+  const samples = [
+    { lane: 'Pinned', color: '#fbbf24', title: 'Release Audit Harness', desc: 'Long-running flagship verification thread pinned at top.' },
+    { lane: 'Needs you', color: '#fb923c', title: 'PR #42 Deploy Approval', desc: 'Blocked waiting for human approval before pushing externally.' },
+    { lane: 'Working', color: '#38bdf8', title: 'Remote: /swarm Docs Lint', desc: 'Running 3 parallel link checks inside a cloud sandbox.' },
+    { lane: 'Unread', color: '#34d399', title: 'draft/zero-build-lab', desc: 'Build & syntax checks passed—ready for visual QA.' },
+    { lane: 'Recent', color: '#94a3b8', title: 'CSS Theme Contrast Fix', desc: 'Merged earlier today.' },
+    { lane: 'Older', color: '#64748b', title: 'Dec-14 Telemetry Setup', desc: 'Historical session archive.' }
+  ];
+
+  let activeLane = 'All';
+  function renderLanes() {
+    const bar = document.getElementById('laneBar');
+    const grid = document.getElementById('laneCards');
+    bar.innerHTML = ''; grid.innerHTML = '';
+    lanes.forEach(l => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lane-btn' + (activeLane === l.key ? ' active' : '');
+      b.textContent = l.label;
+      b.onclick = () => { activeLane = l.key; renderLanes(); };
+      bar.appendChild(b);
+    });
+    samples.filter(s => activeLane === 'All' || s.lane === activeLane).forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'agent-card';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.style.color = s.color;
+      meta.textContent = s.lane;
+      const t = document.createElement('div');
+      t.className = 'title';
+      t.textContent = s.title;
+      const d = document.createElement('div');
+      d.className = 'desc';
+      d.textContent = s.desc;
+      card.append(meta, t, d);
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('planSel').onchange = renderElig;
+  document.getElementById('surfSel').onchange = renderElig;
+  document.getElementById('ruleChecks').onchange = renderContract;
+  document.getElementById('repoInp').oninput = renderContract;
+  document.getElementById('branchInp').oninput = renderContract;
+  document.getElementById('copyAgents').onclick = function() { copyText(document.getElementById('agentsOut').textContent, this); };
+  document.getElementById('copyGit').onclick = function() { copyText(document.getElementById('gitOut').textContent, this); };
+
+  renderElig();
+  renderContract();
+  renderLanes();
+})();
+</script>
+</body>
+</html>
