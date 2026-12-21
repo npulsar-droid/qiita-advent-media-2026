@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genie 4 (models/genie-4) Live World Billing Trap &amp; WebRTC Protocol Lab</title>
+<style>
+  :root {
+    --bg: #070d1a;
+    --card: #101b33;
+    --card2: #162445;
+    --border: rgba(112, 165, 255, 0.25);
+    --text: #eef4ff;
+    --muted: #9cb0d9;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #172b5e 0%, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 56px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
+  .topbar {
+    display: flex; justify-content: flex-end; margin-bottom: 10px;
+  }
+  .lang-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    color: var(--cyan); text-decoration: none;
+    background: rgba(16, 27, 51, 0.85); border: 1px solid var(--border);
+  }
+  .lang-link:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+  .hero {
+    padding: 24px 20px; border-radius: 20px; text-align: center;
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.22));
+    border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 13px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em;
+    color: var(--amber); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38);
+    margin-bottom: 8px;
+  }
+  .hero h1 { font-size: clamp(19px, 2.8vw, 27px); margin-bottom: 6px; }
+  .hero p { color: var(--muted); font-size: 13.5px; max-width: 860px; margin: 0 auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(8, 14, 28, 0.72); padding: 2px 6px; border-radius: 5px; font-size: 0.92em; color: var(--cyan);
+  }
+  .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 880px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+  }
+  .card h2 { font-size: 16.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .sub { font-size: 12.8px; color: var(--muted); margin-bottom: 12px; }
+
+  .viewport-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 13px;
+    overflow: hidden; border: 1px solid rgba(56,189,248,0.35); background: #050913;
+    margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+  .hud-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    pointer-events: none;
+  }
+  .pill {
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(7,13,26,0.82); border: 1px solid var(--border); backdrop-filter: blur(4px);
+  }
+  .pill.live { color: var(--emerald); border-color: rgba(52,211,153,0.5); }
+  .pill.leak { color: #fff; background: rgba(225,29,72,0.88); border-color: var(--rose); animation: pulse 0.9s infinite alternate; }
+  .pill.stopped { color: var(--muted); }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.55; } }
+
+  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .key-pad { display: inline-flex; gap: 5px; align-items: center; }
+  .kbtn {
+    width: 36px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-weight: 800; font-size: 13px;
+    cursor: pointer; user-select: none;
+  }
+  .kbtn.held { background: var(--cyan); color: #041221; border-color: #fff; }
+  .btn {
+    padding: 8px 13px; border-radius: 9px; border: 1px solid transparent;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; color: #fff;
+  }
+  .btn-start { background: linear-gradient(135deg, #0284c7, #2563eb); }
+  .btn-detach { background: rgba(244,63,94,0.2); border-color: rgba(251,113,133,0.55); color: #fecdd3; }
+  .btn-detach:hover { background: rgba(244,63,94,0.36); }
+  .btn-complete { background: linear-gradient(135deg, #059669, #10b981); color: #031c12; }
+  .btn-steer {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 11.8px; cursor: pointer;
+  }
+  .btn-steer:hover { border-color: var(--cyan); }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi {
+    background: rgba(7,13,26,0.75); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .kpi-lbl { font-size: 11.2px; color: var(--muted); }
+  .kpi-val { font-size: 21px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .alert-box {
+    border-radius: 11px; padding: 10px 12px; font-size: 12.2px; margin-bottom: 12px;
+    border: 1px solid var(--border); background: rgba(7,13,26,0.7);
+  }
+  .alert-box.danger { border-color: var(--rose); background: rgba(225,29,72,0.16); color: #ffe4e6; }
+  .alert-box.safe { border-color: var(--emerald); background: rgba(16,185,129,0.14); color: #d1fae5; }
+
+  .log-box {
+    background: #040811; border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px; height: 210px; overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #cfe0ff;
+  }
+  .log-line { margin-bottom: 5px; border-bottom: 1px dashed rgba(120,162,255,0.12); padding-bottom: 4px; word-break: break-all; }
+  .tag-tx { color: var(--cyan); font-weight: 700; }
+  .tag-rx { color: var(--emerald); font-weight: 700; }
+  .tag-warn { color: var(--rose); font-weight: 700; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 880px) { .bottom-grid { grid-template-columns: 1fr; } }
+  select, input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  select {
+    background: #070e1e; color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px;
+  }
+  .meter-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 8px 0; }
+  .meter-fill { height: 100%; transition: width 0.15s; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="lang-link" href="./index.html">🇯🇵 日本語版ラボはこちら (Japanese Version)</a>
+  </div>
+
+  <div class="hero">
+    <div class="badge">GENIE 4 LIVE WORLD • ZERO-BUILD PROTOCOL &amp; BILLING SIMULATOR</div>
+    <h1><code>models/genie-4</code> WebRTC Control &amp; $0.101/sec Billing Trap Lab</h1>
+    <p>Built straight from the official <code>genie-4-live-world</code> skill spec: test <strong>WASD + mid-session prompt steering wire events</strong>, experience <strong>why <code>detach()</code> leaks server billing vs <code>await complete()</code></strong>, compare <strong>US / EU / Japan (&lt;150ms) serving clusters</strong>, and pre-flight <strong>WebRTC DataChannel 64KB reference images</strong>—with zero API cost.</p>
+  </div>
+
+  <div class="grid-main">
+    <!-- LEFT: 16:9 24fps WORLD SIMULATOR -->
+    <div class="card">
+      <h2>🌐 16:9 (1280×720 / 24fps) Interactive World Stream &amp; Controls</h2>
+      <p class="sub">Hold physical <code>W</code> <code>A</code> <code>S</code> <code>D</code> keys (or press on-screen buttons) to walk and steer, and inject mid-session <code>input</code> prompts to mutate weather and lighting in real time.</p>
+
+      <div class="viewport-wrap">
+        <canvas id="worldCanvas" width="640" height="360"></canvas>
+        <div class="hud-top">
+          <span class="pill live" id="statusPill">● LIVE STREAM: 24 fps / 5,760 tok/s</span>
+          <span class="pill" id="clusterPill">🇺🇸 US / 🇪🇺 EU / 🇯🇵 JP Cluster: 45ms RTT / 24 fps</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-start" type="button" onclick="startSession()">▶ Start Session (world_setup)</button>
+        <button class="btn btn-detach" type="button" onclick="triggerDetach()">⚠️ Call detach() Only (Billing Leak!)</button>
+        <button class="btn btn-complete" type="button" onclick="triggerComplete()">✅ await complete() (Stop Billing)</button>
+      </div>
+
+      <div class="controls-row" style="justify-content:space-between;">
+        <div class="key-pad">
+          <span style="font-size:12px; color:var(--muted); margin-right:4px;">user_action:</span>
+          <button class="kbtn" id="btn-key_w" data-key="key_w">W</button>
+          <button class="kbtn" id="btn-key_a" data-key="key_a">A</button>
+          <button class="kbtn" id="btn-key_s" data-key="key_s">S</button>
+          <button class="kbtn" id="btn-key_d" data-key="key_d">D</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-steer" type="button" onclick="steerWorld('snow', 'Soft snow begins falling across the alley and lanterns glow gold.')">❄️ Snow + Gold Lanterns (input)</button>
+          <button class="btn-steer" type="button" onclick="steerWorld('dawn', 'Golden sunrise breaks over the canal water and mist clears.')">🌅 Sunrise Glow (input)</button>
+          <button class="btn-steer" type="button" onclick="toggleAudio(this)">🔇 48kHz Foley Audio: OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: BILLING METER & WIRE PROTOCOL LOG -->
+    <div class="card">
+      <h2>💸 Real-Time Billing Meter ($17.50 / 1M video+audio tok)</h2>
+      <p class="sub">240 tokens/frame × 24 fps = <strong>5,760 tokens/sec (~$0.1008/sec = ~$6.05/min)</strong>. Hard 120-second cap per session; no session resumption.</p>
+
+      <div id="trapAlert" class="alert-box">
+        💡 Session active. Click <strong>"⚠️ Call detach() Only"</strong> on the left to see how local video freezes while server-side generation keeps billing up to the 120s cap.
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Server Active Duration (Cap: 120.0s)</div>
+          <div class="kpi-val" id="secVal" style="color:var(--cyan);">0.0 s</div>
+          <div class="kpi-sub" id="coherenceSub">Peak visual coherence: 0–90s</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Cumulative Stream Cost (USD)</div>
+          <div class="kpi-val" id="costVal" style="color:var(--amber);">$0.000</div>
+          <div class="kpi-sub" id="tokSub">0 video tokens (~$6.05/min rate)</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:13.5px; margin-bottom:6px;">📡 Live Interactions (v1beta) Wire Protocol Log</h3>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TOOLS: REGION RTT & 64KB WEBRTC DATACHANNEL CHECKER -->
+  <div class="bottom-grid">
+    <div class="card">
+      <h2>🌏 Serving Cluster Latency (RTT) &amp; FPS Degradation Simulator</h2>
+      <p class="sub">Dedicated Genie 4 serving clusters exist only in the <strong>United States, Western Europe, and Japan (JP)</strong>. Above 150ms adds steering lag; above 333ms degrades frame rate below 24 fps.</p>
+      <select id="regionSel" onchange="updateRegion()">
+        <option value="45|24|🇯🇵 JP Cluster (East Asia Dedicated)">🇯🇵 Japan / East Asia (Dedicated JP Cluster: ~45ms RTT / Full 24 fps)</option>
+        <option value="50|24|🇺🇸 US / 🇪🇺 EU Dedicated Cluster">🇺🇸 North America / 🇪🇺 Western Europe (Dedicated Cluster: ~50ms RTT / Full 24 fps)</option>
+        <option value="220|22|🌏 Non-Cluster Region (>150ms lag)">🌏 Non-Cluster Region (~220ms RTT: &gt;150ms noticeable WASD steering lag)</option>
+        <option value="680|11|🛰️ High-Latency Route (>333ms FPS drop)">🛰️ High-Latency Route (~680ms RTT: &gt;333ms drops stream toward ~11 fps)</option>
+      </select>
+      <div class="alert-box safe" id="regionNote">
+        ✅ <strong>Dedicated Cluster (&lt;150ms RTT)</strong>: US, Western Europe, and East Asia (JP/KR/TW) achieve crisp real-time steering at full <code>24 fps</code> over WebRTC.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📦 WebRTC DataChannel "64KB Cap" Reference Image Checker</h2>
+      <p class="sub">Over WebRTC, <code>world_setup</code> JSON traverses an SCTP <code>RTCDataChannel</code> capped at <strong>65,536 bytes (64 KB)</strong>. Compress <code>reference_image</code> raw JPEGs below <strong>42 KB</strong>.</p>
+      <label style="font-size:12.5px; display:block; margin-bottom:4px;">Raw JPEG Size Estimate: <strong id="rawKbLbl" style="color:var(--cyan);">36.0 KB</strong> (or drop/select a local image below)</label>
+      <input type="range" id="jpegSlider" min="10" max="90" value="36" oninput="checkPayload(Number(this.value))">
+      <div class="meter-bar"><div class="meter-fill" id="payloadBar" style="width:75%; background:var(--emerald);"></div></div>
+      <div class="alert-box safe" id="payloadVerdict"></div>
+      <input type="file" id="imgInp" accept="image/*" style="font-size:12px; color:var(--muted);" onchange="inspectImageFile(this.files[0])">
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • Built with Zero-Dependency Vanilla JS</div>
+</div>
+
+<script>
+const TOKENS_PER_FRAME = 240;
+const USD_PER_M_VIDEO = 17.50;
+const MAX_SEC = 120.0;
+
+let state = {
+  mode: 'live', // 'live' | 'detached_leaking' | 'completed'
+  serverSec: 0,
+  videoTokens: 0,
+  posZ: 0,
+  yaw: 0,
+  theme: 'rain', // 'rain' | 'snow' | 'dawn'
+  rttMs: 45,
+  targetFps: 24,
+  held: new Set(),
+  audioOn: false,
+  audioCtx: null,
+  lastStepSound: 0
+};
+
+const logBox = document.getElementById('logBox');
+function addLog(dir, obj) {
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  const cls = dir === 'TX' ? 'tag-tx' : (dir === 'WARN' ? 'tag-warn' : 'tag-rx');
+  const txt = typeof obj === 'string' ? obj : JSON.stringify(obj);
+  div.innerHTML = `<span class="${cls}">[${dir}]</span> ${txt.replace(/</g, '&lt;')}`;
+  logBox.prepend(div);
+  while (logBox.children.length > 40) logBox.removeChild(logBox.lastChild);
+}
+
+function startSession() {
+  state.mode = 'live';
+  state.serverSec = 0;
+  state.videoTokens = 0;
+  state.held.clear();
+  document.querySelectorAll('.kbtn').forEach(b => b.classList.remove('held'));
+  logBox.innerHTML = '';
+  addLog('RX', 'interactions.create(model="models/genie-4") -> auth_tokens/ephemeral_ok');
+  addLog('TX', {
+    event_type: 'world_setup',
+    world_prompt: { text: 'First-person walk through a lantern-lit Kyoto alley in light rain. Audio: footsteps on wet stone.' }
+  });
+  updateBanner();
+}
+
+function triggerDetach() {
+  if (state.mode !== 'live') return;
+  state.mode = 'detached_leaking';
+  releaseAllKeys();
+  addLog('WARN', 'session.detach() -> Sends interaction.disconnect ONLY. Local video frozen, SERVER BILLING STILL RUNNING!');
+  updateBanner();
+}
+
+function triggerComplete() {
+  if (state.mode === 'completed') return;
+  const wasLeak = state.mode === 'detached_leaking';
+  state.mode = 'completed';
+  releaseAllKeys();
+  addLog('TX', { event_type: 'interaction.complete' });
+  addLog('RX', { event_type: 'interaction.completed', final_billed_seconds: Number(state.serverSec.toFixed(2)) });
+  if (wasLeak) addLog('RX', 'Server-side world generation terminated via cancel/complete.');
+  updateBanner();
+}
+
+function updateBanner() {
+  const pill = document.getElementById('statusPill');
+  const box = document.getElementById('trapAlert');
+  if (state.mode === 'live') {
+    pill.className = 'pill live';
+    pill.textContent = `● LIVE STREAM: ${state.targetFps} fps / 5,760 tok/s`;
+    box.className = 'alert-box';
+    box.innerHTML = '💡 Live: Use WASD to explore. Click <code>detach()</code> vs <code>await complete()</code> to compare server billing teardown behavior.';
+  } else if (state.mode === 'detached_leaking') {
+    pill.className = 'pill leak';
+    pill.textContent = '⚠️ LOCAL DETACHED — SERVER STILL BILLING ($0.101/s)!';
+    box.className = 'alert-box danger';
+    box.innerHTML = '🚨 <strong>BILLING LEAK ACTIVE!</strong> <code>session.detach()</code> (or closing the tab without <code>complete()</code>) only closes the local socket! Your viewport is frozen, yet the server keeps generating tokens up to 120s (~$12.10). Click green <strong>"await complete()"</strong> now!';
+  } else {
+    pill.className = 'pill stopped';
+    pill.textContent = '■ COMPLETED: Billing Stopped Safely';
+    box.className = 'alert-box safe';
+    box.innerHTML = `✅ <strong>Billing Terminated!</strong> <code>await session.complete()</code> emitted <code>interaction.complete</code> and received <code>interaction.completed</code> at exactly <strong>${state.serverSec.toFixed(1)}s ($${((state.videoTokens / 1e6) * USD_PER_M_VIDEO).toFixed(3)})</strong>.`;
+  }
+}
+
+function steerWorld(theme, promptText) {
+  if (state.mode !== 'live') return;
+  setTimeout(() => {
+    state.theme = theme;
+  }, state.rttMs);
+  addLog('TX', { event_type: 'input', content: [{ type: 'text', text: promptText }] });
+}
+
+function sendKeyAction(action, input) {
+  if (state.mode !== 'live') return;
+  addLog('TX', { event_type: 'user_action', action, input });
+  setTimeout(() => {
+    if (action === 'key_down') state.held.add(input);
+    else state.held.delete(input);
+  }, state.rttMs);
+}
+
+const KEY_MAP = { KeyW: 'key_w', KeyA: 'key_a', KeyS: 'key_s', KeyD: 'key_d', ArrowUp: 'key_w', ArrowLeft: 'key_a', ArrowDown: 'key_s', ArrowRight: 'key_d' };
+const localHeld = new Set();
+
+window.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = KEY_MAP[e.code];
+  if (!k || localHeld.has(k) || state.mode !== 'live') return;
+  localHeld.add(k);
+  const btn = document.getElementById('btn-' + k);
+  if (btn) btn.classList.add('held');
+  sendKeyAction('key_down', k);
+});
+
+window.addEventListener('keyup', e => {
+  const k = KEY_MAP[e.code];
+  if (!k || !localHeld.delete(k)) return;
+  const btn = document.getElementById('btn-' + k);
+  if (btn) btn.classList.remove('held');
+  sendKeyAction('key_up', k);
+});
+
+function releaseAllKeys() {
+  localHeld.forEach(k => {
+    const btn = document.getElementById('btn-' + k);
+    if (btn) btn.classList.remove('held');
+    if (state.mode === 'live') addLog('TX', { event_type: 'user_action', action: 'key_up', input: k });
+  });
+  localHeld.clear();
+  state.held.clear();
+}
+window.addEventListener('blur', releaseAllKeys);
+
+document.querySelectorAll('.kbtn').forEach(btn => {
+  const k = btn.dataset.key;
+  const down = e => {
+    e.preventDefault();
+    if (localHeld.has(k) || state.mode !== 'live') return;
+    localHeld.add(k); btn.classList.add('held');
+    sendKeyAction('key_down', k);
+  };
+  const up = () => {
+    if (!localHeld.delete(k)) return;
+    btn.classList.remove('held');
+    sendKeyAction('key_up', k);
+  };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointerleave', up);
+});
+
+function toggleAudio(btn) {
+  state.audioOn = !state.audioOn;
+  if (state.audioOn && !state.audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) state.audioCtx = new AC();
+  }
+  btn.textContent = state.audioOn ? '🔊 48kHz Foley Audio: ON' : '🔇 48kHz Foley Audio: OFF';
+}
+
+function playFootstep() {
+  if (!state.audioOn || !state.audioCtx || state.mode !== 'live') return;
+  const ctx = state.audioCtx;
+  if (ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(135 + Math.random() * 35, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 0.07);
+  gain.gain.setValueAtTime(0.09, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.075);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.08);
+}
+
+function updateRegion() {
+  const [rtt, fps, label] = document.getElementById('regionSel').value.split('|');
+  state.rttMs = Number(rtt);
+  state.targetFps = Number(fps);
+  document.getElementById('clusterPill').textContent = `${label.split(' ')[0]} RTT ${rtt}ms / ${fps} fps`;
+  const note = document.getElementById('regionNote');
+  if (state.rttMs <= 150) {
+    note.className = 'alert-box safe';
+    note.innerHTML = `✅ <strong>RTT ${state.rttMs}ms (&lt;150ms)</strong>: Within a dedicated serving cluster—near-zero steering lag at full <code>24 fps</code>.`;
+  } else if (state.rttMs <= 333) {
+    note.className = 'alert-box';
+    note.innerHTML = `⚠️ <strong>RTT ${state.rttMs}ms (&gt;150ms)</strong>: Noticeable steering delay between WASD keystrokes and rendered world motion.`;
+  } else {
+    note.className = 'alert-box danger';
+    note.innerHTML = `🚨 <strong>RTT ${state.rttMs}ms (&gt;333ms)</strong>: Excessive round-trip latency degrades output stream toward <code>${state.targetFps} fps</code>.`;
+  }
+  updateBanner();
+}
+
+// Billing ticker (10 Hz precision)
+let lastTick = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  const dt = (now - lastTick) / 1000;
+  lastTick = now;
+  if (state.mode === 'live' || state.mode === 'detached_leaking') {
+    state.serverSec = Math.min(MAX_SEC, state.serverSec + dt);
+    state.videoTokens = Math.round(state.serverSec * 24 * TOKENS_PER_FRAME);
+    if (state.serverSec >= MAX_SEC) {
+      state.mode = 'completed';
+      addLog('WARN', 'Reached 120.0s hard session cap (interaction.completed). Session cannot be resumed.');
+      updateBanner();
+    }
+  }
+  const usd = (state.videoTokens / 1e6) * USD_PER_M_VIDEO;
+  document.getElementById('secVal').textContent = state.serverSec.toFixed(1) + ' s';
+  document.getElementById('costVal').textContent = '$' + usd.toFixed(3);
+  document.getElementById('tokSub').textContent = `${state.videoTokens.toLocaleString()} video tokens (~$6.05/min)`;
+  document.getElementById('coherenceSub').textContent = state.serverSec <= 90
+    ? 'Peak visual coherence window (0–90s)'
+    : '⚠️ >90s: Object permanence decay zone (120s cap)';
+}, 100);
+
+// 16:9 Procedural World Canvas Renderer (throttled to state.targetFps)
+const cvs = document.getElementById('worldCanvas');
+const g = cvs.getContext('2d');
+let lastFrame = 0;
+
+function drawWorld(ts) {
+  requestAnimationFrame(drawWorld);
+  const interval = 1000 / state.targetFps;
+  if (ts - lastFrame < interval) return;
+  const dt = Math.min(0.12, (ts - lastFrame) / 1000);
+  lastFrame = ts;
+
+  if (state.mode === 'live') {
+    let moving = false;
+    if (state.held.has('key_w')) { state.posZ += 3.4 * dt; moving = true; }
+    if (state.held.has('key_s')) { state.posZ -= 2.4 * dt; moving = true; }
+    if (state.held.has('key_a')) { state.yaw -= 1.3 * dt; moving = true; }
+    if (state.held.has('key_d')) { state.yaw += 1.3 * dt; moving = true; }
+    if (moving && ts - state.lastStepSound > 330) {
+      state.lastStepSound = ts;
+      playFootstep();
+    }
+  }
+
+  const w = cvs.width, h = cvs.height;
+  const cx = w * 0.5 - Math.sin(state.yaw) * 140;
+  const hz = h * 0.46;
+
+  // Sky gradient by steered theme
+  const sky = g.createLinearGradient(0, 0, 0, hz);
+  if (state.theme === 'dawn') {
+    sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.65, '#c2410c'); sky.addColorStop(1, '#fbbf24');
+  } else if (state.theme === 'snow') {
+    sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#334155');
+  } else {
+    sky.addColorStop(0, '#050b18'); sky.addColorStop(1, '#162a4a');
+  }
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, hz);
+
+  // Wet cobblestone / canal floor
+  const flr = g.createLinearGradient(0, hz, 0, h);
+  flr.addColorStop(0, state.theme === 'dawn' ? '#451a03' : '#0b1528');
+  flr.addColorStop(1, state.theme === 'snow' ? '#1e293b' : '#040812');
+  g.fillStyle = flr;
+  g.fillRect(0, hz, w, h - hz);
+
+  // Perspective alley grid & lanterns
+  g.strokeStyle = state.theme === 'dawn' ? 'rgba(251,191,36,0.32)' : 'rgba(56,189,248,0.26)';
+  g.lineWidth = 1.2;
+  for (let i = -8; i <= 8; i++) {
+    g.beginPath();
+    g.moveTo(cx + i * 8, hz);
+    g.lineTo(cx + i * 95, h);
+    g.stroke();
+  }
+  const phase = ((state.posZ % 1) + 1) % 1;
+  for (let d = 0; d < 12; d++) {
+    const z = d + (1 - phase);
+    if (z < 0.25) continue;
+    const py = hz + (h - hz) / z;
+    g.beginPath();
+    g.moveTo(0, py); g.lineTo(w, py);
+    g.stroke();
+
+    // Wooden alley pillars + glowing lanterns
+    const spread = 250 / z;
+    const ph = 150 / z;
+    [-1, 1].forEach(side => {
+      const lx = cx + side * spread;
+      g.fillStyle = 'rgba(15,23,42,0.88)';
+      g.fillRect(lx - (10 / z), py - ph, 20 / z, ph);
+      const glowR = Math.max(3, 18 / z);
+      const lg = g.createRadialGradient(lx, py - ph * 0.72, 1, lx, py - ph * 0.72, glowR * 2.2);
+      lg.addColorStop(0, '#fffbeb');
+      lg.addColorStop(0.4, state.theme === 'rain' ? '#38bdf8' : '#f59e0b');
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lg;
+      g.beginPath();
+      g.arc(lx, py - ph * 0.72, glowR * 2.2, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+
+  // Weather particles (rain or snow)
+  g.fillStyle = state.theme === 'snow' ? 'rgba(255,255,255,0.8)' : 'rgba(125,211,252,0.45)';
+  for (let p = 0; p < 48; p++) {
+    const px = ((p * 97 + Math.floor(ts * (state.theme === 'snow' ? 0.03 : 0.08))) % w);
+    const py = ((p * 53 + Math.floor(ts * (state.theme === 'snow' ? 0.06 : 0.28))) % h);
+    if (state.theme === 'snow') {
+      g.beginPath(); g.arc(px, py, 2.1, 0, Math.PI * 2); g.fill();
+    } else if (state.theme === 'rain') {
+      g.fillRect(px, py, 1.3, 11);
+    }
+  }
+
+  if (state.mode === 'detached_leaking') {
+    g.fillStyle = 'rgba(7,13,26,0.75)';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fda4af';
+    g.font = 'bold 17px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('LOCAL SOCKET DETACHED (Viewport Frozen)', w / 2, h / 2 - 10);
+    g.fillStyle = '#fbbf24';
+    g.font = 'bold 14px sans-serif';
+    g.fillText('Server-side world generation & $0.101/sec billing STILL RUNNING!', w / 2, h / 2 + 16);
+  }
+}
+
+// 64KB WebRTC DataChannel Payload Checker
+function checkPayload(rawKb, customName) {
+  document.getElementById('rawKbLbl').textContent = `${rawKb.toFixed(1)} KB` + (customName ? ` (${customName})` : '');
+  const rawBytes = Math.round(rawKb * 1024);
+  const base64Bytes = Math.ceil(rawBytes / 3) * 4;
+  const jsonOverhead = 290;
+  const totalBytes = base64Bytes + jsonOverhead;
+  const limit = 65536;
+  const pct = Math.min(100, Math.round((totalBytes / limit) * 100));
+  const bar = document.getElementById('payloadBar');
+  const box = document.getElementById('payloadVerdict');
+  bar.style.width = pct + '%';
+
+  if (totalBytes < 60000) {
+    bar.style.background = 'var(--emerald)';
+    box.className = 'alert-box safe';
+    box.innerHTML = `✅ <strong>WebRTC Safe!</strong> Base64 + JSON envelope: <strong>${totalBytes.toLocaleString()} / 65,536 bytes (${pct}%)</strong>. Fits cleanly inside <code>RTCDataChannel</code>.`;
+  } else if (totalBytes < limit) {
+    bar.style.background = 'var(--amber)';
+    box.className = 'alert-box';
+    box.innerHTML = `⚠️ <strong>Borderline!</strong> Total JSON payload: <strong>${totalBytes.toLocaleString()} / 65,536 bytes (${pct}%)</strong>. Long prompts could overflow—compress raw JPEG below <strong>42 KB</strong>.`;
+  } else {
+    bar.style.background = 'var(--rose)';
+    box.className = 'alert-box danger';
+    box.innerHTML = `💥 <strong>APIWebRTCError (&gt;64KB Cap Exceeded)!</strong> Total JSON: <strong>${totalBytes.toLocaleString()} bytes (&gt; 65,536)</strong>. Downscale to <code>1280×720</code> or <code>640×360</code> JPEG (&lt;42 KB raw) or switch to <code>transport: "websocket"</code>.`;
+  }
+}
+
+function inspectImageFile(file) {
+  if (!file) return;
+  const kb = file.size / 1024;
+  document.getElementById('jpegSlider').value = Math.min(90, Math.max(10, Math.round(kb)));
+  checkPayload(kb, file.name);
+}
+
+checkPayload(36);
+startSession();
+requestAnimationFrame(drawWorld);
+</script>
+</body>
+</html>
