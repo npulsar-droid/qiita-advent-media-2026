@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Antigravity Mobile App — Eligibility, Dual-Engine Router &amp; Pocket Guardrail Lab</title>
+<style>
+  :root {
+    --bg: #060b16;
+    --card: #0f1a30;
+    --card2: #152444;
+    --border: rgba(96, 165, 250, 0.25);
+    --text: #eef4ff;
+    --muted: #9bb0d8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #162b5b 0%, var(--bg) 62%);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 56px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 16px; }
+  .topbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .lang-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    color: var(--cyan); text-decoration: none;
+    background: rgba(15, 26, 48, 0.88); border: 1px solid var(--border);
+  }
+  .lang-link:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+
+  .hero {
+    padding: 24px 20px; border-radius: 20px; text-align: center;
+    background: linear-gradient(135deg, rgba(56,189,248,0.17), rgba(52,211,153,0.14));
+    border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 13px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em;
+    color: var(--cyan); background: rgba(56,189,248,0.13); border: 1px solid rgba(56,189,248,0.38);
+    margin-bottom: 8px;
+  }
+  .hero h1 { font-size: clamp(19px, 2.8vw, 27px); margin-bottom: 6px; }
+  .hero p { color: var(--muted); font-size: 13.5px; max-width: 860px; margin: 0 auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(6, 11, 22, 0.78); padding: 2px 6px; border-radius: 5px; font-size: 0.92em; color: var(--cyan);
+  }
+
+  .grid-two { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .grid-two { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+  }
+  .card h2 { font-size: 16.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .sub { font-size: 12.8px; color: var(--muted); margin-bottom: 14px; }
+
+  .field-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  select {
+    width: 100%; background: #070e1e; color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; font-size: 13px; margin-bottom: 11px;
+  }
+  select:focus { outline: none; border-color: var(--cyan); }
+
+  .verdict-box {
+    border-radius: 12px; padding: 13px 14px; font-size: 12.8px; margin-top: 6px;
+    border: 1px solid var(--border); background: rgba(6,11,22,0.72);
+  }
+  .verdict-box.pass { border-color: var(--emerald); background: rgba(16,185,129,0.14); color: #d1fae5; }
+  .verdict-box.warn { border-color: var(--amber); background: rgba(245,158,11,0.15); color: #fef3c7; }
+  .verdict-box.fail { border-color: var(--rose); background: rgba(225,29,72,0.16); color: #ffe4e6; }
+
+  .store-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .store-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    text-decoration: none; color: #041221; background: var(--cyan);
+  }
+  .store-btn.secondary {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+  }
+  .store-btn.secondary:hover { border-color: var(--cyan); }
+
+  .wf-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+  .wf-btn {
+    text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 12.6px; font-weight: 600;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .wf-btn:hover { border-color: var(--cyan); }
+  .wf-btn.active {
+    border-color: var(--cyan); background: rgba(56,189,248,0.16);
+  }
+
+  .route-card {
+    background: rgba(6,11,22,0.78); border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+  }
+  .engine-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .engine-pill.cloud { background: rgba(56,189,248,0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+  .engine-pill.local { background: rgba(52,211,153,0.18); color: var(--emerald); border: 1px solid rgba(52,211,153,0.45); }
+  .route-meta { font-size: 12.4px; color: var(--muted); margin-top: 6px; }
+  .route-meta strong { color: var(--text); }
+
+  .guard-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .guard-grid { grid-template-columns: 1fr; } }
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px;
+    border-radius: 10px; background: var(--card2); border: 1px solid var(--border);
+    margin-bottom: 8px; font-size: 12.5px; cursor: pointer;
+  }
+  .chk-item input { margin-top: 3px; accent-color: var(--cyan); }
+  pre {
+    background: #040811; border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px; color: #d6e4ff; overflow-x: auto; white-space: pre-wrap;
+    margin-bottom: 10px;
+  }
+  .copy-btn {
+    padding: 8px 15px; border-radius: 9px; border: none; cursor: pointer;
+    font-size: 12.5px; font-weight: 800; background: linear-gradient(135deg, #059669, #10b981); color: #031c12;
+  }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="lang-link" href="./index.html">🇯🇵 日本語版ラボはこちら (Japanese Version)</a>
+  </div>
+
+  <div class="hero">
+    <div class="badge">GOOGLE ANTIGRAVITY MOBILE • ZERO-BUILD DIAGNOSTIC &amp; ROUTING LAB</div>
+    <h1>Antigravity Mobile App (<code>iOS 26+</code> / <code>Android 14+</code>) Mission Control Lab</h1>
+    <p>Verify <strong>official store IDs &amp; account/region eligibility</strong>, route pocket workflows between <strong><code>Remote Agents (☁️)</code> and <code>Remote Control (💻)</code></strong>, and generate a <strong>mobile anti-rubber-stamp <code>AGENTS.md</code> policy</strong>—tested over live 4G with zero external dependencies.</p>
+  </div>
+
+  <div class="grid-two">
+    <!-- TOOL 1: OFFICIAL APP VERIFIER & ELIGIBILITY CHECKER -->
+    <div class="card">
+      <h2>🛡️ 1. Official Store Verifier &amp; Eligibility Checker</h2>
+      <p class="sub">Avoid launch-week App Store keyword search lag and check all four platform, account, and regional gates before signing in.</p>
+
+      <label class="field-lbl" for="osSel">Device &amp; OS Floor</label>
+      <select id="osSel" onchange="evaluateEligibility()">
+        <option value="ios26">iPhone / iPad — iOS 26+ or iPadOS 26+ (Native SwiftUI Split View)</option>
+        <option value="android14">Android Phone / Foldable — Android 14+ (API 34+, Material 3 Foldable)</option>
+        <option value="ios_old">iPhone / iPad — iOS 25 or earlier</option>
+        <option value="android_old">Android 13 (API 33) or earlier</option>
+      </select>
+
+      <label class="field-lbl" for="acctSel">Google Account Tier</label>
+      <select id="acctSel" onchange="evaluateEligibility()">
+        <option value="personal">Personal Google Account (Free / Plus / Pro / Ultra)</option>
+        <option value="workspace">Google Workspace (Team Standard / Team Premium / PAYG — Admin Enabled)</option>
+        <option value="enterprise">Gemini Enterprise Account</option>
+      </select>
+
+      <label class="field-lbl" for="regSel">Region &amp; Active VPN Exit Node</label>
+      <select id="regSel" onchange="evaluateEligibility()">
+        <option value="supported">US / Japan / Canada / APAC / LATAM (No EEA, UK, or Swiss VPN)</option>
+        <option value="eea_vpn">Traveling or Routing VPN Exit Node Through EEA / UK / Switzerland</option>
+        <option value="eea_acct">EEA / UK / Switzerland Google Account Country Association</option>
+      </select>
+
+      <label class="field-lbl" for="routeSel">App Store Discovery Method</label>
+      <select id="routeSel" onchange="evaluateEligibility()">
+        <option value="direct">Direct Official Portal / Canonical ID (Google • id6825611661)</option>
+        <option value="search">App Store Keyword Search ("antigravity")</option>
+      </select>
+
+      <div id="eligVerdict" class="verdict-box pass"></div>
+
+      <div class="store-links">
+        <a class="store-btn" href="https://antigravity.google/mobile" target="_blank" rel="noopener">Official Mobile Portal</a>
+        <a class="store-btn secondary" href="https://apps.apple.com/app/id6825611661" target="_blank" rel="noopener">App Store (id6825611661)</a>
+        <a class="store-btn secondary" href="https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity" target="_blank" rel="noopener">Google Play (Official)</a>
+      </div>
+    </div>
+
+    <!-- TOOL 2: REMOTE AGENTS VS REMOTE CONTROL ROUTER -->
+    <div class="card">
+      <h2>🧭 2. <code>Remote Agents (☁️)</code> vs <code>Remote Control (💻)</code> Router</h2>
+      <p class="sub">Select a real-world mobile scenario to see which engine Antigravity Mobile uses and how networking, auth, and previews behave.</p>
+
+      <div class="wf-list" id="wfList">
+        <button type="button" class="wf-btn active" onclick="selectWorkflow(0)">1. Commuter Bug Fix (Laptop Powered Off in Backpack)</button>
+        <button type="button" class="wf-btn" onclick="selectWorkflow(1)">2. Live 4G Walk: Approving &amp; Steering a Running Desktop Session</button>
+        <button type="button" class="wf-btn" onclick="selectWorkflow(2)">3. Checking a UI Tweak via Browser Subagent &amp; localhost Preview</button>
+        <button type="button" class="wf-btn" onclick="selectWorkflow(3)">4. Parallel Docs / Test Refactor Across 3 GitHub Branches</button>
+        <button type="button" class="wf-btn" onclick="selectWorkflow(4)">5. Local GPU / Hardware Bus / Private Workstation MCP Task</button>
+      </div>
+
+      <div class="route-card" id="routeDetail"></div>
+    </div>
+  </div>
+
+  <!-- TOOL 3: MOBILE ANTI-RUBBER-STAMP AGENTS.MD GENERATOR -->
+  <div class="card">
+    <h2>📝 3. Mobile Anti-Rubber-Stamp <code>AGENTS.md</code> Guard Generator</h2>
+    <p class="sub">Prevent distracted 6-inch-screen tap accidents. Toggle the rules below to generate a drop-in pocket-review policy for your repository's <code>AGENTS.md</code>.</p>
+
+    <div class="guard-grid">
+      <div>
+        <label class="chk-item">
+          <input type="checkbox" id="g1" checked onchange="renderGuard()">
+          <span><strong>3-Line Pocket Blast-Radius Summary</strong><br><span style="color:var(--muted);">Require target binary, touched files/endpoints, and rollback command before any approval prompt.</span></span>
+        </label>
+        <label class="chk-item">
+          <input type="checkbox" id="g2" checked onchange="renderGuard()">
+          <span><strong>Atomic Single-Command Approvals</strong><br><span style="color:var(--muted);">Forbid chaining mutating or network steps behind <code>&amp;&amp;</code> or <code>;</code> in a single mobile approval card.</span></span>
+        </label>
+        <label class="chk-item">
+          <input type="checkbox" id="g3" checked onchange="renderGuard()">
+          <span><strong>Sandbox Pre-Verification Before Push Alert</strong><br><span style="color:var(--muted);">Run linters and unit tests inside the sandbox first so push notifications only fire on clean diffs.</span></span>
+        </label>
+        <label class="chk-item">
+          <input type="checkbox" id="g4" checked onchange="renderGuard()">
+          <span><strong>Production / Destructive Freeze Keyword</strong><br><span style="color:var(--muted);">Require explicit typed confirmation (not a one-tap button) before production deploys or deletions.</span></span>
+        </label>
+      </div>
+
+      <div>
+        <pre id="guardOut"></pre>
+        <button type="button" class="copy-btn" id="copyBtn" onclick="copyGuard()">📋 Copy AGENTS.md Policy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Gemini &amp; Antigravity Advent Calendar 2026 • Zero-Dependency Vanilla JS Diagnostic Lab</div>
+</div>
+
+<script>
+const WORKFLOWS = [
+  {
+    engine: 'cloud',
+    badge: '☁️ Engine: Remote Agents (Google-Managed Cloud Sandbox)',
+    arch: 'Phone (4G/5G/Wi-Fi) -> Google Cloud Isolated Sandbox VM -> GitHub Repo (via In-App GitHub OAuth)',
+    why: 'Your laptop stays completely powered off. Personal Google Accounts can authorize GitHub OAuth directly inside the mobile app, spin up a clean cloud sandbox, review syntax-highlighted unified diffs one-handed, and receive a push alert only when tests finish or input is needed.',
+    tip: 'Ensure your repo includes deterministic bootstrap/test commands in AGENTS.md so the fresh cloud VM can self-verify without local dotfiles.'
+  },
+  {
+    engine: 'local',
+    badge: '💻 Engine: Remote Control (Encrypted WebRTC to Workstation)',
+    arch: 'Phone (Live 4G/5G) <-> Encrypted WebRTC + Biometric Gate (Face ID / Touch ID) <-> Active Desktop Workstation',
+    why: 'Field-tested over live 4G: if Desktop Remote Control is already enabled on your Google Account, signing into the mobile app instantly syncs All devices and historical threads with zero extra QR scan, zero VPN, and zero port forwarding—while leaking zero mobile telemetry into the agent prompt.',
+    tip: 'Keep your desktop awake (Settings > Keep computer awake) when stepping out so the WebRTC peer remains reachable.'
+  },
+  {
+    engine: 'local',
+    badge: '💻 Engine: Remote Control (Live Browser Stream + Forwarded localhost)',
+    arch: 'Desktop localhost / Browser Subagent -> Encrypted WebRTC Stream -> Interactive Mobile Viewport + Human Handoff',
+    why: 'Antigravity Mobile streams live browser subagent activity and forwards your workstation localhost preview straight to your phone, allowing visual UI verification and interactive human handoff without deploying a staging build.',
+    tip: 'Pair visual preview checks with inline diff comments right from the mobile review sheet.'
+  },
+  {
+    engine: 'cloud',
+    badge: '☁️ Engine: Remote Agents (Parallel Cloud Fan-Out)',
+    arch: 'Unified "All devices" Switcher (Running / Unread / Pinned) -> 3 Independent Cloud Sandbox VMs',
+    why: 'Dispatch multiple isolated cloud agents across separate branches simultaneously without thrashing a single local working tree or draining laptop battery, then triage completed diffs from the Unread filter.',
+    tip: 'Pin long-running threads in the mobile dashboard so priority runs stay at the top of All devices.'
+  },
+  {
+    engine: 'local',
+    badge: '💻 Engine: Remote Control (Local Hardware & Private MCP Bridge)',
+    arch: 'Phone Biometric Approval -> Encrypted WebRTC -> Local Workstation GPU / USB Hardware / Intranet MCP',
+    why: 'Cloud sandboxes cannot see physical USB devices, local GPUs, or intranet-only MCP servers. Remote Control keeps execution on your desk hardware while giving you biometric-gated terminal approve/deny control from anywhere.',
+    tip: 'Use our Mobile Anti-Rubber-Stamp AGENTS.md policy below so hardware/terminal prompts stay crystal clear on a 6-inch screen.'
+  }
+];
+
+function evaluateEligibility() {
+  const os = document.getElementById('osSel').value;
+  const acct = document.getElementById('acctSel').value;
+  const reg = document.getElementById('regSel').value;
+  const route = document.getElementById('routeSel').value;
+  const box = document.getElementById('eligVerdict');
+
+  const blockers = [];
+  const warnings = [];
+
+  if (os === 'ios_old') {
+    blockers.push('<strong>OS Floor Not Met:</strong> Antigravity Mobile for iOS/iPadOS requires <strong>iOS 26+ / iPadOS 26+</strong>.');
+  } else if (os === 'android_old') {
+    blockers.push('<strong>OS Floor Not Met:</strong> Antigravity Mobile for Android requires <strong>Android 14+ (API 34+)</strong>.');
+  }
+
+  if (acct === 'enterprise') {
+    blockers.push('<strong>Unsupported Account Tier:</strong> <strong>Gemini Enterprise</strong> accounts are not supported on Antigravity Mobile. Use a Personal Google Account or an admin-enabled Google Workspace (Team / PAYG) account.');
+  } else if (acct === 'workspace') {
+    warnings.push('<strong>Workspace Admin Check:</strong> Confirm your Workspace administrator has enabled Antigravity access for your Team or PAYG org.');
+  }
+
+  if (reg === 'eea_acct') {
+    blockers.push('<strong>Excluded Region:</strong> The mobile launch excludes the <strong>EEA, UK, and Switzerland</strong> based on Google Account country association.');
+  } else if (reg === 'eea_vpn') {
+    blockers.push('<strong>VPN Exit-Node Block:</strong> Routing traffic through an <strong>EEA, UK, or Swiss VPN exit node</strong> blocks mobile availability even if your account is US/JP-based. Disconnect or switch VPN regions.');
+  }
+
+  if (route === 'search') {
+    warnings.push('<strong>4G Field Trap — App Store Search Lag:</strong> Even while ranked <code>#1 Developer Tools</code>, keyword search for <code>"antigravity"</code> can surface third-party lookalike apps first. Always open via <code>antigravity.google/mobile</code> and verify Seller: <strong>Google (Google LLC)</strong> &amp; ID <code>6825611661</code> / <code>com.google.android.apps.antigravity</code>.');
+  }
+
+  if (blockers.length > 0) {
+    box.className = 'verdict-box fail';
+    box.innerHTML = '🚨 <strong>Blocked — Action Required Before Install:</strong><br>• ' + blockers.concat(warnings).join('<br>• ');
+  } else if (warnings.length > 0) {
+    box.className = 'verdict-box warn';
+    box.innerHTML = '⚠️ <strong>Eligible with Operational Caution:</strong><br>• ' + warnings.join('<br>• ');
+  } else {
+    box.className = 'verdict-box pass';
+    box.innerHTML = '✅ <strong>100% Ready for Antigravity Mobile!</strong> Your OS floor, account tier, non-EEA/UK/CH network route, and canonical <strong>Google</strong> store verification all pass. Both <code>Remote Agents (☁️)</code> and <code>Remote Control (💻)</code> are available.';
+  }
+}
+
+function selectWorkflow(idx) {
+  document.querySelectorAll('.wf-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  const w = WORKFLOWS[idx];
+  const el = document.getElementById('routeDetail');
+  el.innerHTML = `
+    <span class="engine-pill ${w.engine}">${w.badge}</span>
+    <div class="route-meta"><strong>Data &amp; Auth Path:</strong> <code>${w.arch}</code></div>
+    <div class="route-meta"><strong>Why This Engine Fits:</strong> ${w.why}</div>
+    <div class="route-meta"><strong>Field Tip:</strong> ${w.tip}</div>
+  `;
+}
+
+function renderGuard() {
+  const lines = [
+    '# Mobile Pocket-Review & Approval Hygiene (AGENTS.md)',
+    '- Assume human reviews and command approvals may occur on a small mobile screen over cellular 4G/5G.'
+  ];
+  if (document.getElementById('g1').checked) {
+    lines.push(
+      '- Before requesting any unsandboxed command, network mutation, or deployment approval, post a compact 3-line summary:',
+      '  1. Target binary/service and blast radius (read-only vs mutating).',
+      '  2. Exact file paths, branches, or endpoints affected.',
+      '  3. Exact one-line rollback command if reverted.'
+    );
+  }
+  if (document.getElementById('g2').checked) {
+    lines.push('- Never chain multiple mutations behind `&&` or `;` inside a single approval prompt; isolate only the single command requiring elevated permission.');
+  }
+  if (document.getElementById('g3').checked) {
+    lines.push('- Run syntax checks, linters, and unit tests inside the sandbox BEFORE triggering a human review push notification, and keep unified diffs tightly scoped.');
+  }
+  if (document.getElementById('g4').checked) {
+    lines.push('- Never execute production database mutations, force-pushes, or destructive deletions from a one-tap approval; ask for an explicit typed confirmation message in chat first.');
+  }
+  document.getElementById('guardOut').textContent = lines.join('\n');
+}
+
+function copyGuard() {
+  const txt = document.getElementById('guardOut').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copied to Clipboard!';
+    setTimeout(() => { btn.textContent = '📋 Copy AGENTS.md Policy'; }, 1800);
+  });
+}
+
+evaluateEligibility();
+selectWorkflow(0);
+renderGuard();
+</script>
+</body>
+</html>
