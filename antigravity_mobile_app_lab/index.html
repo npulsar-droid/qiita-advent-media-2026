@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Antigravity モバイル導入・使い分け・防衛ラボ</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #263554;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 450px at 90% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 64px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+    }
+    .pill.amber { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+    .pill.green { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.12); color: #bbf7d0; }
+    .lang-switch {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lang-switch:hover { border-color: var(--cyan); text-decoration: none; }
+    header.hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 32, 54, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 8px 0 8px; font-size: clamp(22px, 3.6vw, 31px); line-height: 1.3; letter-spacing: -0.01em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--cyan); text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #fff;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #3b4f78; }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .panel.active { display: block; }
+    .panel h2 { margin: 0 0 6px; font-size: 19px; }
+    .panel-desc { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #35476a;
+      background: #0a1224;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .verdict-box {
+      margin-top: 18px;
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: #0b1325;
+    }
+    .verdict-box.pass { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.08); }
+    .verdict-box.warn { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.09); }
+    .verdict-box.block { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.09); }
+    .verdict-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .check-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .check-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+    .workflow-list { display: grid; gap: 10px; margin-bottom: 16px; }
+    .wf-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .wf-btn:hover { border-color: var(--cyan); }
+    .wf-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+    .wf-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .wf-tag.cloud { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .wf-tag.local { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .wf-tag.hybrid { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45); }
+    .router-card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0a1224;
+      padding: 18px;
+    }
+    .path-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .path-node {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+    .path-node.amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #fef3c7; }
+    .kv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .kv {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kv .k { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .kv .v { font-size: 13px; font-weight: 700; color: var(--text); }
+    .toggle-list { display: grid; gap: 10px; margin-bottom: 16px; }
+    .toggle-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .toggle-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--cyan); }
+    .toggle-title { font-weight: 700; font-size: 13.5px; }
+    .toggle-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .code-wrap { position: relative; }
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #060b16;
+      color: #dbeafe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .copy-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .toast { font-size: 12.5px; color: var(--green); font-weight: 700; min-height: 18px; }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .tabs, .grid-2, .kv-grid { grid-template-columns: 1fr; }
+      header.hero, .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="badge-row">
+        <span class="pill">Gemini &amp; Antigravity Advent Calendar 2026</span>
+        <span class="pill amber">2026.12.22 速報 &amp; 4G実機検証</span>
+        <span class="pill green">外部通信ゼロ・ブラウザ完結</span>
+      </div>
+      <a class="lang-switch" href="./en.html">English Lab →</a>
+    </div>
+
+    <header class="hero">
+      <h1>Google Antigravity 公式モバイルアプリ<br />導入・使い分け・防衛ラボ</h1>
+      <p class="subtitle">
+        App Store 検索ラグによる類似アプリ回避チェック、OS / 地域 / アカウント要件判定、
+        <code>Remote Agents (クラウド)</code> と <code>Remote Control (WebRTC)</code> の使い分け、
+        そして外出先の「ゴム印承認」を防ぐ <code>AGENTS.md</code> ガード生成をブラウザ単体で試せます。
+      </p>
+      <div class="quick-links">
+        <a class="btn primary" href="https://apps.apple.com/app/id6825611661" target="_blank" rel="noopener">公式 App Store (id6825611661)</a>
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity" target="_blank" rel="noopener">公式 Google Play</a>
+        <a class="btn" href="https://antigravity.google/docs/mobile/overview" target="_blank" rel="noopener">公式ドキュメント</a>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="checker" role="tab" aria-selected="true">① 真贋＆導入要件チェッカー</button>
+      <button class="tab-btn" data-tab="router" role="tab" aria-selected="false">② Remote 使い分けルーター</button>
+      <button class="tab-btn" data-tab="guard" role="tab" aria-selected="false">③ モバイル防衛 AGENTS.md</button>
+    </div>
+
+    <section id="panel-checker" class="panel active" role="tabpanel">
+      <h2>公式アプリ真贋＆導入要件チェッカー</h2>
+      <p class="panel-desc">手元の端末・アカウント・地域・取得ルートを選ぶと、インストール可否とハマりやすいトラップを即時判定します。</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sel-os">端末 / OS バージョン</label>
+          <select id="sel-os">
+            <option value="ios26">iPhone / iPad（iOS 26 / iPadOS 26 以降）</option>
+            <option value="ios_old">iPhone / iPad（iOS 18 以前）</option>
+            <option value="android14">Android スマホ / 折りたたみ（Android 14 / API 34 以降）</option>
+            <option value="android_old">Android（Android 13 以前）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-account">Google アカウント種別</label>
+          <select id="sel-account">
+            <option value="personal">個人 Google アカウント（Free / Plus / Pro / Ultra）</option>
+            <option value="workspace">Google Workspace（Team / PAYG・管理者有効化）</option>
+            <option value="enterprise">Gemini Enterprise</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-region">地域・ネットワーク経路</label>
+          <select id="sel-region">
+            <option value="jp_direct">日本・通常回線（Account ToS国も日本）</option>
+            <option value="vpn">VPN / プロキシ経由（出口IPが欧州・英国・別地域）</option>
+            <option value="eu_uk_ch">EEA・英国・スイス</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-route">アプリの探し方・取得ルート</label>
+          <select id="sel-route">
+            <option value="direct">公式直リンク（id6825611661 / com.google.android.apps.antigravity）</option>
+            <option value="search">ストア内で「antigravity」と検索して上から選ぶ</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="verdict-box" class="verdict-box pass">
+        <div id="verdict-title" class="verdict-title">判定を読み込み中…</div>
+        <div id="verdict-summary" style="font-size:13.5px;"></div>
+        <ul id="verdict-checks" class="check-list"></ul>
+      </div>
+    </section>
+
+    <section id="panel-router" class="panel" role="tabpanel">
+      <h2>Remote Agents vs Remote Control 使い分けルーター</h2>
+      <p class="panel-desc">やりたいモバイル運用を選ぶと、最適な実行経路・認証レイヤー・PC電源要件・注意点を可視化します。</p>
+      <div id="workflow-list" class="workflow-list"></div>
+      <div id="router-card" class="router-card"></div>
+    </section>
+
+    <section id="panel-guard" class="panel" role="tabpanel">
+      <h2>モバイル承認「ゴム印防止」ガード AGENTS.md ジェネレーター</h2>
+      <p class="panel-desc">スマホ片手の通知承認では「中身を見ずにOK」が起きやすくなります。リポジトリ直下の <code>AGENTS.md</code> に追記して事故を防ぎましょう。</p>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <input type="checkbox" id="g-destructive" checked />
+          <div>
+            <div class="toggle-title">破壊的シェル操作の自動承認禁止（Remote実行時）</div>
+            <div class="toggle-sub">rm -rf / git reset --hard / main への force push / 本番デプロイを必ず停止して根拠表示を要求</div>
+          </div>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="g-diffsummary" checked />
+          <div>
+            <div class="toggle-title">承認カード前の3行サマリー義務化</div>
+            <div class="toggle-sub">変更ファイル数・目的・元に戻す手順を短く提示させ、スマホ画面での読み落としを防止</div>
+          </div>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="g-branch" checked />
+          <div>
+            <div class="toggle-title">draft/* 作業ブランチ隔離（main 直接 push 禁止）</div>
+            <div class="toggle-sub">モバイル経由のやり取りやクラウド再接続で main ブランチが汚れるリスクを封鎖</div>
+          </div>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="g-noninteractive" checked />
+          <div>
+            <div class="toggle-title">対話入力待ち（[y/N]）の回避フラグ義務化</div>
+            <div class="toggle-sub">外出中に裏タスクがプロンプト入力待ちでハングするのを防止</div>
+          </div>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="g-privacy" />
+          <div>
+            <div class="toggle-title">スクショ・ログ共有前の PII / ホスト名マスキング</div>
+            <div class="toggle-sub">記事や社内チャットにモバイル画面を貼る前にローカルホスト名・端末情報を除去する指示を追加</div>
+          </div>
+        </label>
+      </div>
+      <div class="copy-bar">
+        <span style="font-size:13px;font-weight:700;color:var(--muted);">生成された AGENTS.md スニペット</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="copy-toast" class="toast"></span>
+          <button id="btn-copy" class="btn primary" type="button">ワンクリックコピー</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <pre id="guard-output"></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>Gemini &amp; Antigravity Advent Calendar 2026 · Zero-Build Vanilla JS</span>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="https://npulsar-droid.github.io/qiita-advent-media-2026/remote_agents_quickstart_lab/" target="_blank" rel="noopener">Remote Agents ラボ (day62)</a>
+        <a href="https://npulsar-droid.github.io/qiita-advent-media-2026/agy_audit/" target="_blank" rel="noopener">agy-audit ログ診断 (day49)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var tabButtons = document.querySelectorAll(".tab-btn");
+      var panels = {
+        checker: document.getElementById("panel-checker"),
+        router: document.getElementById("panel-router"),
+        guard: document.getElementById("panel-guard")
+      };
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabButtons.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          Object.keys(panels).forEach(function (key) {
+            panels[key].classList.toggle("active", key === target);
+          });
+        });
+      });
+
+      var selOs = document.getElementById("sel-os");
+      var selAccount = document.getElementById("sel-account");
+      var selRegion = document.getElementById("sel-region");
+      var selRoute = document.getElementById("sel-route");
+      var verdictBox = document.getElementById("verdict-box");
+      var verdictTitle = document.getElementById("verdict-title");
+      var verdictSummary = document.getElementById("verdict-summary");
+      var verdictChecks = document.getElementById("verdict-checks");
+
+      function updateChecker() {
+        var os = selOs.value;
+        var acc = selAccount.value;
+        var reg = selRegion.value;
+        var route = selRoute.value;
+
+        var status = "pass";
+        var checks = [];
+
+        if (os === "ios26") {
+          checks.push(["✅", "iOS / iPadOS 26 以降のため公式要件を満たしています（iPad は split view 対応）。"]);
+        } else if (os === "android14") {
+          checks.push(["✅", "Android 14 (API 34) 以降のため公式要件を満たしています（折りたたみ端末の2画面にも対応）。"]);
+        } else if (os === "ios_old") {
+          status = "block";
+          checks.push(["⛔", "iOS 18 以前はサポート外です。iOS 26 以降へアップデートするか、Web 版を利用してください。"]);
+        } else {
+          status = "block";
+          checks.push(["⛔", "Android 13 以前はサポート外です。Android 14 (API 34) 以降の端末が必要です。"]);
+        }
+
+        if (acc === "personal") {
+          checks.push(["✅", "個人 Google アカウント（Free / Plus / Pro / Ultra）に対応。アプリ内 GitHub OAuth も利用できます。"]);
+        } else if (acc === "workspace") {
+          if (status === "pass") status = "warn";
+          checks.push(["⚠️", "Google Workspace (Team / PAYG) は管理者が利用を許可している必要があります。"]);
+        } else {
+          status = "block";
+          checks.push(["⛔", "Gemini Enterprise アカウントはモバイルアプリ非対応です。デスクトップまたは Web ワークフローを利用してください。"]);
+        }
+
+        if (reg === "jp_direct") {
+          checks.push(["✅", "日本はサポート対象地域です。物理回線 IP とアカウントの ToS 国設定の両方を日本に揃えてください。"]);
+        } else if (reg === "vpn") {
+          if (status === "pass") status = "warn";
+          checks.push(["⚠️", "VPN 出口 IP が非対応地域（EEA / 英国 / スイス等）と判定されると拒否されることがあります。接続時は通常回線を推奨。"]);
+        } else {
+          status = "block";
+          checks.push(["⛔", "公式案内では EEA・英国・スイスは現時点で対象外です。"]);
+        }
+
+        if (route === "direct") {
+          checks.push(["✅", "公式直リンク経由なら偽・類似アプリを回避できます（開発元が「Google」であることを必ず確認）。"]);
+        } else {
+          if (status === "pass") status = "warn";
+          checks.push(["⚠️", "リリース直後はストア検索インデックスの反映が遅れ、サードパーティ類似アプリが先に表示されることがあります。公式直リンク（id6825611661 / com.google.android.apps.antigravity）を使用してください。"]);
+        }
+
+        verdictBox.className = "verdict-box " + status;
+        if (status === "pass") {
+          verdictTitle.textContent = "✅ 判定：今すぐ安全に導入できます（PASS）";
+          verdictSummary.textContent = "OS・アカウント・地域・取得ルートのすべてが公式要件をクリアしています。";
+        } else if (status === "warn") {
+          verdictTitle.textContent = "⚠️ 判定：注意ポイントを確認してから導入（WARN）";
+          verdictSummary.textContent = "利用可能ですが、以下の罠（特に検索結果の類似アプリ・VPN・管理者設定）を回避してください。";
+        } else {
+          verdictTitle.textContent = "⛔ 判定：このままでは利用できません（BLOCK）";
+          verdictSummary.textContent = "必須要件を満たしていない項目があります。下の対処内容を確認してください。";
+        }
+
+        verdictChecks.innerHTML = "";
+        checks.forEach(function (pair) {
+          var li = document.createElement("li");
+          li.className = "check-item";
+          li.innerHTML = "<span>" + pair[0] + "</span><span>" + pair[1] + "</span>";
+          verdictChecks.appendChild(li);
+        });
+      }
+
+      [selOs, selAccount, selRegion, selRoute].forEach(function (el) {
+        el.addEventListener("change", updateChecker);
+      });
+      updateChecker();
+
+      var workflows = [
+        {
+          id: "commute",
+          title: "通勤中にPCを閉じたまま下書き・リファクタを並列投入",
+          tag: "Remote Agents",
+          tagClass: "cloud",
+          nodes: ["公式モバイルアプリ", "Google管理クラウド", "GitHub OAuth / draft/*"],
+          laptop: "不要（閉じてOK）",
+          auth: "Google認証 + GitHub OAuth",
+          notify: "完了 / ブロック時のみプッシュ",
+          note: "手元の環境に依存せず隔離サンドボックスで完結。main を守るため AGENTS.md で draft/* ブランチ隔離を推奨します。"
+        },
+        {
+          id: "live4g",
+          title: "4G外出先から自宅 Mac で走っているセッションへ追加指示",
+          tag: "Remote Control",
+          tagClass: "local",
+          nodes: ["公式モバイルアプリ (4G)", "暗号化 WebRTC (VPN不要)", "自宅 Mac (Desktop App / CLI)"],
+          laptop: "必要（スリープ解除）",
+          auth: "QRペアリング + 生体認証",
+          notify: "承認待ち / 完了時に即時通知",
+          note: "デスクトップ側で Remote Control を有効化しておけば、アプリログイン直後から All devices に履歴ごと同期されます。"
+        },
+        {
+          id: "localhost",
+          title: "ローカルの localhost プレビューやブラウザ操作をスマホで引き継ぐ",
+          tag: "Remote Control",
+          tagClass: "local",
+          nodes: ["スマホ画面", "暗号化 WebRTC ストリーム", "転送 localhost / Browser Subagent"],
+          laptop: "必要",
+          auth: "生体認証 / 端末ロック保護",
+          notify: "サインイン待ち等のハンドオフ時",
+          note: "認証ダイアログや視覚確認など人間が必要な工程だけスマホから触り、終わったら再びエージェントへ返せます。"
+        },
+        {
+          id: "approval",
+          title: "ロック画面通知からターミナル実行・コード差分を片手レビュー",
+          tag: "Hybrid",
+          tagClass: "hybrid",
+          nodes: ["ロック画面プッシュ", "シンタックスDiff確認", "Approve / Deny"],
+          laptop: "経路に応じて必要",
+          auth: "端末ロック / Face ID・生体認証",
+          notify: "Needs you / Finished のみ発火",
+          note: "短時間に承認が連続すると中身を見ずに押す「ゴム印承認」になりやすいため、3行サマリー義務化と併用しましょう。"
+        },
+        {
+          id: "mission",
+          title: "複数のクラウド案件とローカル端末を All devices で一括監視",
+          tag: "Hybrid",
+          tagClass: "hybrid",
+          nodes: ["All devices 切替", "Pinned / Unread / Running / Idle", "各スレッドへ即ジャンプ"],
+          laptop: "ローカル分のみ必要",
+          auth: "統合 Google アカウント",
+          notify: "プロジェクト横断で集中通知",
+          note: "タブレット（iPadOS 26+）や Android 折りたたみ端末では2ペイン分割表示となり、一覧と差分を同時確認できます。"
+        }
+      ];
+
+      var wfList = document.getElementById("workflow-list");
+      var routerCard = document.getElementById("router-card");
+      var activeWfId = workflows[0].id;
+
+      function renderRouter() {
+        var wf = workflows.filter(function (w) { return w.id === activeWfId; })[0];
+        var btns = wfList.querySelectorAll(".wf-btn");
+        btns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-id") === activeWfId);
+        });
+
+        var nodeClass = wf.tagClass === "local" ? "path-node amber" : "path-node";
+        var pathHtml = wf.nodes.map(function (n, idx) {
+          return '<span class="' + nodeClass + '">' + n + "</span>" + (idx < wf.nodes.length - 1 ? '<span style="color:var(--muted);">→</span>' : "");
+        }).join("");
+
+        routerCard.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div style="font-size:16px;font-weight:800;">' + wf.title + "</div>" +
+          '<span class="wf-tag ' + wf.tagClass + '">' + wf.tag + "</span></div>" +
+          '<div class="path-strip">' + pathHtml + "</div>" +
+          '<div class="kv-grid">' +
+          '<div class="kv"><div class="k">手元PCの起動</div><div class="v">' + wf.laptop + "</div></div>" +
+          '<div class="kv"><div class="k">認証・保護</div><div class="v">' + wf.auth + "</div></div>" +
+          '<div class="kv"><div class="k">通知の挙動</div><div class="v">' + wf.notify + "</div></div>" +
+          "</div>" +
+          '<p style="margin:12px 0 0;font-size:13.5px;color:var(--muted);">💡 ' + wf.note + "</p>";
+      }
+
+      workflows.forEach(function (wf) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "wf-btn";
+        b.setAttribute("data-id", wf.id);
+        b.innerHTML = "<span>" + wf.title + '</span><span class="wf-tag ' + wf.tagClass + '">' + wf.tag + "</span>";
+        b.addEventListener("click", function () {
+          activeWfId = wf.id;
+          renderRouter();
+        });
+        wfList.appendChild(b);
+      });
+      renderRouter();
+
+      var gDestructive = document.getElementById("g-destructive");
+      var gDiff = document.getElementById("g-diffsummary");
+      var gBranch = document.getElementById("g-branch");
+      var gNonInt = document.getElementById("g-noninteractive");
+      var gPrivacy = document.getElementById("g-privacy");
+      var guardOutput = document.getElementById("guard-output");
+      var btnCopy = document.getElementById("btn-copy");
+      var copyToast = document.getElementById("copy-toast");
+
+      function renderGuard() {
+        var lines = [
+          "## Mobile & Remote Execution Guardrails",
+          "",
+          "本リポジトリをモバイルアプリ（Remote Control / Remote Agents）経由で操作する際は、以下を厳守する。"
+        ];
+        if (gDestructive.checked) {
+          lines.push("- **破壊的操作の停止**: `rm -rf`・`git reset --hard`・`main` への force push・本番デプロイは実行前に必ず停止し、対象パスと影響範囲を明示して承認を求める。");
+        }
+        if (gDiff.checked) {
+          lines.push("- **承認前3行サマリー（ゴム印承認防止）**: 承認カードを出す直前に必ず「1) 変更ファイル数 2) 変更目的 3) ロールバック手順」を3行以内で提示する。");
+        }
+        if (gBranch.checked) {
+          lines.push("- **ブランチ隔離**: 作業成果物は `draft/*` または `feat/*` ブランチへ push し、`main` ブランチへの直接 push を禁止する。");
+        }
+        if (gNonInt.checked) {
+          lines.push("- **非対話コマンドの徹底**: 外出中の入力待ちハングを防ぐため、CLI 呼び出しには可能な限り `--non-interactive` / `--quiet` / `--yes` を指定する。");
+        }
+        if (gPrivacy.checked) {
+          lines.push("- **公開前マスキング**: スクリーンショットやログを共有する際は、ローカルホスト名・作業パス・ステータスバー・個人アカウント名を完全に除去し、EXIF を削除する。");
+        }
+        guardOutput.textContent = lines.join("\n");
+      }
+
+      [gDestructive, gDiff, gBranch, gNonInt, gPrivacy].forEach(function (el) {
+        el.addEventListener("change", renderGuard);
+      });
+      renderGuard();
+
+      btnCopy.addEventListener("click", function () {
+        var text = guardOutput.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyToast.textContent = "コピーしました";
+            setTimeout(function () { copyToast.textContent = ""; }, 2200);
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          copyToast.textContent = "コピーしました";
+          setTimeout(function () { copyToast.textContent = ""; }, 2200);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
