@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GemJam Agent Skills Explorer — Google Creative Lab (2026-12)</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --bg-elevated: #111622;
+      --bg-panel: #161d2d;
+      --bg-code: #0c1018;
+      --border: #243047;
+      --border-strong: #344666;
+      --text: #eef2ff;
+      --text-muted: #9aa7c2;
+      --text-dim: #6f7d99;
+      --accent-foundation: #38bdf8;
+      --accent-foundation-bg: rgba(56, 189, 248, 0.12);
+      --accent-ui: #a78bfa;
+      --accent-ui-bg: rgba(167, 139, 250, 0.12);
+      --accent-intel: #fbbf24;
+      --accent-intel-bg: rgba(251, 191, 36, 0.12);
+      --accent-ok: #34d399;
+      --accent-ok-bg: rgba(52, 211, 153, 0.12);
+      --accent-warn: #fb7185;
+      --accent-warn-bg: rgba(251, 113, 133, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 18% -5%, rgba(251, 191, 36, 0.11), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 0%, rgba(56, 189, 248, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(167, 139, 250, 0.08), transparent 65%);
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--accent-foundation);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.12em 0.42em;
+      border-radius: 5px;
+      color: #dbeafe;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(145deg, rgba(22, 29, 45, 0.92), rgba(13, 18, 29, 0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.06), transparent 35%, rgba(56, 189, 248, 0.06));
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-intel);
+      background: var(--accent-intel-bg);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .hero-link:hover {
+      border-color: var(--accent-foundation);
+      background: rgba(56, 189, 248, 0.1);
+      text-decoration: none;
+    }
+
+    .hero h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-desc {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 880px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #d7e0f5;
+    }
+    .stat-pill strong {
+      color: #ffffff;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: #0b0f18;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border-color: #fbbf24;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-foundation {
+      color: var(--accent-foundation);
+      background: var(--accent-foundation-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-ui {
+      color: var(--accent-ui);
+      background: var(--accent-ui-bg);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+    .badge-intel {
+      color: var(--accent-intel);
+      background: var(--accent-intel-bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .badge-ok {
+      color: var(--accent-ok);
+      background: var(--accent-ok-bg);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .badge-warn {
+      color: var(--accent-warn);
+      background: var(--accent-warn-bg);
+      border: 1px solid rgba(251, 113, 133, 0.42);
+    }
+    .badge-neutral {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .filter-pill.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-foundation);
+    }
+
+    .search-input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent-foundation);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    /* Tab 1: Skills Split Layout */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .skill-card {
+      text-align: left;
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font-sans);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: #141b2a;
+    }
+
+    .skill-card.selected {
+      border-color: var(--accent-intel);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.08), rgba(20, 27, 42, 0.98));
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .skill-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .skill-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .skill-slug {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .skill-ja {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+
+    .skill-gotcha {
+      font-size: 0.82rem;
+      color: #dbe6ff;
+      background: rgba(255, 255, 255, 0.035);
+      border-left: 3px solid var(--accent-foundation);
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+      line-height: 1.45;
+    }
+
+    .skill-gotcha.layer-ui { border-left-color: var(--accent-ui); }
+    .skill-gotcha.layer-intel { border-left-color: var(--accent-intel); }
+
+    .skill-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    /* Skill Detail Inspector */
+    .inspector {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .inspector h2 {
+      margin: 10px 0 4px;
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      word-break: break-word;
+    }
+
+    .inspector-subtitle {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .inspector-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .inspector-section h3 {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .inspector-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.89rem;
+      color: #e2e8f0;
+    }
+    .inspector-list li {
+      margin-bottom: 6px;
+    }
+
+    .file-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      word-break: break-all;
+    }
+
+    .file-chip span.kind {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .alert-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-warn-bg);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #ffe4e6;
+      font-size: 0.85rem;
+    }
+    .alert-box strong {
+      color: #fda4af;
+    }
+
+    .info-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 0.85rem;
+    }
+
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .related-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .related-btn:hover {
+      border-color: var(--accent-intel);
+      color: #ffffff;
+    }
+
+    /* Tab 2: Sample Apps */
+    .quickstart-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .quickstart-bar h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .quickstart-bar p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .cmd-row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .app-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .app-folder {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .port-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-intel);
+      background: var(--accent-intel-bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .app-desc {
+      margin: 0;
+      font-size: 0.89rem;
+      color: #d6dff2;
+    }
+
+    .app-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .app-tech {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Copyable Code Box */
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    .code-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .code-box pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent-foundation);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--accent-ok);
+      background: var(--accent-ok-bg);
+      color: var(--accent-ok);
+    }
+
+    /* Tab 3: Comparison & Setup */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .compare-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .compare-card.lyria {
+      border-top: 3px solid var(--accent-ui);
+    }
+    .compare-card.gemjam {
+      border-top: 3px solid var(--accent-intel);
+    }
+
+    .compare-card h3 {
+      margin: 8px 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .setup-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .setup-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .skills-layout {
+        grid-template-columns: 1fr;
+      }
+      .inspector {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 16px 12px 48px;
+      }
+      .hero {
+        padding: 20px 16px;
+      }
+      .apps-grid,
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="kicker">Google Creative Lab &middot; Open-Source Agent Skills</span>
+        <div class="hero-links">
+          <a class="hero-link" href="https://github.com/googlecreativelab/agent-skills" target="_blank" rel="noopener noreferrer">GitHub: googlecreativelab/agent-skills</a>
+          <a class="hero-link" href="https://x.com/GoogleCL/status/2135429913058419135" target="_blank" rel="noopener noreferrer">X 発表ポスト (@GoogleCL)</a>
+        </div>
+      </div>
+      <h1>GemJam Agent Skills 対話型エクスプローラー</h1>
+      <p class="hero-desc">
+        2026年12月23日 02:39 JST（米国時間 12/22 17:39 UTC）に公開された、音楽推論向けオープンソース Agent Skills（<code>gemjam/</code>）の一次コード整理マップ。8つの Composable Skills、5つのローカル実行 Next.js 16 サンプルアプリ、Lyria 4 との比較・Antigravity 導入コマンドを1画面で俯瞰できます。
+      </p>
+      <div class="stat-row">
+        <span class="stat-pill"><strong>8</strong> Composable Skills</span>
+        <span class="stat-pill"><strong>5</strong> Next.js 16 Apps (Port 3016–3022)</span>
+        <span class="stat-pill">Default Model: <strong>gemini-4-hydrogen</strong> (Free Tier対応)</span>
+        <span class="stat-pill"><strong>Apache 2.0</strong> (コード/文書)</span>
+        <span class="stat-pill">⚠️ Google 非公式実験 OSS</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="GemJam Explorer Sections">
+      <button class="tab-btn" role="tab" id="tab-btn-skills" aria-selected="true" aria-controls="panel-skills" data-tab="skills">
+        🎹 1. 8つの Agent Skills マップ
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-examples" aria-selected="false" aria-controls="panel-examples" data-tab="examples">
+        🚀 2. 5つのローカル実行サンプルアプリ
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-compare" aria-selected="false" aria-controls="panel-compare" data-tab="compare">
+        ⚡ 3. Lyria 4 比較 &amp; Antigravity 導入
+      </button>
+    </nav>
+
+    <!-- TAB 1: 8 SKILLS -->
+    <section id="panel-skills" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-skills">
+      <div class="toolbar">
+        <div class="filter-pills" id="layer-filters">
+          <button class="filter-pill active" data-layer="all">すべて (8)</button>
+          <button class="filter-pill" data-layer="Foundation">Layer 1: Foundation (1)</button>
+          <button class="filter-pill" data-layer="UI & Audio">Layer 2: UI &amp; Audio (5)</button>
+          <button class="filter-pill" data-layer="Intelligence">Layer 3: Intelligence (2)</button>
+        </div>
+        <input id="skill-search" class="search-input" type="search" placeholder="キーワード検索 (例: B#3, VexFlow, AGPL, MIDI)..." aria-label="スキル検索" />
+      </div>
+
+      <div class="skills-layout">
+        <div id="skills-grid" class="skills-grid" aria-live="polite"></div>
+        <aside id="skill-inspector" class="inspector" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: 5 SAMPLE APPS -->
+    <section id="panel-examples" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-examples">
+      <div class="quickstart-bar">
+        <h2>ローカル実行の共通前提（Node.js &gt;=20.9.0 / Next.js 16.4.6 / React 19.2.3）</h2>
+        <p>
+          GemJam はホスト済み Web サービスではなくローカル実行用の npm workspaces モノレポです。<strong>ローカル演奏・プリセット再生・オフライン回帰テスト5本（<code>npm test</code>）・CLI検証（<code>validate-clip.mjs</code>）は APIキー不要</strong>で動作します。Gemini 生成呼び出し時のみ <code>GEMINI_API_KEY</code>（未設定時は HTTP 503 <code>MISSING_GEMINI_API_KEY</code>）が必要です。
+        </p>
+        <div class="cmd-row-grid">
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>依存インストール (gemjam/examples)</span>
+              <button class="copy-btn" data-copy="cd agent-skills/gemjam/examples && npm ci">コピー</button>
+            </div>
+            <pre>cd agent-skills/gemjam/examples &amp;&amp; npm ci</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>APIキー不要オフライン回帰テスト5本</span>
+              <button class="copy-btn" data-copy="cd agent-skills/gemjam/examples && npm test">コピー</button>
+            </div>
+            <pre>cd agent-skills/gemjam/examples &amp;&amp; npm test</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>クリップCLIバリデータ確認 (APIキー不要)</span>
+              <button class="copy-btn" data-copy="node agent-skills/gemjam/skills/symbolic-midi-and-theory/scripts/validate-clip.mjs --help">コピー</button>
+            </div>
+            <pre>node agent-skills/gemjam/skills/symbolic-midi-and-theory/scripts/validate-clip.mjs --help</pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="apps-grid" class="apps-grid"></div>
+
+      <div class="info-box" style="margin-top: 20px;">
+        <strong>ブラウザ実行上の注意:</strong> ハードウェア MIDI キーボード接続（Web MIDI API）には Chrome 等の対応ブラウザかつ <code>localhost</code> または <code>HTTPS</code> 環境が必要です。初回発音はブラウザ自動再生ポリシー上、画面クリックまたはキー押下後に開始されます。
+      </div>
+    </section>
+
+    <!-- TAB 3: LYRIA 4 COMPARISON & ANTIGRAVITY SETUP -->
+    <section id="panel-compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-compare">
+      <div class="compare-grid">
+        <div class="compare-card lyria">
+          <span class="badge badge-ui">2026-12-15〜18 展開 &middot; 波形オーディオ生成</span>
+          <h3>Lyria 4</h3>
+          <p style="font-size: 0.89rem; color: var(--text-muted); margin-top: 4px;">
+            48kHz ステレオ・最大5分の完成オーディオを共作・編集する波形生成モデル。ステム分離・差し替えや歌詞翻訳など、完成楽曲・バックトラック制作に強み。
+          </p>
+        </div>
+        <div class="compare-card gemjam">
+          <span class="badge badge-intel">2026-12-22 公開 &middot; シンボリック音楽推論 OSS</span>
+          <h3>GemJam Agent Skills</h3>
+          <p style="font-size: 0.89rem; color: var(--text-muted); margin-top: 4px;">
+            音符・和声・楽譜（VexFlow）・MIDI・Web Audio（Tone.js）・3D楽器（Three.js）をコードとシンボルで厳密に扱うための <strong>AIエージェント用スキル集</strong>。編集・学習・演奏・採点アプリ構築に特化。
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>Lyria 4（波形音楽生成）</th>
+              <th>GemJam Agent Skills（シンボリック音楽推論）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>出力・表現レイヤー</strong></td>
+              <td>MP3 / WAV 音声波形（48kHz ステレオ・最大5分）</td>
+              <td>0始まり四分音符拍 MIDI ノート列、VexFlow SVG 楽譜、Web Audio、構造化 JSON</td>
+            </tr>
+            <tr>
+              <td><strong>主な用途</strong></td>
+              <td>完成楽曲・ボーカル入りトラック・バックトラックの共作</td>
+              <td>ピアノロール・楽譜・採点・3D楽器などのインタラクティブ音楽アプリ開発</td>
+            </tr>
+            <tr>
+              <td><strong>API / 実行形態</strong></td>
+              <td>Gemini API / AI Studio / Flow Music</td>
+              <td>GitHub OSS（<code>.agents/skills/</code> 導入＋ローカル Node.js 20.9+ 実行）</td>
+            </tr>
+            <tr>
+              <td><strong>使用 Gemini API（サンプル検証）</strong></td>
+              <td>音声生成モデルエンドポイント</td>
+              <td><code>@google/genai ^1.38.0</code> の <code>client.models.generateContent</code> + <code>responseSchema</code>（※Interactions API ではない）。デフォルト <code>gemini-4-hydrogen</code>（Free tier 対応 / 有料 Input $1.50・Output $7.50 / 1M tokens）</td>
+            </tr>
+            <tr>
+              <td><strong>両者の補完関係</strong></td>
+              <td>音声トラックを生み出す側</td>
+              <td>スキル #8 <code>audio-harmonic-analysis</code> が音声波形を DSP 解析し、同期 MIDI へ橋渡し（※GemJam 自体は Lyria 4 を呼び出さない）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">⚡ Antigravity ＆ AI エージェント導入コマンド（ワンクリックコピー）</h2>
+      <div class="setup-grid">
+        <div class="setup-card">
+          <h3>1. リポジトリ取得 &amp; <code>.agents/skills/</code> へコピー</h3>
+          <p>Google Antigravity はプロジェクト配下の <code>.agents/skills/*/SKILL.md</code> を Progressive Disclosure で自動認識します。<code>references/</code>・<code>resources/</code>・<code>scripts/</code> は必ずフォルダごと維持してください。</p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>bash</span>
+              <button class="copy-btn" data-copy="git clone https://github.com/googlecreativelab/agent-skills.git&#10;mkdir -p /path/to/your-project/.agents/skills&#10;cp -R agent-skills/gemjam/skills/. /path/to/your-project/.agents/skills/">コピー</button>
+            </div>
+            <pre>git clone https://github.com/googlecreativelab/agent-skills.git
+mkdir -p /path/to/your-project/.agents/skills
+cp -R agent-skills/gemjam/skills/. /path/to/your-project/.agents/skills/</pre>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <h3>2. ローカル開発用シンボリックリンク &amp; <code>plugin.json</code></h3>
+          <p>クローンした <code>agent-skills/gemjam</code> 内で直接作業する場合は公式案内のシンボリックリンクが使えます。また <code>gemjam/plugin.json</code> が Antigravity Plugin Manifest として同梱されています。</p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>bash (inside agent-skills/gemjam)</span>
+              <button class="copy-btn" data-copy="cd agent-skills/gemjam&#10;mkdir -p .agents&#10;ln -s ../skills .agents/skills">コピー</button>
+            </div>
+            <pre>cd agent-skills/gemjam
+mkdir -p .agents
+ln -s ../skills .agents/skills</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>gemjam/plugin.json</span>
+              <button class="copy-btn" data-copy='{"name": "gemjam-skills"}'>コピー</button>
+            </div>
+            <pre>{"name": "gemjam-skills"}</pre>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <h3>3. Gemini API キー設定（<code>.env.local</code>）</h3>
+          <p>Gemini 生成を有効にする場合のみ各アプリ配下へ配置。デフォルトモデル <code>gemini-4-hydrogen</code> は Free tier 対応で、<code>GEMINI_MODEL</code> 環境変数で上書き可能です。</p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>music-chat/.env.local</span>
+              <button class="copy-btn" data-copy="cp music-chat/.env.example music-chat/.env.local&#10;# Edit music-chat/.env.local:&#10;GEMINI_API_KEY=your_key_here&#10;GEMINI_MODEL=gemini-4-hydrogen">コピー</button>
+            </div>
+            <pre>cp music-chat/.env.example music-chat/.env.local
+# Edit music-chat/.env.local:
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-4-hydrogen</pre>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">⚖️ ライセンス＆免責事項チェックリスト</h2>
+      <div class="alert-box" style="margin-top: 0; margin-bottom: 14px;">
+        <strong>非公式サポート製品免責:</strong> README に <em>"This is not an officially supported Google product."</em> と明記されています。Google の公式サポート製品ではなく、Google OSS Vulnerability Rewards Program の対象外です。また Apache 2.0 は第三者の楽曲・楽譜・歌詞・MIDI・録音音源の著作権を付与しません。
+      </div>
+      <div class="compare-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>資産・ライブラリ</th>
+              <th>ライセンス</th>
+              <th>実務上の注意点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>コード &amp; スキル文書（<code>SKILL.md</code> 等）</td>
+              <td><strong>Apache 2.0</strong></td>
+              <td>コード・文書のみ対象。音楽理論学習・オリジナル曲・パブリックドメイン前提。権利確認は利用者責任。</td>
+            </tr>
+            <tr>
+              <td>Salamander Grand Piano</td>
+              <td><strong>CC BY 3.0</strong></td>
+              <td><code>music-chat</code> / <code>harmony-coach</code>（遅延取得）および <code>jazz-trio</code>（バンドル）。帰属表示が必要。</td>
+            </tr>
+            <tr>
+              <td>VocalSet</td>
+              <td><strong>CC BY 4.0</strong></td>
+              <td><code>choir</code>（Puppet Choir）にバンドル。帰属表示が必要。</td>
+            </tr>
+            <tr>
+              <td>Virtuosity Drums / 1958 Otto Rubner Double Bass / Clay 001</td>
+              <td><strong>CC0</strong></td>
+              <td><code>jazz-trio</code> のドラム・ベース音源および <code>choir</code> のテクスチャ。</td>
+            </tr>
+            <tr>
+              <td>Google Sans Flex フォント</td>
+              <td><strong>SIL OFL 1.1</strong></td>
+              <td><code>examples/packages/ui</code> に同梱。</td>
+            </tr>
+            <tr>
+              <td>Essentia / Essentia.js（スキル #8 参照）</td>
+              <td><span class="badge badge-warn">AGPL-3.0</span></td>
+              <td><strong>5サンプルの <code>package.json</code> には未同梱</strong>。独自 SaaS/Web へ組み込む際はコピーレフト条件を法務確認すること。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>一次ソース検証日: 2026年12月23日（Authors: Alvin Ghouas / Aaron Wade, initial commit <code>837d059</code>）</span>
+      <span>Zero-dependency standalone HTML &middot; 外部CDN不使用</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SKILLS = [
+        {
+          id: 1,
+          slug: "symbolic-midi-and-theory",
+          jaTitle: "シンボリックMIDI契約 & 音楽理論基盤",
+          layer: "Foundation",
+          layerClass: "foundation",
+          gotcha: "ミリ秒管理を禁止し 0 始まり四分音符拍へ統一。B#3 / Cb4 / F##4 で 1 オクターブ破綻する Math.floor(pitch/12)-1 バグを厳密解決。",
+          highlights: [
+            "全スキルの土台となる MusicalClip / MusicalNote 契約（startBeat, durationBeats, 整数 MIDI 0..127, 60=C4）",
+            "調号に応じた異名同音スペリング：変化記号を除いた幹音 MIDI 値からオクターブ算出（B#3 / Cb4 境界破綻を防止）",
+            "Krumhansl-Schmuckler 法による決定論的キー自動推定（detectKey）",
+            "LLM プロンプト用トークン節約記法（例: C4@0:1 v90）と CLI ブラックボックス検証スクリプトを同梱"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/pitch-spelling-and-key-detection.md", kind: "参照" },
+            { path: "resources/clip-schema.json", kind: "Schema" },
+            { path: "scripts/validate-clip.mjs", kind: "CLI検証" }
+          ],
+          badges: ["Apache 2.0", "CLI検証同梱", "JSON Schema"],
+          caveat: null,
+          related: [2, 3, 4, 7, 8]
+        },
+        {
+          id: 2,
+          slug: "sheet-music-engraving",
+          jaTitle: "VexFlow 西洋標準記譜・浄書パイプライン",
+          layer: "UI & Audio",
+          layerClass: "ui",
+          gotcha: "Elaine Gould『Behind Bars』の 4/4 拍子 Half-bar rule（3拍目跨ぎを2拍目終端でタイ分割）＆ SVG メモ化で毎フレーム再描画ゼロ。",
+          highlights: [
+            "VexFlow 5段階パイプライン：16分/32分量子化 → 小節またぎタイ分割 → 単譜表/大譜表の自動両手分割 → 拍節リズム分解 → SVG描画",
+            "Elaine Gould『Behind Bars』準拠の拍節リズム分解により、演奏者が拍の真ん中を瞬時に読める譜面を生成",
+            "SVG 本体をメモ化し、再生中ハイライトはスタイル切替のみで 0 再描画・音符クリック試聴に対応"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/rhythmic-decomposition-and-voice-splitting.md", kind: "参照" }
+          ],
+          badges: ["Apache 2.0", "VexFlow ^4.2.5"],
+          caveat: null,
+          related: [1, 3, 7]
+        },
+        {
+          id: 3,
+          slug: "piano-roll-visualization",
+          jaTitle: "2D ピアノロール描画 & 60fps スクラブ",
+          layer: "UI & Audio",
+          layerClass: "ui",
+          gotcha: "全 128 音高を描画してノートが米粒化する失敗を回避。自動音域ビューポート（±1〜2半音・最小1オクターブ）＆再生ヘッド層分離。",
+          highlights: [
+            "自動音域ビューポート（±1〜2半音パディング、最小1オクターブ＝12半音保証）で常に視認性を確保",
+            "内部 0 始まり拍と表示 1 始まり小節番号を厳格に分離",
+            "純粋座標射影 computePianoRollLayout、60fps 再生ヘッドの分離レイヤー、ドラッグスクラブ＆ライブ録音時ノート伸長"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/piano-roll-geometry-and-scrubbing.md", kind: "参照" }
+          ],
+          badges: ["Apache 2.0", "60fps分離層"],
+          caveat: null,
+          related: [1, 2, 4, 6]
+        },
+        {
+          id: 4,
+          slug: "web-audio-synth-transport",
+          jaTitle: "Tone.js 隔離 & Web Audio クロック同期",
+          layer: "UI & Audio",
+          layerClass: "ui",
+          gotcha: "UI/LLM からの tone 直接 import 禁止＆ドリフトする setInterval 禁止。requestAnimationFrame + 音声クロック同期と確実な相互中断。",
+          highlights: [
+            "UI や LLM モジュールから tone を直接 import させず専用オーディオ層へ隔離",
+            "ブラウザ自動再生ポリシー準拠の遅延 AudioContext 起動＆サンプラー読込",
+            "クリップ切替・停止時は必ず Transport.cancel() + releaseAll() をセット実行して残響事故を防止",
+            "setInterval を禁止し requestAnimationFrame + Web Audio 実クロックでギャップレス小節ループ・メトロノーム・伴奏同期"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/tone-engine-and-transport-sync.md", kind: "参照" }
+          ],
+          badges: ["Apache 2.0", "Tone.js ^15.1.22"],
+          caveat: "ブラウザ自動再生ポリシー上、初回発音は必ずユーザー操作（クリック/キー押下）の後に開始する必要があります。",
+          related: [1, 3, 5, 6]
+        },
+        {
+          id: 5,
+          slug: "interactive-piano-keyboard",
+          jaTitle: "レスポンシブ鍵盤 UI & QWERTY / Web MIDI",
+          layer: "UI & Audio",
+          layerClass: "ui",
+          gotcha: "Web MIDI の 0x90 & velocity===0 を noteoff 処理しないと音が止まらない問題、および <input>/<textarea> 入力中の QWERTY 誤爆を防止。",
+          highlights: [
+            "純粋幾何計算 computeKeyboardGeometry とポインタ/タッチのグリッサンド対応",
+            "マルチアクター色分け：人間演奏 (userActivePitches) / AI・再生 (geminiActivePitches) / スケールガイド (scalePitchClasses)",
+            "2オクターブ QWERTY 演奏での入力欄フォーカス誤爆ガード必須化",
+            "Web MIDI ステータス 0x90 かつ velocity === 0 を noteoff としてデコード（Chrome 等・localhost/HTTPS 要件）"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/keyboard-geometry-and-webmidi.md", kind: "参照" }
+          ],
+          badges: ["Apache 2.0", "Web MIDI"],
+          caveat: "ハードウェア MIDI 入力（Web MIDI API）は Chrome 等の対応ブラウザかつ localhost または HTTPS 環境が必要です。",
+          related: [1, 4, 6]
+        },
+        {
+          id: 6,
+          slug: "midi-capture-and-assessment",
+          jaTitle: "ライブ MIDI 録音状態機械 & 決定論的採点",
+          layer: "UI & Audio",
+          layerClass: "ui",
+          gotcha: "一時停止/再開時の停止時間ズレ＆録音停止時の押しっぱなし和音取りこぼしを状態機械で防止。±0.35拍 / ±0.25拍の決定論的採点。",
+          highlights: [
+            "ライブ MIDI 録音状態機械：Idle → カウントイン → 録音 → 一時停止/再開時の差分補正 → 停止時の押しっぱなし和音フラッシュ",
+            "リアルタイム伴奏同期モード：±0.35 拍許容での 'perfect' / 'off' 判定およびフリー練習 'free' モード",
+            "完了クリップ向け評価関数 evaluateMusicGoal（±0.25 拍許容）による決定論的フィードバック"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/live-recording-and-grading.md", kind: "参照" }
+          ],
+          badges: ["Apache 2.0", "決定論的採点"],
+          caveat: null,
+          related: [1, 4, 5, 7]
+        },
+        {
+          id: 7,
+          slug: "llm-symbolic-music-generation",
+          jaTitle: "Gemini 構造化音楽生成 & 並列プレフライト",
+          layer: "Intelligence",
+          layerClass: "intel",
+          gotcha: "壊れやすい差分パッチを捨て完全な AgentRevision を返却。5〜12秒待ちを gemini-4-hydrogen 並列プレフライト意図分類で隠蔽。",
+          highlights: [
+            "@google/genai の client.models.generateContent + responseSchema による構造化 JSON 生成（※Interactions API ではない）",
+            "単一チャットから4形態（clip / lesson / practice / text）へ自動ルーティング＆フレーズ完結・終止形（カデンツ）を徹底",
+            "5〜12秒の生成待ち中に軽量な gemini-4-hydrogen で並列プレフライト意図分類を行い「Composing…」「Reharmonizing…」を即表示",
+            "サンプリングアンサンブル編曲ガイド（sampled-ensemble-arranging.md）と agent-schemas.json を同梱"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/prompt-contracts-and-auto-routing.md", kind: "参照" },
+            { path: "references/sampled-ensemble-arranging.md", kind: "編曲" },
+            { path: "resources/agent-schemas.json", kind: "Schema" }
+          ],
+          badges: ["Apache 2.0", "gemini-4-hydrogen", "JSON Schema"],
+          caveat: "サンプルアプリ（music-chat/src/lib/gemini.ts 等）は @google/genai ^1.38.0 の client.models.generateContent + responseSchema を使用しています。",
+          related: [1, 2, 6, 8]
+        },
+        {
+          id: 8,
+          slug: "audio-harmonic-analysis",
+          jaTitle: "DSP 音声和声解析（DSPが耳、LLMが脳）",
+          layer: "Intelligence",
+          layerClass: "intel",
+          gotcha: "生オーディオから LLM にコードを当てずっぽう推測させない。Essentia.js / Demucs で firstBeatSec と HPCP 抽出＋ダイアトニック +0.08 ボーナス。",
+          highlights: [
+            "「DSP Is the Ears, LLM Is the Brain」アーキテクチャで決定論的 DSP と LLM 推論を完全分離",
+            "Web Worker 上の Essentia.js WASM またはサーバー側 Demucs + Essentia でキー・スケール・BPM・firstBeatSec・12次元 HPCP クロマを抽出",
+            "24種トライアド照合時に検出キーのダイアトニック和音へ +0.08 事前ボーナスを加算しコードちらつきを抑制",
+            "構造化 SongAnalysis を LLM へ渡すことで録音同期 MIDI 生成や正確な和声解説を実現"
+          ],
+          files: [
+            { path: "SKILL.md", kind: "規約" },
+            { path: "references/chroma-chord-matching-and-stem-grounding.md", kind: "参照" }
+          ],
+          badges: ["⚠ AGPL-3.0警告", "5サンプル未同梱", "Apache 2.0 (文書)"],
+          caveat: "【重要】1) 5つのサンプルアプリ（music-chat 等）の package.json に Essentia.js は含まれていません（独自アプリ組み込み用スキル）。2) Essentia / Essentia.js は AGPL-3.0 ライセンスのため、ネットワーク越しの商用サービス・SaaS 利用時はソースコード公開義務や商用ライセンス要否を必ず法務確認してください。",
+          isDangerCaveat: true,
+          related: [1, 7]
+        }
+      ];
+
+      var APPS = [
+        {
+          name: "Music Chat",
+          folder: "music-chat",
+          port: 3016,
+          cmd: "PORT=3016 npm run dev:music-chat",
+          desc: "Gemini との対話で音楽アイデアを生成・ループ・編集。ピアノロール ⇔ VexFlow 楽譜（最大32小節・16分グリッド）の切替、音符クリック試聴、MIDI 録音＆ドラッグ編集、テキスト選択からのコンテキスト引用に対応。",
+          apiFree: "ローカル演奏・既存クリップ再生は APIキー不要",
+          netBadge: "🌐 Salamander Piano 遅延取得（初回要ネット）",
+          netWarn: true,
+          libs: "Tone.js ^15.1.22 / VexFlow ^4.2.5 / Next.js 16.4.6",
+          licenses: ["Apache 2.0", "Salamander: CC BY 3.0"]
+        },
+        {
+          name: "Harmony Coach",
+          folder: "harmony-coach",
+          port: 3017,
+          cmd: "PORT=3017 npm run dev:harmony",
+          desc: "経験・音楽の好み・練習時間に合わせて Gemini が短い和声レッスンを作成。画面鍵盤 / PC キーボード / Web MIDI で演奏し、音高とタイミングのハイブリッド採点フィードバックを受けられる。",
+          apiFree: "ローカル演奏・プリセット練習は APIキー不要",
+          netBadge: "🌐 Salamander Piano 遅延取得（初回要ネット）",
+          netWarn: true,
+          libs: "Tone.js ^15.1.22 / @gemjam/ui / Next.js 16.4.6",
+          licenses: ["Apache 2.0", "Salamander: CC BY 3.0"]
+        },
+        {
+          name: "Audio Reactive Playground",
+          folder: "audio-reactive-playground",
+          port: 3018,
+          cmd: "PORT=3018 npm run dev:playground",
+          desc: "キーボードやタッチ操作で音とアニメーション図形を重ねて奏でるオーディオビジュアル楽器。ムード入力から Gemini が独自の音＆動き「Vibe」プリセットを生成（Zod 4 でスキーマ検証）。",
+          apiFree: "プリセット演奏・ビジュアル体験は APIキー不要",
+          netBadge: "⚡ Web Audio / Tone.js クリップ駆動",
+          netWarn: false,
+          libs: "Web Audio / Tone.js / Zod ^4.6.7 / Next.js 16.4.6",
+          licenses: ["Apache 2.0"]
+        },
+        {
+          name: "Puppet Choir (3D)",
+          folder: "choir",
+          port: 3020,
+          cmd: "PORT=3020 npm run dev:choir",
+          desc: "木製パペット風の 3D 合唱団を指揮＆演奏。Z+C+B で C メジャー和音、歌手ドラッグ配置、声部トグル、Jukebox（Ode to Joy / Evening Voices / Morning Round 等）、Gemini カスタム合唱アレンジ、Learn モード搭載。",
+          apiFree: "3D指揮・演奏・Jukebox再生は APIキー不要",
+          netBadge: "📦 VocalSet 録音音源バンドル済",
+          netWarn: false,
+          libs: "Three.js ^0.187.0 / VocalSet / Clay 001",
+          licenses: ["Apache 2.0", "VocalSet: CC BY 4.0", "Clay 001: CC0"]
+        },
+        {
+          name: "Jazz Trio (3D)",
+          folder: "jazz-trio",
+          port: 3022,
+          cmd: "PORT=3022 npm run dev:jazz-trio",
+          desc: "ミニチュア 3D ステージ上でピアノ・ウッドベース・ドラムのジャズトリオを演奏。楽器クリックで操作切替、スポットライト演出、ステージ回転、Jukebox（After Hours / Window Light / Side Street Bossa）、Gemini 編曲、Web MIDI 対応。",
+          apiFree: "3D演奏・Jukebox・Web MIDI は APIキー不要",
+          netBadge: "📦 3楽器すべて音源バンドル済",
+          netWarn: false,
+          libs: "Three.js ^0.187.0 / Salamander / Virtuosity Drums / 1958 Otto Rubner Bass",
+          licenses: ["Apache 2.0", "Salamander: CC BY 3.0", "Drums & Bass: CC0"]
+        }
+      ];
+
+      var activeLayer = "all";
+      var searchTerm = "";
+      var selectedSkillId = 1;
+
+      var skillsGrid = document.getElementById("skills-grid");
+      var inspector = document.getElementById("skill-inspector");
+      var appsGrid = document.getElementById("apps-grid");
+      var layerFilters = document.getElementById("layer-filters");
+      var searchInput = document.getElementById("skill-search");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function layerBadgeClass(layerClass) {
+        if (layerClass === "foundation") return "badge-foundation";
+        if (layerClass === "ui") return "badge-ui";
+        return "badge-intel";
+      }
+
+      function getFilteredSkills() {
+        var q = searchTerm.trim().toLowerCase();
+        return SKILLS.filter(function (s) {
+          if (activeLayer !== "all" && s.layer !== activeLayer) return false;
+          if (!q) return true;
+          var haystack = [
+            s.slug,
+            s.jaTitle,
+            s.layer,
+            s.gotcha,
+            s.highlights.join(" "),
+            s.files.map(function (f) { return f.path; }).join(" "),
+            s.badges.join(" "),
+            s.caveat || ""
+          ].join(" ").toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function renderSkills() {
+        var filtered = getFilteredSkills();
+        if (filtered.length === 0) {
+          skillsGrid.innerHTML = '<div class="empty-state">条件に一致するスキルがありません。フィルタまたは検索語をクリアしてください。</div>';
+          return;
+        }
+
+        var selectedStillVisible = filtered.some(function (s) { return s.id === selectedSkillId; });
+        if (!selectedStillVisible) {
+          selectedSkillId = filtered[0].id;
+        }
+
+        skillsGrid.innerHTML = filtered.map(function (s) {
+          var isSelected = s.id === selectedSkillId;
+          var badgeHtml = s.badges.map(function (b) {
+            var cls = (b.indexOf("AGPL") !== -1 || b.indexOf("未同梱") !== -1) ? "badge-warn" : "badge-neutral";
+            return '<span class="badge ' + cls + '">' + escapeHtml(b) + "</span>";
+          }).join("");
+
+          return (
+            '<button type="button" class="skill-card' + (isSelected ? " selected" : "") + '" data-skill-id="' + s.id + '">' +
+              '<div class="skill-card-head">' +
+                '<span class="skill-num">SKILL #' + s.id + "</span>" +
+                '<span class="badge ' + layerBadgeClass(s.layerClass) + '">' + escapeHtml(s.layer) + "</span>" +
+              "</div>" +
+              '<div class="skill-slug">' + escapeHtml(s.slug) + "</div>" +
+              '<div class="skill-ja">' + escapeHtml(s.jaTitle) + "</div>" +
+              '<div class="skill-gotcha layer-' + s.layerClass + '">' + escapeHtml(s.gotcha) + "</div>" +
+              '<div class="skill-meta-row">' +
+                '<span class="badge badge-neutral">📄 ' + s.files.length + " ファイル</span>" +
+                badgeHtml +
+              "</div>" +
+            "</button>"
+          );
+        }).join("");
+
+        renderInspector();
+      }
+
+      function renderInspector() {
+        var skill = SKILLS.filter(function (s) { return s.id === selectedSkillId; })[0] || SKILLS[0];
+        var filesHtml = skill.files.map(function (f) {
+          return (
+            '<div class="file-chip">' +
+              "<span>" + escapeHtml("gemjam/skills/" + skill.slug + "/" + f.path) + "</span>" +
+              '<span class="kind">' + escapeHtml(f.kind) + "</span>" +
+            "</div>"
+          );
+        }).join("");
+
+        var highlightsHtml = skill.highlights.map(function (h) {
+          return "<li>" + escapeHtml(h) + "</li>";
+        }).join("");
+
+        var caveatHtml = "";
+        if (skill.caveat) {
+          caveatHtml =
+            '<div class="' + (skill.isDangerCaveat ? "alert-box" : "info-box") + '">' +
+              escapeHtml(skill.caveat) +
+            "</div>";
+        }
+
+        var relatedHtml = skill.related.map(function (rid) {
+          var target = SKILLS.filter(function (x) { return x.id === rid; })[0];
+          if (!target) return "";
+          return '<button type="button" class="related-btn" data-jump-skill="' + target.id + '">#' + target.id + " " + escapeHtml(target.slug) + "</button>";
+        }).join("");
+
+        inspector.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<span class="badge ' + layerBadgeClass(skill.layerClass) + '">Layer: ' + escapeHtml(skill.layer) + "</span>" +
+            '<span class="skill-num">SKILL #' + skill.id + " / 8</span>" +
+          "</div>" +
+          "<h2>" + escapeHtml(skill.slug) + "</h2>" +
+          '<p class="inspector-subtitle">' + escapeHtml(skill.jaTitle) + "</p>" +
+          '<div class="skill-gotcha layer-' + skill.layerClass + '"><strong>解決する主なワナ:</strong> ' + escapeHtml(skill.gotcha) + "</div>" +
+          caveatHtml +
+          '<div class="inspector-section">' +
+            "<h3>主要仕様・アンチパターン対策</h3>" +
+            '<ul class="inspector-list">' + highlightsHtml + "</ul>" +
+          "</div>" +
+          '<div class="inspector-section">' +
+            "<h3>バンドル構成（Progressive Disclosure）</h3>" +
+            '<div class="file-chips">' + filesHtml + "</div>" +
+          "</div>" +
+          '<div class="inspector-section">' +
+            "<h3>連携・組み合わせ対象スキル（クリックで移動）</h3>" +
+            '<div class="related-links">' + relatedHtml + "</div>" +
+          "</div>";
+      }
+
+      function renderApps() {
+        appsGrid.innerHTML = APPS.map(function (app) {
+          var licenseHtml = app.licenses.map(function (lic) {
+            return '<span class="badge badge-neutral">' + escapeHtml(lic) + "</span>";
+          }).join("");
+
+          return (
+            '<article class="app-card">' +
+              '<div class="app-card-head">' +
+                "<div>" +
+                  "<h3>" + escapeHtml(app.name) + "</h3>" +
+                  '<div class="app-folder">gemjam/examples/' + escapeHtml(app.folder) + "</div>" +
+                "</div>" +
+                '<span class="port-badge">:' + app.port + "</span>" +
+              "</div>" +
+              '<div class="app-tags">' +
+                '<span class="badge badge-ok">🎹 ' + escapeHtml(app.apiFree) + "</span>" +
+                '<span class="badge ' + (app.netWarn ? "badge-intel" : "badge-foundation") + '">' + escapeHtml(app.netBadge) + "</span>" +
+              "</div>" +
+              '<p class="app-desc">' + escapeHtml(app.desc) + "</p>" +
+              '<div class="app-tech">' +
+                "<div><strong>構成:</strong> " + escapeHtml(app.libs) + "</div>" +
+                '<div class="app-tags" style="margin-top:8px;">' + licenseHtml + "</div>" +
+              "</div>" +
+              '<div class="code-box">' +
+                '<div class="code-box-head">' +
+                  "<span>起動コマンド (gemjam/examples)</span>" +
+                  '<button type="button" class="copy-btn" data-copy="' + escapeHtml(app.cmd) + '">コピー</button>' +
+                "</div>" +
+                "<pre>" + escapeHtml(app.cmd) + "</pre>" +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      function copyText(text, btn) {
+        function markCopied() {
+          var original = btn.textContent;
+          btn.textContent = "コピー済 ✓";
+          btn.classList.add("copied");
+          window.setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1500);
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (err) {
+          // Ignore copy failure in restricted environments
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Tab switching
+      var tabButtons = document.querySelectorAll(".tab-btn");
+      var tabPanels = document.querySelectorAll(".tab-panel");
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabButtons.forEach(function (b) {
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          tabPanels.forEach(function (p) {
+            p.classList.toggle("active", p.id === "panel-" + target);
+          });
+        });
+      });
+
+      // Layer filter pills
+      layerFilters.addEventListener("click", function (e) {
+        var btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        activeLayer = btn.getAttribute("data-layer");
+        layerFilters.querySelectorAll(".filter-pill").forEach(function (p) {
+          p.classList.toggle("active", p === btn);
+        });
+        renderSkills();
+      });
+
+      // Skill search
+      searchInput.addEventListener("input", function (e) {
+        searchTerm = e.target.value || "";
+        renderSkills();
+      });
+
+      // Skill card click
+      skillsGrid.addEventListener("click", function (e) {
+        var card = e.target.closest(".skill-card");
+        if (!card) return;
+        selectedSkillId = Number(card.getAttribute("data-skill-id"));
+        renderSkills();
+      });
+
+      // Related skill jump click
+      inspector.addEventListener("click", function (e) {
+        var jump = e.target.closest("[data-jump-skill]");
+        if (!jump) return;
+        var targetId = Number(jump.getAttribute("data-jump-skill"));
+        activeLayer = "all";
+        searchTerm = "";
+        searchInput.value = "";
+        layerFilters.querySelectorAll(".filter-pill").forEach(function (p) {
+          p.classList.toggle("active", p.getAttribute("data-layer") === "all");
+        });
+        selectedSkillId = targetId;
+        renderSkills();
+      });
+
+      // Delegated copy button handler
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest(".copy-btn");
+        if (!btn) return;
+        var text = btn.getAttribute("data-copy");
+        if (text) {
+          copyText(text, btn);
+        }
+      });
+
+      renderSkills();
+      renderApps();
+    })();
+  </script>
+</body>
+</html>

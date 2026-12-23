@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=960, initial-scale=1.0" />
+  <title>research-visuals blind evaluation win rates</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 960px;
+      height: 640px;
+      overflow: hidden;
+      background: #FFFFFF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 960px;
+      height: 640px;
+      padding: 56px 68px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: #111111;
+      max-width: 790px;
+    }
+    .lead-line {
+      height: 1px;
+      background: #D8DCE0;
+      margin-top: 22px;
+    }
+    .chart-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 18px 0 8px;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .metrics {
+      border-top: 1px solid #D8DCE0;
+      padding-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .metric-val {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: #111111;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .metric-val.accent {
+      color: #2563EB;
+    }
+    .metric-label {
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #575B5F;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div>
+      <h1>Pairing research-visuals with deep-research lifts blind win rate to 90.4%</h1>
+      <div class="lead-line"></div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg width="824" height="332" viewBox="0 0 824 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overall win rate bar chart">
+        <!-- Uniform scale: 0% to 100% maps to x=228..738 (width 510px) -->
+        <!-- Vertical quiet gridlines -->
+        <line x1="228" y1="22" x2="228" y2="294" stroke="#111111" stroke-width="1.2" />
+        <line x1="355.5" y1="22" x2="355.5" y2="294" stroke="#E8ECEF" stroke-width="1" />
+        <line x1="483" y1="22" x2="483" y2="294" stroke="#E8ECEF" stroke-width="1" />
+        <line x1="610.5" y1="22" x2="610.5" y2="294" stroke="#E8ECEF" stroke-width="1" />
+        <line x1="738" y1="22" x2="738" y2="294" stroke="#E8ECEF" stroke-width="1" />
+
+        <!-- Top x-axis ticks (uniform 25% steps) -->
+        <g font-size="11.5" fill="#575B5F" text-anchor="middle" style="font-variant-numeric: tabular-nums;">
+          <text x="228" y="316">0%</text>
+          <text x="355.5" y="316">25%</text>
+          <text x="483" y="316">50%</text>
+          <text x="610.5" y="316">75%</text>
+          <text x="738" y="316">100%</text>
+        </g>
+
+        <!-- Row 1: research-visuals (90.4% -> 461.04px) -->
+        <text x="210" y="64" font-size="14.5" font-weight="600" fill="#111111" text-anchor="end">research-visuals</text>
+        <rect x="228" y="42" width="461.04" height="36" fill="#2563EB" rx="2" />
+        <text x="701.04" y="65" font-size="15" font-weight="650" fill="#2563EB" style="font-variant-numeric: tabular-nums;">90.4%</text>
+
+        <!-- Row 2: Earlier v1 (57 lines) (74.4% -> 379.44px) -->
+        <text x="210" y="132" font-size="14" font-weight="500" fill="#3A3F45" text-anchor="end">Earlier v1 (57 lines)</text>
+        <rect x="228" y="110" width="379.44" height="36" fill="#94A0AC" rx="2" />
+        <text x="619.44" y="133" font-size="14.5" font-weight="600" fill="#3A3F45" style="font-variant-numeric: tabular-nums;">74.4%</text>
+
+        <!-- Row 3: deep-research (35.3% -> 180.03px) -->
+        <text x="210" y="200" font-size="14" font-weight="500" fill="#3A3F45" text-anchor="end">deep-research</text>
+        <rect x="228" y="178" width="180.03" height="36" fill="#B8C1CA" rx="2" />
+        <text x="420.03" y="201" font-size="14.5" font-weight="600" fill="#3A3F45" style="font-variant-numeric: tabular-nums;">35.3%</text>
+
+        <!-- Row 4: No skill (0.0% -> 0px) -->
+        <text x="210" y="268" font-size="14" font-weight="500" fill="#575B5F" text-anchor="end">No skill</text>
+        <text x="240" y="269" font-size="14.5" font-weight="600" fill="#575B5F" style="font-variant-numeric: tabular-nums;">0.0%</text>
+      </svg>
+    </div>
+
+    <div class="metrics">
+      <div>
+        <div class="metric-val accent">78–2 (97.5%)</div>
+        <div class="metric-label">vs rendered Mermaid<br />38–0–2 in swapped pairs</div>
+      </div>
+      <div>
+        <div class="metric-val">54–17–7</div>
+        <div class="metric-label">vs earlier 57-line v1<br />39 matched topics</div>
+      </div>
+      <div>
+        <div class="metric-val">5/5 (100%)</div>
+        <div class="metric-label">DeepSearchQA subset<br />factual accuracy kept</div>
+      </div>
+      <div>
+        <div class="metric-val">0 visuals</div>
+        <div class="metric-label">emitted on explicit<br />text-only prompts</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

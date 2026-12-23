@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>research-visuals（google-gemini/demolab）徹底解剖＆実践作例3選｜Qiitaコンパニオン</title>
+  <style>
+    :root {
+      --bg: #070b16;
+      --surface: #0f1629;
+      --surface-2: #16203a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(52, 211, 153, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      margin-bottom: 30px;
+    }
+
+    .hero-img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: rgba(15, 22, 41, 0.96);
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-meta h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-meta p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #fff;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 38px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section { margin-bottom: 48px; }
+
+    .section-title {
+      font-size: 1.32rem;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    .tag-emerald {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+
+    .tag-amber {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+
+    .visual-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .visual-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    .visual-frame.light-canvas img {
+      background: #ffffff;
+    }
+
+    .visual-caption {
+      padding: 13px 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Pills / Tabs */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .example-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .example-head {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 32, 58, 0.45);
+    }
+
+    .example-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .example-stage {
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    .example-stage img {
+      width: 100%;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .code-box {
+      position: relative;
+      background: #050811;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #dbeafe;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .copy-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .gotchas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .gotcha {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+    }
+
+    .gotcha strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .gotcha span { color: var(--muted); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.84em;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <img class="hero-img" src="./images/hero.jpg" alt="research-visuals Agent Skill Deep Dive" />
+      <div class="hero-bar">
+        <div class="hero-meta">
+          <h1>Google DeepMind『research-visuals』徹底解剖＆実践作例3選</h1>
+          <p>Source: Philipp Schmid (<code>@_philschmid</code>) · <code>google-gemini/demolab</code> (Apache 2.0)</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#examples">🖼️ 実践作例3選を見る</a>
+          <a class="btn" href="https://github.com/google-gemini/demolab" target="_blank" rel="noopener">🐙 demolab Repo</a>
+          <a class="btn" href="https://x.com/_philschmid/status/2135721025132519514" target="_blank" rel="noopener">𝕏 元投稿</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">97.5%</div>
+        <div class="stat-label">対 Mermaid 図 勝率（78–2 / 順序入替 38-0-2）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">90.4%</div>
+        <div class="stat-label">39一致トピック 総合勝率（v1は74.4%）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5 / 5</div>
+        <div class="stat-label">DeepSearchQA サブセット精度（100%維持）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">0 visuals</div>
+        <div class="stat-label">テキストのみ指示時の図解出力数（抑制設計）</div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Architecture</span> 4モード・ハイブリッドルーティング設計</h2>
+      <div class="visual-frame">
+        <img src="./images/routing_architecture.jpg" alt="research-visuals 4-Mode Routing Architecture" />
+        <div class="visual-caption">
+          <span>検証済みデータに応じて HTML/SVG と透過 Nano Banana 3 を厳密にルーティングし、最後に引き算パス＆目視 PNG 監査を実施。</span>
+          <a href="https://github.com/google-gemini/demolab/blob/main/skills/research-visuals/SKILL.md" target="_blank" rel="noopener">SKILL.md 原文 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag tag-emerald">Hands-On</span> 実践作例ギャラリー（全3パターン）</h2>
+
+      <!-- Example 1 -->
+      <article class="example-card">
+        <div class="example-head">
+          <div>
+            <h3>作例①：<code>Draw in code</code> — 2x 独立 HTML/SVG ベンチマークチャート</h3>
+          </div>
+          <a class="btn" href="./visuals/01_benchmark_winrate.html" target="_blank" rel="noopener">🔍 HTMLソースを開く</a>
+        </div>
+        <div class="example-stage">
+          <img src="./visuals/01_benchmark_winrate.png" alt="research-visuals blind evaluation win rate bar chart" />
+        </div>
+        <div class="visual-caption">
+          <span>純白 <code>#FFFFFF</code> キャンバス・<code>tabular-nums</code>・単一アクセント <code>#2563EB</code>。<code>960×640</code> を Headless Chrome で 2x（<code>1920×1280</code>）PNG 化。</span>
+        </div>
+      </article>
+
+      <!-- Example 2 with Before/After toggle -->
+      <article class="example-card">
+        <div class="example-head">
+          <div>
+            <h3>作例②：<code>Cutout + labels</code> — 文字なし透過3D素材 ＋ HTML引き出し線ラベル</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="pills" style="margin:0;" id="cutoutToggle">
+              <button class="pill active" data-state="after">After: 透過PNG＋HTMLラベル</button>
+              <button class="pill" data-state="before">Before: 文字なし3D素材</button>
+            </div>
+            <a class="btn" href="./visuals/02_hbm4_cutout_labels.html" target="_blank" rel="noopener">🔍 合成HTML</a>
+          </div>
+        </div>
+        <div class="example-stage">
+          <img id="cutoutImg" src="./visuals/02_hbm4_cutout_labels.png" alt="HBM4 cutaway Before/After preview" />
+        </div>
+        <div class="visual-caption">
+          <span id="cutoutCaption"><strong>After：</strong>四隅フラッドフィルで透過 RGBA PNG 化（<code>02_hbm4_cutout.png</code>）後、HTML/SVG で 7 箇所の引き出し線・注釈を合成。目視監査で <code>Organic RDL interposer</code> と <code>LSI silicon bridge</code> の着弾座標も数秒で校正済み。</span>
+        </div>
+      </article>
+
+      <!-- Example 3 -->
+      <article class="example-card">
+        <div class="example-head">
+          <div>
+            <h3>作例③：<code>Generate directly</code> — 純白背景 × 最小テキストの自然科学イラスト</h3>
+          </div>
+          <span class="badge" style="font-size:0.78rem;color:var(--emerald);">AMOC Ocean Basin Cutaway</span>
+        </div>
+        <div class="example-stage">
+          <img src="./visuals/03_science_direct.jpg" alt="Atlantic Ocean basin AMOC thermohaline circulation illustration" />
+        </div>
+        <div class="visual-caption">
+          <span>短い 3 ラベル（<code>Warm Surface Current</code> / <code>North Atlantic Sinking</code> / <code>Deep Cold Return</code>）のみに限定し、枠なし純白背景で本文にシームレス融合。</span>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag tag-amber">Builder</span> <code>scripts/nb3.py</code> コマンドビルダー</h2>
+      <div class="panel">
+        <div class="builder-grid">
+          <div>
+            <label class="field-label" for="nbMode">Mode</label>
+            <select id="nbMode">
+              <option value="transparent">transparent（透過RGBA切り抜き）</option>
+              <option value="generate">generate（直接生成）</option>
+              <option value="restyle">restyle（HTMLドラフト仕上げ）</option>
+              <option value="svg">svg（レイヤー化SVG）</option>
+              <option value="upscale">upscale（高解像度化）</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="nbRatio">Aspect Ratio</label>
+            <select id="nbRatio">
+              <option value="3:2">3:2（HTML 960×640 互換・推奨）</option>
+              <option value="16:9">16:9（ワイド）</option>
+              <option value="1:1">1:1（正方形）</option>
+              <option value="4:3">4:3</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="nbSize">Image Size</label>
+            <select id="nbSize">
+              <option value="2K" selected>2K（本番デフォルト）</option>
+              <option value="1K">1K（高速下絵 comp）</option>
+              <option value="4K">4K（高精細）</option>
+              <option value="8K">8K（upscale専用・2K以上入力）</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="nbThink">Thinking Level</label>
+            <select id="nbThink">
+              <option value="high" selected>high（最終・透過・restyle推奨）</option>
+              <option value="medium">medium（デフォルト・1K comp）</option>
+              <option value="minimal">minimal</option>
+            </select>
+          </div>
+        </div>
+        <div class="code-box" id="nbCmd"></div>
+        <div class="copy-row">
+          <span id="nbNote">必須環境変数：<code>GEMINI_API_KEY</code>（Python 3 標準ライブラリのみ・外部依存ゼロ）</span>
+          <button class="btn" id="copyNbBtn">📋 コマンドをコピー</button>
+        </div>
+      </div>
+
+      <div class="gotchas-grid">
+        <div class="gotcha"><strong>必須ヘッダー</strong><span><code>Api-Revision: 2026-05-20</code> を Interactions API へ付与。</span></div>
+        <div class="gotcha"><strong>透過 PNG の罠</strong><span><code>background: "transparent"</code> は <code>image/png</code> 必須（JPEG は HTTP 400）。</span></div>
+        <div class="gotcha"><strong><code>16:10</code> は非対応</strong><span>HTTP 400 を返す。<code>960×640</code> HTML には <code>3:2</code> を使用。</span></div>
+        <div class="gotcha"><strong>タイムアウトは 300 秒</strong><span><code>2K</code> × <code>thinking: high</code> は 60 秒超が頻発するため余裕を確保。</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="tag">Install</span> マルチエージェント導入コマンド</h2>
+      <div class="panel">
+        <div class="pills" id="installTabs">
+          <button class="pill active" data-tool="npx">Vercel skills CLI（推奨）</button>
+          <button class="pill" data-tool="agy">Antigravity CLI</button>
+          <button class="pill" data-tool="claude">Claude Code</button>
+          <button class="pill" data-tool="cursor">Cursor</button>
+          <button class="pill" data-tool="codex">OpenAI Codex</button>
+        </div>
+        <div class="code-box" id="installCmd"></div>
+        <div class="copy-row">
+          <span><code>deep-research</code> とセットでの導入が公式推奨です。</span>
+          <button class="btn" id="copyInstallBtn">📋 コマンドをコピー</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Gemini &amp; Antigravity Advent Calendar 2026 · Interactive Companion Lab</span>
+      <span>
+        <a href="https://github.com/google-gemini/demolab/blob/main/skills/research-visuals/SKILL.md" target="_blank" rel="noopener">SKILL.md</a> ·
+        <a href="https://github.com/google-gemini/demolab/blob/main/skills/research-visuals/references/nano-banana-3.md" target="_blank" rel="noopener">nano-banana-3.md</a> ·
+        <a href="https://github.com/google-gemini/demolab/blob/main/skills/research-visuals/scripts/nb3.py" target="_blank" rel="noopener">nb3.py</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // Example 2 Before / After Switcher
+    const cutoutImg = document.getElementById("cutoutImg");
+    const cutoutCaption = document.getElementById("cutoutCaption");
+    document.getElementById("cutoutToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll("#cutoutToggle .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      if (btn.dataset.state === "before") {
+        cutoutImg.src = "./visuals/02_hbm4_cutout_raw.jpg";
+        cutoutCaption.innerHTML = '<strong>Before：</strong>文字・引き出し線を一切含めない純白余白付き 3D カットアウェイ素材（<code>02_hbm4_cutout_raw.jpg</code>）。画像生成モデルの誤字・文字化けリスクをゼロ化。';
+      } else {
+        cutoutImg.src = "./visuals/02_hbm4_cutout_labels.png";
+        cutoutCaption.innerHTML = '<strong>After：</strong>四隅フラッドフィルで透過 RGBA PNG 化（<code>02_hbm4_cutout.png</code>）後、HTML/SVG で 7 箇所の引き出し線・注釈を合成。目視監査で <code>Organic RDL interposer</code> と <code>LSI silicon bridge</code> の着弾座標も数秒で校正済み。';
+      }
+    });
+
+    // nb3.py CLI Command Builder
+    const nbMode = document.getElementById("nbMode");
+    const nbRatio = document.getElementById("nbRatio");
+    const nbSize = document.getElementById("nbSize");
+    const nbThink = document.getElementById("nbThink");
+    const nbCmd = document.getElementById("nbCmd");
+    const nbNote = document.getElementById("nbNote");
+
+    function updateNbCmd() {
+      const m = nbMode.value;
+      const r = nbRatio.value;
+      const s = nbSize.value;
+      const t = nbThink.value;
+      if (m === "upscale") {
+        const upSize = s === "1K" ? "2K" : s;
+        nbCmd.textContent = `python3 skills/research-visuals/scripts/nb3.py upscale \\\n  --input visuals/02_draft.png \\\n  --out visuals/02_upscaled.png \\\n  --size ${upSize}`;
+        nbNote.innerHTML = '<code>upscale</code> は画像のみ入力（<code>--prompt</code>・<code>--ratio</code> 不要、<code>2K</code> 以上指定）。';
+        return;
+      }
+      if (m === "restyle") {
+        nbCmd.textContent = `python3 skills/research-visuals/scripts/nb3.py restyle \\\n  --input visuals/01_draft.png \\\n  --prompt "Refine finish while keeping every word, unit, arrow, and proportion verbatim." \\\n  --out visuals/01_final.png \\\n  --ratio ${r} --size ${s} --thinking ${t}`;
+        nbNote.innerHTML = 'HTML/SVG 下絵を入力して仕上げるモード。<code>--mask mask.png</code> で数値領域を保護可能。';
+        return;
+      }
+      if (m === "svg") {
+        nbCmd.textContent = `python3 skills/research-visuals/scripts/nb3.py svg \\\n  --prompt "Clean subtractive vector diagram of ..." \\\n  --out visuals/01_layered.svg \\\n  --ratio ${r} --size ${s} --thinking ${t}`;
+        nbNote.innerHTML = '編集可能なレイヤー化 SVG（<code>image_config.task = "svg_layering"</code>）を返却。';
+        return;
+      }
+      if (m === "transparent") {
+        nbCmd.textContent = `python3 skills/research-visuals/scripts/nb3.py transparent \\\n  --prompt "Isolated 3D isometric cutaway, strictly zero text, clean silhouette edges, zero floor shadow." \\\n  --out visuals/02_cutout.png \\\n  --ratio ${r} --size ${s} --thinking ${t}`;
+        nbNote.innerHTML = '必須環境変数：<code>GEMINI_API_KEY</code>（透過 PNG は <code>mime_type: "image/png"</code> 自動指定）。';
+        return;
+      }
+      nbCmd.textContent = `python3 skills/research-visuals/scripts/nb3.py generate \\\n  --prompt "Subtractive scientific illustration on pure #FFFFFF ground, minimal labels only." \\\n  --out visuals/03_science.png \\\n  --ratio ${r} --size ${s} --thinking ${t}`;
+      nbNote.innerHTML = '必須環境変数：<code>GEMINI_API_KEY</code>（Python 3 標準ライブラリのみ・外部依存ゼロ）。';
+    }
+    [nbMode, nbRatio, nbSize, nbThink].forEach(el => el.addEventListener("change", updateNbCmd));
+    updateNbCmd();
+
+    document.getElementById("copyNbBtn").addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText(nbCmd.textContent);
+        e.target.textContent = "✅ コピーしました";
+        setTimeout(() => e.target.textContent = "📋 コマンドをコピー", 1600);
+      } catch {
+        e.target.textContent = "手動コピーしてください";
+      }
+    });
+
+    // Multi-Agent Install Tabs
+    const INSTALL_CMDS = {
+      npx: `npx skills add google-gemini/demolab --skill deep-research\nnpx skills add google-gemini/demolab --skill research-visuals`,
+      agy: `agy plugin install https://github.com/google-gemini/demolab`,
+      claude: `/plugin marketplace add google-gemini/demolab\n/plugin install demolab@demolab`,
+      cursor: `/add-plugin google-gemini/demolab`,
+      codex: `codex plugin marketplace add https://github.com/google-gemini/demolab\ncodex plugin add demolab@demolab`
+    };
+    const installCmd = document.getElementById("installCmd");
+    installCmd.textContent = INSTALL_CMDS.npx;
+    document.getElementById("installTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll("#installTabs .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      installCmd.textContent = INSTALL_CMDS[btn.dataset.tool];
+    });
+    document.getElementById("copyInstallBtn").addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText(installCmd.textContent);
+        e.target.textContent = "✅ コピーしました";
+        setTimeout(() => e.target.textContent = "📋 コマンドをコピー", 1600);
+      } catch {
+        e.target.textContent = "手動コピーしてください";
+      }
+    });
+  </script>
+</body>
+</html>
